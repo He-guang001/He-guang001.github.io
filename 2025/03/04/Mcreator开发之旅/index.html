@@ -4,7 +4,7 @@
     <head>
     <meta charset="utf-8">
     <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport" />
-    <meta name="description" content="" />
+    <meta name="description" content="Mcreator开发之旅" />
     <meta name="hexo-theme-A4" content="v1.9.7" />
     <link rel="alternate icon" type="image/webp" href="/img/dfx.jpg">
     <title>东方晓的博客 | 欢迎光顾我的博客</title>
@@ -55,6 +55,12 @@
 <link rel="stylesheet" href="/css/lightgallery-bundle.min.css">
 
 
+   
+        
+<link rel="stylesheet" href="/css/custom.css">
+
+    
+    <link rel='stylesheet' href='https://chinese-fonts-cdn.deno.dev/packages/lxgwwenkai/dist/LXGWWenKai-Regular/result.css' /> 
 <meta name="generator" content="Hexo 7.2.0"></head>
     
     
@@ -68,6 +74,9 @@
 
     
     
+
+
+
 
     
     <style>
@@ -237,15 +246,24 @@
 
     
     <style>
-        body{
+        body {
             background-image: url(/img/background.jpg);
+            background-attachment: fixed;  /* 背景固定，不随页面滚动 */
+            background-repeat: no-repeat;  /* 防止背景图片重复 */
+            background-size: cover;       /* 背景自适应大小，覆盖整个背景 */
+            background-position: center;   /* 背景居中显示 */
         }
         .paper {
             background-image: url(/img/background.jpg);
+            background-attachment: fixed;  /* 背景固定，不随页面滚动 */
+            background-repeat: no-repeat;  /* 防止背景图片重复 */
+            background-size: cover;       /* 背景自适应大小，覆盖整个背景 */
+            background-position: center;   /* 背景居中显示 */
         }  
     </style>
 
-    
+
+
     <body>
         <script src="/js/darkmode-js.min.js"></script>
         
@@ -268,14 +286,16 @@
         </script>
         
         
-            <div class="left-toc-container">
-                <nav id="toc" class="bs-docs-sidebar"></nav>
-            </div>
+            
+                <div class="left-toc-container">
+                    <nav id="toc" class="bs-docs-sidebar"></nav>
+                </div>
+            
         
         <div class="paper">
+
             
-            
-            
+
             
                 <div class="shadow-drop-2-bottom paper-main">
                     
@@ -329,13 +349,7 @@
             
         
             
-                <li><i>
-                    
-                        <u>
-                            <a  href="/tags/">标签</a>
-                        </u>
-                    
-                </i></li>
+                <li><a href="/tags/">标签</a></li>
             
         
             
@@ -343,39 +357,123 @@
             
         
     </ul>
-</div> 
-        
-                    
-                    
-
-                    
-                            
-
-
-<div class="archive-list">
-  <ul class="archive">
-
-    
-    <span><span class="darkmode-ignore">📌</span><i>c</i></span>
- 
-    
-
-    
-    
-
-    
-
-    
-  
-  </ul>
 </div>
- 
+
                     
                     
+
                     
+                    
+
                     <!--说明是文章post页面-->
                     
+                        <div class="post-main">
+    
+
+    
+        
+            
+                <div class="post-main-title" style="text-align: center;">
+                    Mcreator开发之旅
+                </div>
+            
+        
+      
+    
+
+    
+
+        
+            <div class="post-head-meta-center">
+        
+                
+                    <span>最近更新：2026-12-08</span> 
+                
+                
                     
+                        &nbsp; | &nbsp;
+                    
+                     <span>字数总计：253</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span>阅读估时：1分钟</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span id="busuanzi_container_page_pv">
+                        阅读量：<span id="busuanzi_value_page_pv"></span>次
+                    </span>
+                
+            </div>
+    
+
+    <div class="post-md">
+        
+            
+                
+            
+        
+        <div class=".article-gallery"><p>​	最近开始学习Java了，想起来去年玩Mc时想着自己做一个mod，但由于各种原因，一直没有实现，今天刚好有时间了，便开始我的Mcreator开发之旅了，首先是下载Mcreator，我了解了一下它和IDEA开发工具的不同，主要体现在简单的制作，比如说增加一些物品，就可以用Mcreator，如果是修改底层的代码，那就得靠java代码深入底层了。等这学期结束时可能就可以试试IDEA，先挖个坑吧。</p>
+<p>​	下载完成后，遇到的第一个问题便是构建gradle，一直报错构建失败，这也是去年我搞的时候出现的问题，由于搞不展，后来这个便搁置了。不过今天我试试能不能行，依然是老方法，通过访问官网下载，结果真的成功了，虽然不知道为啥，同样的方法去年构建失败，今年就成功了。😅</p>
+<p>​	</p>
+</div>
+    </div>
+
+    <div class="post-meta">
+        <i>
+        
+            <span>2025-03-04</span>
+            
+                <span>该篇文章被 东方晓</span>
+            
+            
+             
+                <span>归为分类:
+                    
+                    
+                        <a href='/categories/%E5%85%B4%E8%B6%A3%E4%BD%BF%E7%84%B6/'>
+                            兴趣使然
+                        </a>
+                    
+                </span>
+            
+        
+        </i>
+    </div>
+    <br>
+    
+    
+        
+            
+    
+            <div class="post-footer-pre-next">
+                
+
+                
+                    <span class="post-footer-pre-next-last-span-right">下一篇：<a href="/2024/06/13/%E7%BA%A6%E7%91%9F%E5%A4%AB%E9%97%AE%E9%A2%98/">约瑟夫问题</a>
+                    </span>
+                
+            </div>
+    
+        
+    
+
+    
+        
+
+     
+</div>
+
+
+
+
+                    
+
                     <div class="footer">
     
         <span> 
@@ -488,7 +586,7 @@
                 </div>
             
             
-                <!-- 回到顶部的按钮-->  
+                <!-- 回到顶部的按钮-->
                 <div class="progress-wrap shadow-drop-2-bottom">
                     <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
                         <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
@@ -498,3 +596,9 @@
             
     </body>
 </html>
+<script src="/js/emojiHandler.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        wrapEmojis('.paper');
+    });
+</script>

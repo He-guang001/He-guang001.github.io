@@ -55,6 +55,12 @@
 <link rel="stylesheet" href="/css/lightgallery-bundle.min.css">
 
 
+   
+        
+<link rel="stylesheet" href="/css/custom.css">
+
+    
+    <link rel='stylesheet' href='https://chinese-fonts-cdn.deno.dev/packages/lxgwwenkai/dist/LXGWWenKai-Regular/result.css' /> 
 <meta name="generator" content="Hexo 7.2.0"></head>
     
     
@@ -68,6 +74,9 @@
 
     
     
+
+
+
 
     
     <style>
@@ -237,15 +246,24 @@
 
     
     <style>
-        body{
+        body {
             background-image: url(/img/background.jpg);
+            background-attachment: fixed;  /* 背景固定，不随页面滚动 */
+            background-repeat: no-repeat;  /* 防止背景图片重复 */
+            background-size: cover;       /* 背景自适应大小，覆盖整个背景 */
+            background-position: center;   /* 背景居中显示 */
         }
         .paper {
             background-image: url(/img/background.jpg);
+            background-attachment: fixed;  /* 背景固定，不随页面滚动 */
+            background-repeat: no-repeat;  /* 防止背景图片重复 */
+            background-size: cover;       /* 背景自适应大小，覆盖整个背景 */
+            background-position: center;   /* 背景居中显示 */
         }  
     </style>
 
-    
+
+
     <body>
         <script src="/js/darkmode-js.min.js"></script>
         
@@ -268,14 +286,12 @@
         </script>
         
         
-            <div class="left-toc-container">
-                <nav id="toc" class="bs-docs-sidebar"></nav>
-            </div>
+            
         
         <div class="paper">
+
             
-            
-            
+
             
                 <div class="shadow-drop-2-bottom index-main">
                     <!-- 这个header就是特指index的头部 -->
@@ -327,6 +343,7 @@
     
     
        
+       
             <div class="post-md">
                 <div class=".article-gallery"><p>大家好，我是东方晓，一位热衷于探索个人成长和自我提升的生活方式爱好者。在这个博客中，我将与大家分享我在这条成长之路上的心得与经验，包括心理健康、生产力提升、旅行故事，以及一些日常生活的小技巧。我相信每一个人都可以通过一点点努力，成为更好的自己。</p>
 <h2 id="我的博客主题："><a href="#我的博客主题：" class="headerlink" title="我的博客主题："></a>我的博客主题：</h2><ul>
@@ -343,7 +360,8 @@
 </div>
             </div>
     
-</div> 
+</div>
+                    
                     <div class="footer">
     
 </div>
@@ -351,7 +369,7 @@
 
     <div class="footer-last-without-line">
         
-        <span>本站总字数：2.8k</span>
+        <span>本站总字数：2.7k</span>
         
         
         
@@ -456,7 +474,7 @@
                 </div>
             
             
-                <!-- 回到顶部的按钮-->  
+                <!-- 回到顶部的按钮-->
                 <div class="progress-wrap shadow-drop-2-bottom">
                     <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
                         <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
@@ -466,3 +484,9 @@
             
     </body>
 </html>
+<script src="/js/emojiHandler.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        wrapEmojis('.paper');
+    });
+</script>

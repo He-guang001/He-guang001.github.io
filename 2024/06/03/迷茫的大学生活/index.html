@@ -55,6 +55,12 @@
 <link rel="stylesheet" href="/css/lightgallery-bundle.min.css">
 
 
+   
+        
+<link rel="stylesheet" href="/css/custom.css">
+
+    
+    <link rel='stylesheet' href='https://chinese-fonts-cdn.deno.dev/packages/lxgwwenkai/dist/LXGWWenKai-Regular/result.css' /> 
 <meta name="generator" content="Hexo 7.2.0"></head>
     
     
@@ -68,6 +74,9 @@
 
     
     
+
+
+
 
     
     <style>
@@ -237,15 +246,24 @@
 
     
     <style>
-        body{
+        body {
             background-image: url(/img/background.jpg);
+            background-attachment: fixed;  /* 背景固定，不随页面滚动 */
+            background-repeat: no-repeat;  /* 防止背景图片重复 */
+            background-size: cover;       /* 背景自适应大小，覆盖整个背景 */
+            background-position: center;   /* 背景居中显示 */
         }
         .paper {
             background-image: url(/img/background.jpg);
+            background-attachment: fixed;  /* 背景固定，不随页面滚动 */
+            background-repeat: no-repeat;  /* 防止背景图片重复 */
+            background-size: cover;       /* 背景自适应大小，覆盖整个背景 */
+            background-position: center;   /* 背景居中显示 */
         }  
     </style>
 
-    
+
+
     <body>
         <script src="/js/darkmode-js.min.js"></script>
         
@@ -268,14 +286,16 @@
         </script>
         
         
-            <div class="left-toc-container">
-                <nav id="toc" class="bs-docs-sidebar"></nav>
-            </div>
+            
+                <div class="left-toc-container">
+                    <nav id="toc" class="bs-docs-sidebar"></nav>
+                </div>
+            
         
         <div class="paper">
+
             
-            
-            
+
             
                 <div class="shadow-drop-2-bottom paper-main">
                     
@@ -337,14 +357,14 @@
             
         
     </ul>
-</div> 
-        
+</div>
+
                     
                     
 
                     
                     
-                    
+
                     <!--说明是文章post页面-->
                     
                         <div class="post-main">
@@ -367,7 +387,7 @@
             <div class="post-head-meta-center">
         
                 
-                    <span>最近更新：2025-03-03</span> 
+                    <span>最近更新：2026-12-08</span> 
                 
                 
                     
@@ -422,8 +442,8 @@
                 <span>归为分类:
                     
                     
-                        <a href='/categories/%E7%94%9F%E6%B4%BB/'>
-                            -生活
+                        <a href='/categories/%E9%9A%8F%E7%AC%94/'>
+                            随笔
                         </a>
                     
                 </span>
@@ -443,7 +463,7 @@
                 
 
                 
-                    <span class="post-footer-pre-next-last-span-right">下一篇：<a href="/2024/05/30/%E8%99%9A%E5%87%BD%E6%95%B0%E5%8F%AF%E4%BB%A5%E7%BB%95%E8%BF%87%E8%AE%BF%E9%97%AE%E7%9A%84%E9%99%90%E5%88%B6/">杂事一二</a>
+                    <span class="post-footer-pre-next-last-span-right">下一篇：<a href="/2024/05/10/%E8%99%9A%E5%87%BD%E6%95%B0%E5%8F%AF%E4%BB%A5%E7%BB%95%E8%BF%87%E8%AE%BF%E9%97%AE%E7%9A%84%E9%99%90%E5%88%B6/">杂事一二</a>
                     </span>
                 
             </div>
@@ -459,9 +479,9 @@
 
 
 
-                                      
+
                     
-                    
+
                     <div class="footer">
     
         <span> 
@@ -574,7 +594,7 @@
                 </div>
             
             
-                <!-- 回到顶部的按钮-->  
+                <!-- 回到顶部的按钮-->
                 <div class="progress-wrap shadow-drop-2-bottom">
                     <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
                         <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
@@ -584,3 +604,9 @@
             
     </body>
 </html>
+<script src="/js/emojiHandler.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        wrapEmojis('.paper');
+    });
+</script>

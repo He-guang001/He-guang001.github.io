@@ -55,6 +55,12 @@
 <link rel="stylesheet" href="/css/lightgallery-bundle.min.css">
 
 
+   
+        
+<link rel="stylesheet" href="/css/custom.css">
+
+    
+    <link rel='stylesheet' href='https://chinese-fonts-cdn.deno.dev/packages/lxgwwenkai/dist/LXGWWenKai-Regular/result.css' /> 
 <meta name="generator" content="Hexo 7.2.0"></head>
     
     
@@ -68,6 +74,9 @@
 
     
     
+
+
+
 
     
     <style>
@@ -237,15 +246,24 @@
 
     
     <style>
-        body{
+        body {
             background-image: url(/img/background.jpg);
+            background-attachment: fixed;  /* 背景固定，不随页面滚动 */
+            background-repeat: no-repeat;  /* 防止背景图片重复 */
+            background-size: cover;       /* 背景自适应大小，覆盖整个背景 */
+            background-position: center;   /* 背景居中显示 */
         }
         .paper {
             background-image: url(/img/background.jpg);
+            background-attachment: fixed;  /* 背景固定，不随页面滚动 */
+            background-repeat: no-repeat;  /* 防止背景图片重复 */
+            background-size: cover;       /* 背景自适应大小，覆盖整个背景 */
+            background-position: center;   /* 背景居中显示 */
         }  
     </style>
 
-    
+
+
     <body>
         <script src="/js/darkmode-js.min.js"></script>
         
@@ -268,14 +286,12 @@
         </script>
         
         
-            <div class="left-toc-container">
-                <nav id="toc" class="bs-docs-sidebar"></nav>
-            </div>
+            
         
         <div class="paper">
+
             
-            
-            
+
             
                 <div class="shadow-drop-2-bottom paper-main">
                     
@@ -333,70 +349,57 @@
             
         
             
-                <li><a href="/categories/">分类</a></li>
+                <li><i>
+                    
+                        <u>
+                            <a  href="/categories/">分类</a>
+                        </u>
+                    
+                </i></li>
             
         
     </ul>
-</div> 
-        
-                    
-                    
-
-                    
-                    
-                    
-                    <!--说明是文章post页面-->
-                    
-                        <div class="post-main">
-    
-
-    
-
-    
-
-    <div class="post-md">
-        
-            
-        
-        
-    </div>
-
-    <div class="post-meta">
-        <i>
-        
-        </i>
-    </div>
-    <br>
-    
-    
-        
-            
-    
-            <div class="post-footer-pre-next">
-                
-                    <span>上一篇：<a href='/'></a></span>
-                
-
-                
-                    <span class="post-footer-pre-next-last-span-right">下一篇：<a href="/"></a>
-                    </span>
-                
-            </div>
-    
-        
-    
-
-    
-        
-
-     
 </div>
 
-
-
-                                      
                     
                     
+
+                    
+                    
+                        
+
+<div class="archive-list">
+  <ul class="archive">
+
+    
+    <span><span class="darkmode-ignore">🔖</span><i>兴趣使然</i></span>
+          
+    
+
+    
+    
+
+    
+    
+
+  
+    
+        <li>
+          <span class="archive-date">2025/03/04</span>
+          <div class="archive-main">
+              <a class="archive-title" href="/2025/03/04/Mcreator%E5%BC%80%E5%8F%91%E4%B9%8B%E6%97%85/">Mcreator开发之旅</a>
+          </div>
+        </li>
+    
+  
+  </ul>
+</div>
+
+                    
+
+                    <!--说明是文章post页面-->
+                    
+
                     <div class="footer">
     
         <span> 
@@ -509,7 +512,7 @@
                 </div>
             
             
-                <!-- 回到顶部的按钮-->  
+                <!-- 回到顶部的按钮-->
                 <div class="progress-wrap shadow-drop-2-bottom">
                     <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
                         <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
@@ -519,3 +522,9 @@
             
     </body>
 </html>
+<script src="/js/emojiHandler.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        wrapEmojis('.paper');
+    });
+</script>

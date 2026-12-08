@@ -55,6 +55,12 @@
 <link rel="stylesheet" href="/css/lightgallery-bundle.min.css">
 
 
+   
+        
+<link rel="stylesheet" href="/css/custom.css">
+
+    
+    <link rel='stylesheet' href='https://chinese-fonts-cdn.deno.dev/packages/lxgwwenkai/dist/LXGWWenKai-Regular/result.css' /> 
 <meta name="generator" content="Hexo 7.2.0"></head>
     
     
@@ -68,6 +74,9 @@
 
     
     
+
+
+
 
     
     <style>
@@ -237,15 +246,24 @@
 
     
     <style>
-        body{
+        body {
             background-image: url(/img/background.jpg);
+            background-attachment: fixed;  /* 背景固定，不随页面滚动 */
+            background-repeat: no-repeat;  /* 防止背景图片重复 */
+            background-size: cover;       /* 背景自适应大小，覆盖整个背景 */
+            background-position: center;   /* 背景居中显示 */
         }
         .paper {
             background-image: url(/img/background.jpg);
+            background-attachment: fixed;  /* 背景固定，不随页面滚动 */
+            background-repeat: no-repeat;  /* 防止背景图片重复 */
+            background-size: cover;       /* 背景自适应大小，覆盖整个背景 */
+            background-position: center;   /* 背景居中显示 */
         }  
     </style>
 
-    
+
+
     <body>
         <script src="/js/darkmode-js.min.js"></script>
         
@@ -268,14 +286,12 @@
         </script>
         
         
-            <div class="left-toc-container">
-                <nav id="toc" class="bs-docs-sidebar"></nav>
-            </div>
+            
         
         <div class="paper">
+
             
-            
-            
+
             
                 <div class="shadow-drop-2-bottom paper-main">
                     
@@ -343,8 +359,8 @@
             
         
     </ul>
-</div> 
-        
+</div>
+
                     
                     
                             <br>
@@ -363,12 +379,22 @@
   
       
         <li class="">
-            <a href="/categories/-%E7%94%9F%E6%B4%BB">-生活</a>
-            <span><i>2</i></span>
+            <a href="/categories/%E5%85%B4%E8%B6%A3%E4%BD%BF%E7%84%B6">兴趣使然</a>
+            <span><i>1</i></span>
         </li>
     
         <li class="">
-            <a href="/categories/-%E4%B8%93%E4%B8%9A%E7%9F%A5%E8%AF%86">-专业知识</a>
+            <a href="/categories/%E9%9A%8F%E7%AC%94">随笔</a>
+            <span><i>1</i></span>
+        </li>
+    
+        <li class="">
+            <a href="/categories/%E7%94%9F%E6%B4%BB">生活</a>
+            <span><i>1</i></span>
+        </li>
+    
+        <li class="">
+            <a href="/categories/%E4%B8%93%E4%B8%9A%E7%9F%A5%E8%AF%86">专业知识</a>
             <span><i>1</i></span>
         </li>
     
@@ -380,10 +406,10 @@
 
                     
                     
-                    
+
                     <!--说明是文章post页面-->
                     
-                    
+
                     <div class="footer">
     
         <span> 
@@ -496,7 +522,7 @@
                 </div>
             
             
-                <!-- 回到顶部的按钮-->  
+                <!-- 回到顶部的按钮-->
                 <div class="progress-wrap shadow-drop-2-bottom">
                     <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
                         <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
@@ -506,3 +532,9 @@
             
     </body>
 </html>
+<script src="/js/emojiHandler.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        wrapEmojis('.paper');
+    });
+</script>
