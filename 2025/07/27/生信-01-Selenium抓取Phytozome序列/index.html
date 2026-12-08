@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    
+    <head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport" />
+    <meta name="description" content="生信（一）：用 Selenium 从 Phytozome 一条一条抓 CDS" />
+    <meta name="hexo-theme-A4" content="v1.9.7" />
+    <link rel="alternate icon" type="image/webp" href="/img/dfx.jpg">
+    <title>东方晓的博客 | 一个计算机学生的项目复盘与折腾记录</title>
+
+    
+        
+<link rel="stylesheet" href="/css/highlight/style1.css">
+
+        
+<link rel="stylesheet" href="/css/reset.css">
+
+        
+<link rel="stylesheet" href="/css/markdown.css">
+
+        
+<link rel="stylesheet" href="/css/fonts.css">
+ 
+         <!--注意：首页既不是post也不是page-->
+        
+        
+        
+<link rel="stylesheet" href="/css/ui.css">
+ 
+        
+<link rel="stylesheet" href="/css/style.css">
+
+
+        
+            <!--返回顶部css-->
+            
+<link rel="stylesheet" href="/css/returnToTop.css">
+
+            
+<link rel="stylesheet" href="/css/unicons.css">
+
+        
+        
+            <!--目录-->
+            
+<link rel="stylesheet" href="/css/toc.css">
+
+        
+    
+
+    
+    
+   
+<link rel="stylesheet" href="/css/lightgallery-bundle.min.css">
+
+
+   
+        
+<link rel="stylesheet" href="/css/custom.css">
+
+    
+    <link rel='stylesheet' href='https://chinese-fonts-cdn.deno.dev/packages/lxgwwenkai/dist/LXGWWenKai-Regular/result.css' /> 
+<meta name="generator" content="Hexo 7.2.0"><link rel="alternate" href="/atom.xml" title="东方晓的博客" type="application/atom+xml">
+</head>
+    
+    
+
+    
+    
+
+
+
+    
+
+    
+    
+
+
+
+
+    <style>
+        .archive-main a:hover {
+            text-decoration: none; 
+        }
+    </style>
+
+    
+    <style>
+        :root {
+            --waline-theme-color: #9e5345; 
+            --waline-color: #9e5345; 
+            --waline-border-color: #9e5345; 
+            --waline-white: #9e5345; 
+            --waline-bgcolor-light: #efeae2;  
+        }
+        body {
+            color: #9e5345;
+            background: #e8e0c9;
+        }
+        .post-md code {
+            background: #e8e0c9;
+            color: #2e5041; 
+        }
+        .post-md pre, .post-md .highlight {
+            background: #e8e0c9;
+            color: #2e5041; 
+        }
+        pre .string, pre .value, pre .inheritance, pre .header, pre .ruby .symbol, pre .xml .cdata {
+            color: #9e5345;
+        }
+        pre .number, pre .preprocessor, pre .built_in, pre .literal, pre .params, pre .constant {
+            color: #9e5345;
+        }
+        .year-font-color {
+            color: #9e5345 !important;
+        }
+        .wl-card span.wl-nick {
+            color: #9e5345; 
+        }
+        .wl-card .wl-badge {
+            border: 1px solid #9e5345;
+            color: #9e5345; 
+        }
+        .wl-btn {
+            border: 1px solid #9e5345; 
+            color:  #9e5345;  
+        }
+        .wl-btn.primary {
+            color: #efeae2; 
+        }
+        .wl-header label {
+            color: #9e5345;
+        }
+        a {
+            color: #2e5041;
+        }
+
+        .post-md a {
+            color: #2e5041;
+        }
+
+        .nav li a {
+            color: #2e5041;
+        }
+
+        .archive-main a:link {
+            color: #2e5041;
+        }
+        .archive-main a:visited {
+            color: #9c9caf; 
+        }
+
+        .archive li span {
+            color: #9e5345;
+        }
+
+        .post-main-title {
+            color: #9e5345;
+        }
+
+        .post-md h1,
+        .post-md h2,
+        .post-md h3,
+        .post-md h4,
+        .post-md h5,
+        .post-md h6 {
+            color: #9e5345;
+        }
+
+        [data-waline] p {
+            color: #9e5345;
+        }
+        [data-waline] a {
+            color: #9e5345;
+        } 
+        .wl-sort li.active {
+            color: #9e5345;
+        }
+
+        .wl-card .wl-meta>span {
+            background: #efeae2;
+        }
+
+        .paper {
+            background: #e8e0c9;
+        }
+
+        .index-main {
+            background: #efeae2;
+        }
+
+        .paper-main {
+            background: #efeae2;
+        }
+
+        .wl-panel {
+            background: #efeae2;
+        }
+
+        .archive li:nth-child(odd) {
+            background: #efeae2;
+            ;
+        }
+
+        .archive li:nth-child(even) {
+            background: #efeae2;
+        }
+
+        .post-md table tr:nth-child(odd) td {
+            background: #efeae2;
+        }
+
+        .post-md table tr:nth-child(even) td {
+            background: #efeae2;
+        }
+
+    
+        .progress-wrap::after {
+            color: #9e5345; /* 箭头的颜色 */
+        }
+        .progress-wrap svg.progress-circle path {
+	        stroke: #9e5345; /* 边框的颜色 */
+        }
+        .progress-wrap::before {
+	        background-image: linear-gradient(298deg, #2e5041, #2e5041); /* 鼠标滑过的箭头颜色 */
+         }
+
+        .return-to-last-progress-wrap::after {
+            color: #9e5345; /* 箭头的颜色 */
+        }
+        .return-to-last-progress-wrap svg.progress-circle path {
+	        stroke: #9e5345; /* 边框的颜色 */
+        }
+        .return-to-last-progress-wrap::before {
+	        background-image: linear-gradient(298deg, #2e5041, #2e5041); /* 鼠标滑过的箭头颜色 */
+         }
+
+         .left-toc-container::-webkit-scrollbar-thumb {
+            background-color: #9e5345; /* 设置滚动条拖动块的颜色 */
+        }
+
+        .bs-docs-sidebar .nav>.active>a,
+        .bs-docs-sidebar .nav>li>a:hover,
+        .bs-docs-sidebar .nav>li>a:focus {
+            color: #2e5041;
+            border-left-color: #2e5041;
+        }
+        .bs-docs-sidebar .nav>li>a {
+            color:  #9e5345;
+        }
+    </style>
+
+    
+
+
+    <body>
+        <script src="/js/darkmode-js.min.js"></script>
+        
+        <script>
+            const options = {
+                bottom: '40px', // default: '32px'
+                right: 'unset', // default: '32px'
+                left: '42px', // default: 'unset'
+                time: '0.3s', // default: '0.3s'
+                mixColor: '#fff', // default: '#fff'
+                backgroundColor: ' #e8e0c9  ',  // default: '#fff'
+                buttonColorDark: '#100f2c',  // default: '#100f2c'
+                buttonColorLight: '#fff', // default: '#fff'
+                saveInCookies: true, // default: true,
+                label: '🌓', // default: ''
+                autoMatchOsTheme: true // default: true
+            }
+            const darkmode = new Darkmode(options);
+            darkmode.showWidget();
+        </script>
+        
+        
+            
+                <div class="left-toc-container">
+                    <nav id="toc" class="bs-docs-sidebar"></nav>
+                </div>
+            
+        
+        <div class="paper">
+
+            
+
+            
+                <div class="shadow-drop-2-bottom paper-main">
+                    
+
+
+<div class="header">
+    <div class="header-container">
+        <style>
+            .header-img {
+                width: 56px;
+                height: auto;
+                object-fit: cover; /* 保持图片比例 */
+                transition: transform 0.3s ease-in-out; 
+                border-radius: 50%; 
+            }
+            
+            .header-img:hover {
+                animation: rotateAnimation 2s linear infinite; /* 悬停旋转动画 */
+            }
+            @keyframes rotateAnimation {
+                0% {
+                    transform: rotate(0deg);
+                }
+                100% {
+                    transform: rotate(360deg);
+                }
+            }
+            
+        </style>
+        <img 
+            alt="^-^" 
+            cache-control="max-age=86400" 
+            class="header-img" 
+            src="/img/dfx.jpg" 
+        />
+        <div class="header-content">
+            <a class="logo" href="/">东方晓的博客</a> 
+            <span class="description">东方晓的个人博客，记录课程项目、实习经历、专业知识和生活随笔。</span> 
+        </div>
+    </div>
+    
+   
+    <ul class="nav">
+        
+            
+                <li><a href="/">首页</a></li>
+            
+        
+            
+                <li><a href="/list/">文章</a></li>
+            
+        
+            
+                <li><a href="/tags/">标签</a></li>
+            
+        
+            
+                <li><a href="/categories/">分类</a></li>
+            
+        
+            
+                <li><a href="/projects/">项目</a></li>
+            
+        
+            
+                <li><a href="/archives/">归档</a></li>
+            
+        
+            
+                <li><a href="/search/">搜索</a></li>
+            
+        
+            
+                <li><a href="/about/">关于</a></li>
+            
+        
+    </ul>
+</div>
+
+                    
+                    
+
+                    
+                    
+
+                    <!--说明是文章post页面-->
+                    
+                        <div class="post-main">
+    
+
+    
+        
+            
+                <div class="post-main-title" style="text-align: center;">
+                    生信（一）：用 Selenium 从 Phytozome 一条一条抓 CDS
+                </div>
+            
+        
+      
+    
+
+    
+
+        
+            <div class="post-head-meta-center">
+        
+                
+                    <span>最近更新：2025-07-27</span> 
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                     <span>字数总计：868</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span>阅读估时：3分钟</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span id="busuanzi_container_page_pv">
+                        阅读量：<span id="busuanzi_value_page_pv"></span>次
+                    </span>
+                
+            </div>
+    
+
+    <div class="post-md">
+        
+            
+                <ol class="post-toc"><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E8%A6%81%E7%88%AC"><span class="post-toc-text">为什么要爬</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E8%84%9A%E6%9C%AC%E9%95%BF%E4%BB%80%E4%B9%88%E6%A0%B7"><span class="post-toc-text">脚本长什么样</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E6%9C%80%E9%BA%BB%E7%83%A6%E7%9A%84%E4%B8%8D%E6%98%AF%E7%82%B9%E5%87%BB%EF%BC%8C%E6%98%AF%E6%B8%85%E6%B4%97%E5%9F%BA%E5%9B%A0%E5%90%8D"><span class="post-toc-text">最麻烦的不是点击，是清洗基因名</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E8%B8%A9%E8%BF%87%E7%9A%84%E5%9D%91"><span class="post-toc-text">踩过的坑</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E7%BB%93%E6%9E%9C"><span class="post-toc-text">结果</span></a></li></ol>
+            
+        
+        <div class=".article-gallery"><p>这个项目从 2025 年暑假开始，前后拖了大半年，所以我会分成几篇来写。</p>
+<p>第一篇先讲最开始、也最笨的一步：去 Phytozome 上把基因的 CDS 序列一条一条抓下来。</p>
+<h2 id="为什么要爬"><a href="#为什么要爬" class="headerlink" title="为什么要爬"></a>为什么要爬</h2><p>研究对象是 TIFY 基因家族，需要拿一批基因的 CDS 序列做后续的序列分析和进化树。</p>
+<p>问题在于，Phytozome 对单个基因只提供页面查看，没有“按基因列表批量导出”的入口。物种全基因组序列可以批量下，但我只要其中几十个基因，下载整个基因组再自己解析，反而不划算。</p>
+<p>于是只能走浏览器自动化：模拟人打开网页、搜索基因、点开 CDS、把序列复制下来。</p>
+<h2 id="脚本长什么样"><a href="#脚本长什么样" class="headerlink" title="脚本长什么样"></a>脚本长什么样</h2><p>用的是 Selenium + Chrome。流程固定为六步：</p>
+<ol>
+<li>打开 Phytozome 首页；</li>
+<li>在搜索框输入物种名；</li>
+<li>切换到基因搜索，输入基因名；</li>
+<li>在结果里点第一个基因，进入 Genome Browser；</li>
+<li>选择正确的基因版本；</li>
+<li>点开 CDS 区域，把文本里 <code>CDS</code> 后面的部分截出来。</li>
+</ol>
+<p>核心的提取代码只有几行：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line">cds_button = WebDriverWait(driver, <span class="number">20</span>).until(</span><br><span class="line">    EC.visibility_of_element_located(</span><br><span class="line">        (By.XPATH, <span class="string">&quot;//*[@id=&#x27;content&#x27;]/div/div[4]/div[4]/label/div/h4&quot;</span>)</span><br><span class="line">    )</span><br><span class="line">)</span><br><span class="line">cds_button.click()</span><br><span class="line"></span><br><span class="line">cds_sequence = WebDriverWait(driver, <span class="number">20</span>).until(</span><br><span class="line">    EC.visibility_of_element_located(</span><br><span class="line">        (By.XPATH, <span class="string">&quot;//*[@id=&#x27;content&#x27;]/div/div[4]/div[4]/div/p&quot;</span>)</span><br><span class="line">    )</span><br><span class="line">)</span><br><span class="line">result = cds_sequence.text.split(<span class="string">&quot;CDS&quot;</span>, <span class="number">1</span>)[<span class="number">1</span>].strip()</span><br></pre></td></tr></table></figure>
+
+<p>输入是一张 Excel：第一列物种，第二列基因名。输出也是一张 Excel：物种、基因名、序列长度、CDS 序列。</p>
+<h2 id="最麻烦的不是点击，是清洗基因名"><a href="#最麻烦的不是点击，是清洗基因名" class="headerlink" title="最麻烦的不是点击，是清洗基因名"></a>最麻烦的不是点击，是清洗基因名</h2><p>Excel 里的基因名带着各种后缀：<code>.1</code>、<code>.p</code>、<code>.cds</code> 之类。不同来源的命名规则还不一样。</p>
+<p>代码里只能按结尾字符判断：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span> (row.iloc[<span class="number">1</span>])[-<span class="number">1</span>] == <span class="string">&quot;p&quot;</span>:</span><br><span class="line">    gene_name = (row.iloc[<span class="number">1</span>])[<span class="number">1</span>:-<span class="number">2</span>]</span><br><span class="line"><span class="keyword">else</span>:</span><br><span class="line">    gene_name = (row.iloc[<span class="number">1</span>])[<span class="number">1</span>:-<span class="number">6</span>]</span><br></pre></td></tr></table></figure>
+
+<p>这种写法很脆弱。换一批数据，后缀规则变了，切出来的名字就是错的，搜索自然搜不到。</p>
+<h2 id="踩过的坑"><a href="#踩过的坑" class="headerlink" title="踩过的坑"></a>踩过的坑</h2><p><strong>版本选错。</strong> 一个基因可能有多个版本，脚本会遍历版本列表，找文本完全等于基因名的那个。如果没找到，就可能停在默认版本上，抓下来的是另一条序列。这种错误最危险，因为格式看起来完全正常。</p>
+<p><strong>页面结构会变。</strong> 大量使用绝对 XPath，页面一改版就全废。有一次连“CDS”按钮的位置都变了，脚本直接超时。</p>
+<p><strong>没有重试。</strong> 某一条失败就记成 <code>NOT FOUND</code>，继续下一条。网络抖动、页面加载慢都会造成假失败。后来只能人工回看哪些是真空、哪些是超时。</p>
+<p><strong>驱动路径写死。</strong> <code>chromedriver.exe</code> 的路径直接写在代码里，换一台电脑就得改。</p>
+<p><strong>速度慢。</strong> 每条之间 <code>sleep(2)</code>，几十条也要跑十几分钟。这是为了避免请求太密，但确实很低效。</p>
+<h2 id="结果"><a href="#结果" class="headerlink" title="结果"></a>结果</h2><p>最后拿到了 <code>Pytozome_cds_results.xlsx</code>，包含成功抓到的序列和失败记录。中间还留了 <code>results.xlsx</code>、<code>results_final1.xlsx</code>、<code>log.txt</code> 几个版本，都是调试过程中产生的。</p>
+<p>这一步技术含量不高，但它是整个项目的起点。没有序列，后面的比对、建树、表达量分析都无从谈起。</p>
+<p>下一篇讲怎么从 Ensembl 批量下载，以及为什么最后要把数据按来源分类整理。</p>
+</div><nav class="series-nav" data-series="生信"><div class="series-loading">正在加载「生信」系列目录…</div></nav>
+    </div>
+
+    <div class="post-meta">
+        <i>
+        
+            <span>2025-07-27</span>
+            
+                <span>该篇文章被 东方晓</span>
+            
+            
+                <span>打上标签:
+                    
+                    
+                        <a href='/tags/Python/'>
+                            Python
+                        </a>
+                    
+                        <a href='/tags/%E7%94%9F%E4%BF%A1/'>
+                            生信
+                        </a>
+                    
+                        <a href='/tags/Selenium/'>
+                            Selenium
+                        </a>
+                    
+                        <a href='/tags/%E7%88%AC%E8%99%AB/'>
+                            爬虫
+                        </a>
+                    
+                </span>
+             
+             
+                <span>归为分类:
+                    
+                    
+                        <a href='/categories/%E9%A1%B9%E7%9B%AE%E5%A4%8D%E7%9B%98/'>
+                            项目复盘
+                        </a>
+                    
+                </span>
+            
+        
+        </i>
+    </div>
+    <br>
+    
+    
+        
+            
+    
+            <div class="post-footer-pre-next">
+                
+                    <span>上一篇：<a href='/2025/10/01/%E7%94%9F%E4%BF%A1-02-Ensembl%E6%89%B9%E9%87%8F%E4%B8%8B%E8%BD%BD%E4%B8%8E%E6%95%B0%E6%8D%AE%E6%95%B4%E7%90%86/'>生信（二）：Ensembl 批量下载，和数据来源的烂摊子</a></span>
+                
+
+                
+                    <span class="post-footer-pre-next-last-span-right">下一篇：<a href="/2025/03/04/Mcreator%E5%BC%80%E5%8F%91%E4%B9%8B%E6%97%85/">Mcreator开发之旅</a>
+                    </span>
+                
+            </div>
+    
+        
+    
+
+    
+        
+
+     
+</div>
+
+
+
+
+                    
+
+                    <div class="footer">
+    
+        <span> 
+            © 2024-2026 东方晓 
+
+            
+                
+
+            
+                
+                    / <a href="/about/"> 关于 </a>
+                
+
+            
+                
+                    / <a href="/atom.xml"> RSS </a>
+                
+
+            
+        </span>
+       
+    
+</div>
+
+
+
+<!--这是指一条线往下的内容-->
+<div class="footer-last">
+    
+            <span>🌊看过大海的人不会忘记海的广阔🌊</span>
+            
+                <span class="footer-last-span-right"><i>本站由<a target="_blank" rel="noopener" href="https://hexo.io/zh-cn/index.html">Hexo</a>驱动｜使用<a target="_blank" rel="noopener" href="https://github.com/HiNinoJay/hexo-theme-A4">Hexo-theme-A4</a>主题</i></span>
+            
+    
+</div>
+
+
+    
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.0/jquery.min.js"></script>
+
+    <!--目录-->
+    
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/1.7.2/jquery.min.js" type="text/javascript" ></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js" type="text/javascript" ></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tocify/1.9.0/javascripts/jquery.tocify.min.js" type="text/javascript" ></script>
+        
+<script src="/js/toc.js"></script>
+
+    
+
+    
+<script src="/js/randomHeaderContent.js"></script>
+
+    <!--回到顶部按钮-->
+    
+        
+<script src="/js/returnToTop.js"></script>
+
+    
+
+    
+        
+<script src="/js/returnToLastPage.js"></script>
+
+    
+
+
+
+
+
+<script src="/js/lightgallery/lightgallery.umd.min.js"></script>
+
+
+
+<script src="/js/lightgallery/plugins/lg-thumbnail.umd.min.js"></script>
+
+
+
+<script src="/js/lightgallery/plugins/lg-fullscreen.umd.min.js"></script>
+
+
+<script src="/js/lightgallery/plugins/lg-autoplay.umd.min.js"></script>
+
+
+<script src="/js/lightgallery/plugins/lg-zoom.umd.min.js"></script>
+
+
+<script src="/js/lightgallery/plugins/lg-rotate.umd.min.js"></script>
+
+
+<script src="/js/lightgallery/plugins/lg-paper.umd.min.js"></script>
+
+
+
+
+<script type="text/javascript">
+     
+    if (typeof lightGallery !== "undefined") {
+        var options1 = {
+            selector: '.gallery-item',
+            plugins: [lgThumbnail, lgFullscreen, lgAutoplay, lgZoom, lgRotate, lgPager], // 启用插件
+            thumbnail: true,          // 显示缩略图
+            zoom: true,               // 启用缩放功
+            rotate: true,             // 启用旋转功能能
+            autoplay: true,        // 启用自动播放功能
+            fullScreen: true,      // 启用全屏功能
+            pager: false, //页码,
+            zoomFromOrigin: true,   // 从原始位置缩放
+            actualSize: true,       // 启用查看实际大小的功能
+            enableZoomAfter: 300,    // 延迟缩放，确保图片加载完成后可缩放
+        };
+        lightGallery(document.getElementsByClassName('.article-gallery')[0], options1); // 修复选择器
+    }
+    
+</script>
+
+
+    <script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script> 
+
+                </div>
+            
+            
+                <!-- 回到顶部的按钮-->
+                <div class="progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+            
+    <!-- hexo injector body_end start --><script src="/js/copy-code.js"></script><script src="/js/search.js"></script><script src="/js/series-nav.js"></script><!-- hexo injector body_end end --></body>
+</html>
+<script src="/js/emojiHandler.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        wrapEmojis('.paper');
+    });
+</script>

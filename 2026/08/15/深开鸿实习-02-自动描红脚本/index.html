@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    
+    <head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport" />
+    <meta name="description" content="深开鸿实习（二）：写个脚本，替我做重复的描红" />
+    <meta name="hexo-theme-A4" content="v1.9.7" />
+    <link rel="alternate icon" type="image/webp" href="/img/dfx.jpg">
+    <title>东方晓的博客 | 一个计算机学生的项目复盘与折腾记录</title>
+
+    
+        
+<link rel="stylesheet" href="/css/highlight/style1.css">
+
+        
+<link rel="stylesheet" href="/css/reset.css">
+
+        
+<link rel="stylesheet" href="/css/markdown.css">
+
+        
+<link rel="stylesheet" href="/css/fonts.css">
+ 
+         <!--注意：首页既不是post也不是page-->
+        
+        
+        
+<link rel="stylesheet" href="/css/ui.css">
+ 
+        
+<link rel="stylesheet" href="/css/style.css">
+
+
+        
+            <!--返回顶部css-->
+            
+<link rel="stylesheet" href="/css/returnToTop.css">
+
+            
+<link rel="stylesheet" href="/css/unicons.css">
+
+        
+        
+            <!--目录-->
+            
+<link rel="stylesheet" href="/css/toc.css">
+
+        
+    
+
+    
+    
+   
+<link rel="stylesheet" href="/css/lightgallery-bundle.min.css">
+
+
+   
+        
+<link rel="stylesheet" href="/css/custom.css">
+
+    
+    <link rel='stylesheet' href='https://chinese-fonts-cdn.deno.dev/packages/lxgwwenkai/dist/LXGWWenKai-Regular/result.css' /> 
+<meta name="generator" content="Hexo 7.2.0"><link rel="alternate" href="/atom.xml" title="东方晓的博客" type="application/atom+xml">
+</head>
+    
+    
+
+    
+    
+
+
+
+    
+
+    
+    
+
+
+
+
+    <style>
+        .archive-main a:hover {
+            text-decoration: none; 
+        }
+    </style>
+
+    
+    <style>
+        :root {
+            --waline-theme-color: #9e5345; 
+            --waline-color: #9e5345; 
+            --waline-border-color: #9e5345; 
+            --waline-white: #9e5345; 
+            --waline-bgcolor-light: #efeae2;  
+        }
+        body {
+            color: #9e5345;
+            background: #e8e0c9;
+        }
+        .post-md code {
+            background: #e8e0c9;
+            color: #2e5041; 
+        }
+        .post-md pre, .post-md .highlight {
+            background: #e8e0c9;
+            color: #2e5041; 
+        }
+        pre .string, pre .value, pre .inheritance, pre .header, pre .ruby .symbol, pre .xml .cdata {
+            color: #9e5345;
+        }
+        pre .number, pre .preprocessor, pre .built_in, pre .literal, pre .params, pre .constant {
+            color: #9e5345;
+        }
+        .year-font-color {
+            color: #9e5345 !important;
+        }
+        .wl-card span.wl-nick {
+            color: #9e5345; 
+        }
+        .wl-card .wl-badge {
+            border: 1px solid #9e5345;
+            color: #9e5345; 
+        }
+        .wl-btn {
+            border: 1px solid #9e5345; 
+            color:  #9e5345;  
+        }
+        .wl-btn.primary {
+            color: #efeae2; 
+        }
+        .wl-header label {
+            color: #9e5345;
+        }
+        a {
+            color: #2e5041;
+        }
+
+        .post-md a {
+            color: #2e5041;
+        }
+
+        .nav li a {
+            color: #2e5041;
+        }
+
+        .archive-main a:link {
+            color: #2e5041;
+        }
+        .archive-main a:visited {
+            color: #9c9caf; 
+        }
+
+        .archive li span {
+            color: #9e5345;
+        }
+
+        .post-main-title {
+            color: #9e5345;
+        }
+
+        .post-md h1,
+        .post-md h2,
+        .post-md h3,
+        .post-md h4,
+        .post-md h5,
+        .post-md h6 {
+            color: #9e5345;
+        }
+
+        [data-waline] p {
+            color: #9e5345;
+        }
+        [data-waline] a {
+            color: #9e5345;
+        } 
+        .wl-sort li.active {
+            color: #9e5345;
+        }
+
+        .wl-card .wl-meta>span {
+            background: #efeae2;
+        }
+
+        .paper {
+            background: #e8e0c9;
+        }
+
+        .index-main {
+            background: #efeae2;
+        }
+
+        .paper-main {
+            background: #efeae2;
+        }
+
+        .wl-panel {
+            background: #efeae2;
+        }
+
+        .archive li:nth-child(odd) {
+            background: #efeae2;
+            ;
+        }
+
+        .archive li:nth-child(even) {
+            background: #efeae2;
+        }
+
+        .post-md table tr:nth-child(odd) td {
+            background: #efeae2;
+        }
+
+        .post-md table tr:nth-child(even) td {
+            background: #efeae2;
+        }
+
+    
+        .progress-wrap::after {
+            color: #9e5345; /* 箭头的颜色 */
+        }
+        .progress-wrap svg.progress-circle path {
+	        stroke: #9e5345; /* 边框的颜色 */
+        }
+        .progress-wrap::before {
+	        background-image: linear-gradient(298deg, #2e5041, #2e5041); /* 鼠标滑过的箭头颜色 */
+         }
+
+        .return-to-last-progress-wrap::after {
+            color: #9e5345; /* 箭头的颜色 */
+        }
+        .return-to-last-progress-wrap svg.progress-circle path {
+	        stroke: #9e5345; /* 边框的颜色 */
+        }
+        .return-to-last-progress-wrap::before {
+	        background-image: linear-gradient(298deg, #2e5041, #2e5041); /* 鼠标滑过的箭头颜色 */
+         }
+
+         .left-toc-container::-webkit-scrollbar-thumb {
+            background-color: #9e5345; /* 设置滚动条拖动块的颜色 */
+        }
+
+        .bs-docs-sidebar .nav>.active>a,
+        .bs-docs-sidebar .nav>li>a:hover,
+        .bs-docs-sidebar .nav>li>a:focus {
+            color: #2e5041;
+            border-left-color: #2e5041;
+        }
+        .bs-docs-sidebar .nav>li>a {
+            color:  #9e5345;
+        }
+    </style>
+
+    
+
+
+    <body>
+        <script src="/js/darkmode-js.min.js"></script>
+        
+        <script>
+            const options = {
+                bottom: '40px', // default: '32px'
+                right: 'unset', // default: '32px'
+                left: '42px', // default: 'unset'
+                time: '0.3s', // default: '0.3s'
+                mixColor: '#fff', // default: '#fff'
+                backgroundColor: ' #e8e0c9  ',  // default: '#fff'
+                buttonColorDark: '#100f2c',  // default: '#100f2c'
+                buttonColorLight: '#fff', // default: '#fff'
+                saveInCookies: true, // default: true,
+                label: '🌓', // default: ''
+                autoMatchOsTheme: true // default: true
+            }
+            const darkmode = new Darkmode(options);
+            darkmode.showWidget();
+        </script>
+        
+        
+            
+                <div class="left-toc-container">
+                    <nav id="toc" class="bs-docs-sidebar"></nav>
+                </div>
+            
+        
+        <div class="paper">
+
+            
+
+            
+                <div class="shadow-drop-2-bottom paper-main">
+                    
+
+
+<div class="header">
+    <div class="header-container">
+        <style>
+            .header-img {
+                width: 56px;
+                height: auto;
+                object-fit: cover; /* 保持图片比例 */
+                transition: transform 0.3s ease-in-out; 
+                border-radius: 50%; 
+            }
+            
+            .header-img:hover {
+                animation: rotateAnimation 2s linear infinite; /* 悬停旋转动画 */
+            }
+            @keyframes rotateAnimation {
+                0% {
+                    transform: rotate(0deg);
+                }
+                100% {
+                    transform: rotate(360deg);
+                }
+            }
+            
+        </style>
+        <img 
+            alt="^-^" 
+            cache-control="max-age=86400" 
+            class="header-img" 
+            src="/img/dfx.jpg" 
+        />
+        <div class="header-content">
+            <a class="logo" href="/">东方晓的博客</a> 
+            <span class="description">东方晓的个人博客，记录课程项目、实习经历、专业知识和生活随笔。</span> 
+        </div>
+    </div>
+    
+   
+    <ul class="nav">
+        
+            
+                <li><a href="/">首页</a></li>
+            
+        
+            
+                <li><a href="/list/">文章</a></li>
+            
+        
+            
+                <li><a href="/tags/">标签</a></li>
+            
+        
+            
+                <li><a href="/categories/">分类</a></li>
+            
+        
+            
+                <li><a href="/projects/">项目</a></li>
+            
+        
+            
+                <li><a href="/archives/">归档</a></li>
+            
+        
+            
+                <li><a href="/search/">搜索</a></li>
+            
+        
+            
+                <li><a href="/about/">关于</a></li>
+            
+        
+    </ul>
+</div>
+
+                    
+                    
+
+                    
+                    
+
+                    <!--说明是文章post页面-->
+                    
+                        <div class="post-main">
+    
+
+    
+        
+            
+                <div class="post-main-title" style="text-align: center;">
+                    深开鸿实习（二）：写个脚本，替我做重复的描红
+                </div>
+            
+        
+      
+    
+
+    
+
+        
+            <div class="post-head-meta-center">
+        
+                
+                    <span>最近更新：2026-08-15</span> 
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                     <span>字数总计：1.1k</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span>阅读估时：3分钟</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span id="busuanzi_container_page_pv">
+                        阅读量：<span id="busuanzi_value_page_pv"></span>次
+                    </span>
+                
+            </div>
+    
+
+    <div class="post-md">
+        
+            
+                <ol class="post-toc"><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E6%8A%8A%E9%97%AE%E9%A2%98%E6%8B%86%E6%88%90%E4%B8%89%E4%BB%B6%E4%BA%8B"><span class="post-toc-text">把问题拆成三件事</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E8%AF%86%E5%88%AB%E7%81%B0%E8%89%B2%E7%AC%94%E7%94%BB"><span class="post-toc-text">识别灰色笔画</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BB%8E%E6%8E%A9%E8%86%9C%E5%88%B0%E7%AC%94%E7%94%BB"><span class="post-toc-text">从掩膜到笔画</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E6%8F%90%E4%BA%A4%E3%80%81%E5%88%A4%E5%88%86%E3%80%81%E4%B8%8B%E4%B8%80%E9%A2%98"><span class="post-toc-text">提交、判分、下一题</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%AE%89%E5%85%A8%E6%8E%AA%E6%96%BD"><span class="post-toc-text">安全措施</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E8%B8%A9%E8%BF%87%E7%9A%84%E5%9D%91"><span class="post-toc-text">踩过的坑</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%80%E7%82%B9%E5%8F%8D%E6%80%9D"><span class="post-toc-text">一点反思</span></a></li></ol>
+            
+        
+        <div class=".article-gallery"><p>实习第一阶段有一项任务，是在微信小程序里描红：屏幕上给一个灰色的满文单词，用户照着描一遍，系统打分。一次四十五个作业，每个都要描。</p>
+<p>描了十几页之后，我开始琢磨：这件事能不能让脚本干。</p>
+<h2 id="把问题拆成三件事"><a href="#把问题拆成三件事" class="headerlink" title="把问题拆成三件事"></a>把问题拆成三件事</h2><p>自动化一个图形界面任务，本质上就三件事：</p>
+<ol>
+<li>找到要操作的区域；</li>
+<li>看懂区域里有什么；</li>
+<li>用鼠标键盘把操作做出来。</li>
+</ol>
+<p>对应到描红，就是：截取画布、识别灰色笔画、生成鼠标轨迹并提交。</p>
+<h2 id="识别灰色笔画"><a href="#识别灰色笔画" class="headerlink" title="识别灰色笔画"></a>识别灰色笔画</h2><p>用 <code>pyautogui</code> 截取画布区域，转成 numpy 数组。灰色笔画的特点是三个通道值接近，而且亮度落在一个区间里：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">channel_delta = arr.<span class="built_in">max</span>(axis=<span class="number">2</span>) - arr.<span class="built_in">min</span>(axis=<span class="number">2</span>)</span><br><span class="line">mask = (</span><br><span class="line">    (arr[:, :, <span class="number">0</span>] &gt;= min_rgb) &amp; (arr[:, :, <span class="number">0</span>] &lt;= max_rgb)</span><br><span class="line">    &amp; (arr[:, :, <span class="number">1</span>] &gt;= min_rgb) &amp; (arr[:, :, <span class="number">1</span>] &lt;= max_rgb)</span><br><span class="line">    &amp; (arr[:, :, <span class="number">2</span>] &gt;= min_rgb) &amp; (arr[:, :, <span class="number">2</span>] &lt;= max_rgb)</span><br><span class="line">    &amp; (channel_delta &lt;= max_delta)</span><br><span class="line">)</span><br></pre></td></tr></table></figure>
+
+<p>白色背景三个通道都接近 255，会被排除；灰色笔画三个通道接近且小于阈值，被保留。</p>
+<p>然后用 <code>connectedComponentsWithStats</code> 去掉面积太小的噪点，再做一次腐蚀，让涂写区域往笔画内部收一点，避免画到字形外面。</p>
+<h2 id="从掩膜到笔画"><a href="#从掩膜到笔画" class="headerlink" title="从掩膜到笔画"></a>从掩膜到笔画</h2><p>最开始想的是竖着扫，一行一行画。实际跑出来问题很大：竖线会跨过字形的空隙，把本来断开的两笔连成一条长线。</p>
+<p>后来改成只做横向扫描：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">for</span> y <span class="keyword">in</span> <span class="built_in">range</span>(y_min, y_max + <span class="number">1</span>, spacing):</span><br><span class="line">    band = mask[y - spacing // <span class="number">2</span> : y + spacing // <span class="number">2</span> + <span class="number">1</span>, :]</span><br><span class="line">    row_hits = band.<span class="built_in">any</span>(axis=<span class="number">0</span>)</span><br><span class="line">    <span class="keyword">for</span> x_a, x_b <span class="keyword">in</span> contiguous_runs(row_hits, min_segment):</span><br><span class="line">        <span class="keyword">if</span> x_b - x_a + <span class="number">1</span> &gt; max_horizontal_segment:</span><br><span class="line">            <span class="keyword">continue</span></span><br><span class="line">        strokes.append([(x_a, y), (x_b, y)])</span><br></pre></td></tr></table></figure>
+
+<p>只画连续的一段，遇到空白就断开。再限制单条横线的最大长度，避免一条线横穿整个画布。</p>
+<p>真正涂写就是 <code>mouseDown</code>、<code>moveTo</code>、<code>mouseUp</code> 的循环，每笔之间留一点间隔，让小程序有时间响应。</p>
+<h2 id="提交、判分、下一题"><a href="#提交、判分、下一题" class="headerlink" title="提交、判分、下一题"></a>提交、判分、下一题</h2><p>涂完要提交。提交后小程序会显示分数，脚本用 <code>pytesseract</code> 做一次 OCR，把“xx 分”抠出来：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">match</span> = re.search(<span class="string">r&quot;(\d&#123;1,3&#125;)\s*分&quot;</span>, text)</span><br></pre></td></tr></table></figure>
+
+<p>分数达到阈值就点“知道了”，进入下一题；没达到就点“继续练习”，清空重画，最多重试三次。</p>
+<p>列表页的“去提交”按钮是棕色的，可以用颜色范围找出来，再用连通域过滤掉太小的色块。找不到就滚动列表继续找。</p>
+<h2 id="安全措施"><a href="#安全措施" class="headerlink" title="安全措施"></a>安全措施</h2><p>让程序接管鼠标是有风险的，所以加了几层保护：</p>
+<ul>
+<li><code>pyautogui.FAILSAFE = True</code>，鼠标移到屏幕左上角立刻停止；</li>
+<li><code>--dry-run</code> 只打印坐标，不动鼠标；</li>
+<li><code>--capture-debug</code> 保存画布截图和掩膜图，先确认识别区域对不对；</li>
+<li><code>--print-pos</code> 持续打印鼠标坐标，用来校准配置里的区域和按钮位置。</li>
+</ul>
+<p>配置全部放在 JSON 里，换分辨率只需要重新校准，不用改代码。</p>
+<h2 id="踩过的坑"><a href="#踩过的坑" class="headerlink" title="踩过的坑"></a>踩过的坑</h2><p><strong>区域没对准。</strong> 第一次跑，画布区域把标题栏也框进去了，脚本直接在界面上乱画。后来先用 <code>--capture-debug</code> 看截图，确认 <code>canvas.png</code> 里只有白色画布和灰色笔画，才敢真跑。</p>
+<p><strong>分辨率一变就废。</strong> 所有坐标都是绝对像素，窗口大小、缩放比例一变，全部要重新校准。</p>
+<p><strong>OCR 不一定可用。</strong> 只装 <code>pytesseract</code> 不够，还要系统安装 Tesseract 并加入 PATH。没装时脚本读不到分数，只能按“成功”处理。</p>
+<p><strong>它很脆。</strong> 页面改版、按钮换颜色、网络卡顿，都会让脚本停在半路。这不是一个能长期维护的方案。</p>
+<h2 id="一点反思"><a href="#一点反思" class="headerlink" title="一点反思"></a>一点反思</h2><p>从技术上看，这个脚本把“截图 → 颜色分割 → 路径生成 → 鼠标控制”跑通了，是挺完整的一次自动化练习。</p>
+<p>但描红本来是为了练字形。脚本能骗过评分，练不到手。后面我还是老老实实手写了一大半，脚本只用来处理那些重复、机械的部分。</p>
+<p>这大概也是自动化最合适的位置：<strong>替人做重复的事，而不是替人做需要练的事</strong>。</p>
+</div><nav class="series-nav" data-series="深开鸿实习"><div class="series-loading">正在加载「深开鸿实习」系列目录…</div></nav>
+    </div>
+
+    <div class="post-meta">
+        <i>
+        
+            <span>2026-08-15</span>
+            
+                <span>该篇文章被 东方晓</span>
+            
+            
+                <span>打上标签:
+                    
+                    
+                        <a href='/tags/Python/'>
+                            Python
+                        </a>
+                    
+                        <a href='/tags/%E5%AE%9E%E4%B9%A0/'>
+                            实习
+                        </a>
+                    
+                        <a href='/tags/%E8%87%AA%E5%8A%A8%E5%8C%96/'>
+                            自动化
+                        </a>
+                    
+                        <a href='/tags/PyAutoGUI/'>
+                            PyAutoGUI
+                        </a>
+                    
+                </span>
+             
+             
+                <span>归为分类:
+                    
+                    
+                        <a href='/categories/%E9%A1%B9%E7%9B%AE%E5%A4%8D%E7%9B%98/'>
+                            项目复盘
+                        </a>
+                    
+                </span>
+            
+        
+        </i>
+    </div>
+    <br>
+    
+    
+        
+            
+    
+            <div class="post-footer-pre-next">
+                
+                    <span>上一篇：<a href='/2026/08/24/%E6%B7%B1%E5%BC%80%E9%B8%BF%E5%AE%9E%E4%B9%A0-03-OpenHarmony%E5%9B%BE%E5%83%8F%E5%A4%84%E7%90%86/'>深开鸿实习（三）：把图像算法搬到 OpenHarmony 上</a></span>
+                
+
+                
+                    <span class="post-footer-pre-next-last-span-right">下一篇：<a href="/2026/08/12/%E6%B7%B1%E5%BC%80%E9%B8%BF%E5%AE%9E%E4%B9%A0-01-%E6%BB%A1%E6%96%87%E5%8F%A4%E7%B1%8D%E6%95%B0%E6%8D%AE%E9%9B%86/">深开鸿实习（一）：把满文古籍拆成能训练的数据集</a>
+                    </span>
+                
+            </div>
+    
+        
+    
+
+    
+        
+
+     
+</div>
+
+
+
+
+                    
+
+                    <div class="footer">
+    
+        <span> 
+            © 2024-2026 东方晓 
+
+            
+                
+
+            
+                
+                    / <a href="/about/"> 关于 </a>
+                
+
+            
+                
+                    / <a href="/atom.xml"> RSS </a>
+                
+
+            
+        </span>
+       
+    
+</div>
+
+
+
+<!--这是指一条线往下的内容-->
+<div class="footer-last">
+    
+            <span>🌊看过大海的人不会忘记海的广阔🌊</span>
+            
+                <span class="footer-last-span-right"><i>本站由<a target="_blank" rel="noopener" href="https://hexo.io/zh-cn/index.html">Hexo</a>驱动｜使用<a target="_blank" rel="noopener" href="https://github.com/HiNinoJay/hexo-theme-A4">Hexo-theme-A4</a>主题</i></span>
+            
+    
+</div>
+
+
+    
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.0/jquery.min.js"></script>
+
+    <!--目录-->
+    
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/1.7.2/jquery.min.js" type="text/javascript" ></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js" type="text/javascript" ></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tocify/1.9.0/javascripts/jquery.tocify.min.js" type="text/javascript" ></script>
+        
+<script src="/js/toc.js"></script>
+
+    
+
+    
+<script src="/js/randomHeaderContent.js"></script>
+
+    <!--回到顶部按钮-->
+    
+        
+<script src="/js/returnToTop.js"></script>
+
+    
+
+    
+        
+<script src="/js/returnToLastPage.js"></script>
+
+    
+
+
+
+
+
+<script src="/js/lightgallery/lightgallery.umd.min.js"></script>
+
+
+
+<script src="/js/lightgallery/plugins/lg-thumbnail.umd.min.js"></script>
+
+
+
+<script src="/js/lightgallery/plugins/lg-fullscreen.umd.min.js"></script>
+
+
+<script src="/js/lightgallery/plugins/lg-autoplay.umd.min.js"></script>
+
+
+<script src="/js/lightgallery/plugins/lg-zoom.umd.min.js"></script>
+
+
+<script src="/js/lightgallery/plugins/lg-rotate.umd.min.js"></script>
+
+
+<script src="/js/lightgallery/plugins/lg-paper.umd.min.js"></script>
+
+
+
+
+<script type="text/javascript">
+     
+    if (typeof lightGallery !== "undefined") {
+        var options1 = {
+            selector: '.gallery-item',
+            plugins: [lgThumbnail, lgFullscreen, lgAutoplay, lgZoom, lgRotate, lgPager], // 启用插件
+            thumbnail: true,          // 显示缩略图
+            zoom: true,               // 启用缩放功
+            rotate: true,             // 启用旋转功能能
+            autoplay: true,        // 启用自动播放功能
+            fullScreen: true,      // 启用全屏功能
+            pager: false, //页码,
+            zoomFromOrigin: true,   // 从原始位置缩放
+            actualSize: true,       // 启用查看实际大小的功能
+            enableZoomAfter: 300,    // 延迟缩放，确保图片加载完成后可缩放
+        };
+        lightGallery(document.getElementsByClassName('.article-gallery')[0], options1); // 修复选择器
+    }
+    
+</script>
+
+
+    <script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script> 
+
+                </div>
+            
+            
+                <!-- 回到顶部的按钮-->
+                <div class="progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+            
+    <!-- hexo injector body_end start --><script src="/js/copy-code.js"></script><script src="/js/search.js"></script><script src="/js/series-nav.js"></script><!-- hexo injector body_end end --></body>
+</html>
+<script src="/js/emojiHandler.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        wrapEmojis('.paper');
+    });
+</script>

@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    
+    <head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport" />
+    <meta name="description" content="自然语言处理（四）：从零实现 Transformer，训练一个中英翻译模型" />
+    <meta name="hexo-theme-A4" content="v1.9.7" />
+    <link rel="alternate icon" type="image/webp" href="/img/dfx.jpg">
+    <title>东方晓的博客 | 一个计算机学生的项目复盘与折腾记录</title>
+
+    
+        
+<link rel="stylesheet" href="/css/highlight/style1.css">
+
+        
+<link rel="stylesheet" href="/css/reset.css">
+
+        
+<link rel="stylesheet" href="/css/markdown.css">
+
+        
+<link rel="stylesheet" href="/css/fonts.css">
+ 
+         <!--注意：首页既不是post也不是page-->
+        
+        
+        
+<link rel="stylesheet" href="/css/ui.css">
+ 
+        
+<link rel="stylesheet" href="/css/style.css">
+
+
+        
+            <!--返回顶部css-->
+            
+<link rel="stylesheet" href="/css/returnToTop.css">
+
+            
+<link rel="stylesheet" href="/css/unicons.css">
+
+        
+        
+            <!--目录-->
+            
+<link rel="stylesheet" href="/css/toc.css">
+
+        
+    
+
+    
+    
+   
+<link rel="stylesheet" href="/css/lightgallery-bundle.min.css">
+
+
+   
+        
+<link rel="stylesheet" href="/css/custom.css">
+
+    
+    <link rel='stylesheet' href='https://chinese-fonts-cdn.deno.dev/packages/lxgwwenkai/dist/LXGWWenKai-Regular/result.css' /> 
+<meta name="generator" content="Hexo 7.2.0"><link rel="alternate" href="/atom.xml" title="东方晓的博客" type="application/atom+xml">
+</head>
+    
+    
+
+    
+    
+
+
+
+    
+
+    
+    
+
+
+
+
+    <style>
+        .archive-main a:hover {
+            text-decoration: none; 
+        }
+    </style>
+
+    
+    <style>
+        :root {
+            --waline-theme-color: #9e5345; 
+            --waline-color: #9e5345; 
+            --waline-border-color: #9e5345; 
+            --waline-white: #9e5345; 
+            --waline-bgcolor-light: #efeae2;  
+        }
+        body {
+            color: #9e5345;
+            background: #e8e0c9;
+        }
+        .post-md code {
+            background: #e8e0c9;
+            color: #2e5041; 
+        }
+        .post-md pre, .post-md .highlight {
+            background: #e8e0c9;
+            color: #2e5041; 
+        }
+        pre .string, pre .value, pre .inheritance, pre .header, pre .ruby .symbol, pre .xml .cdata {
+            color: #9e5345;
+        }
+        pre .number, pre .preprocessor, pre .built_in, pre .literal, pre .params, pre .constant {
+            color: #9e5345;
+        }
+        .year-font-color {
+            color: #9e5345 !important;
+        }
+        .wl-card span.wl-nick {
+            color: #9e5345; 
+        }
+        .wl-card .wl-badge {
+            border: 1px solid #9e5345;
+            color: #9e5345; 
+        }
+        .wl-btn {
+            border: 1px solid #9e5345; 
+            color:  #9e5345;  
+        }
+        .wl-btn.primary {
+            color: #efeae2; 
+        }
+        .wl-header label {
+            color: #9e5345;
+        }
+        a {
+            color: #2e5041;
+        }
+
+        .post-md a {
+            color: #2e5041;
+        }
+
+        .nav li a {
+            color: #2e5041;
+        }
+
+        .archive-main a:link {
+            color: #2e5041;
+        }
+        .archive-main a:visited {
+            color: #9c9caf; 
+        }
+
+        .archive li span {
+            color: #9e5345;
+        }
+
+        .post-main-title {
+            color: #9e5345;
+        }
+
+        .post-md h1,
+        .post-md h2,
+        .post-md h3,
+        .post-md h4,
+        .post-md h5,
+        .post-md h6 {
+            color: #9e5345;
+        }
+
+        [data-waline] p {
+            color: #9e5345;
+        }
+        [data-waline] a {
+            color: #9e5345;
+        } 
+        .wl-sort li.active {
+            color: #9e5345;
+        }
+
+        .wl-card .wl-meta>span {
+            background: #efeae2;
+        }
+
+        .paper {
+            background: #e8e0c9;
+        }
+
+        .index-main {
+            background: #efeae2;
+        }
+
+        .paper-main {
+            background: #efeae2;
+        }
+
+        .wl-panel {
+            background: #efeae2;
+        }
+
+        .archive li:nth-child(odd) {
+            background: #efeae2;
+            ;
+        }
+
+        .archive li:nth-child(even) {
+            background: #efeae2;
+        }
+
+        .post-md table tr:nth-child(odd) td {
+            background: #efeae2;
+        }
+
+        .post-md table tr:nth-child(even) td {
+            background: #efeae2;
+        }
+
+    
+        .progress-wrap::after {
+            color: #9e5345; /* 箭头的颜色 */
+        }
+        .progress-wrap svg.progress-circle path {
+	        stroke: #9e5345; /* 边框的颜色 */
+        }
+        .progress-wrap::before {
+	        background-image: linear-gradient(298deg, #2e5041, #2e5041); /* 鼠标滑过的箭头颜色 */
+         }
+
+        .return-to-last-progress-wrap::after {
+            color: #9e5345; /* 箭头的颜色 */
+        }
+        .return-to-last-progress-wrap svg.progress-circle path {
+	        stroke: #9e5345; /* 边框的颜色 */
+        }
+        .return-to-last-progress-wrap::before {
+	        background-image: linear-gradient(298deg, #2e5041, #2e5041); /* 鼠标滑过的箭头颜色 */
+         }
+
+         .left-toc-container::-webkit-scrollbar-thumb {
+            background-color: #9e5345; /* 设置滚动条拖动块的颜色 */
+        }
+
+        .bs-docs-sidebar .nav>.active>a,
+        .bs-docs-sidebar .nav>li>a:hover,
+        .bs-docs-sidebar .nav>li>a:focus {
+            color: #2e5041;
+            border-left-color: #2e5041;
+        }
+        .bs-docs-sidebar .nav>li>a {
+            color:  #9e5345;
+        }
+    </style>
+
+    
+
+
+    <body>
+        <script src="/js/darkmode-js.min.js"></script>
+        
+        <script>
+            const options = {
+                bottom: '40px', // default: '32px'
+                right: 'unset', // default: '32px'
+                left: '42px', // default: 'unset'
+                time: '0.3s', // default: '0.3s'
+                mixColor: '#fff', // default: '#fff'
+                backgroundColor: ' #e8e0c9  ',  // default: '#fff'
+                buttonColorDark: '#100f2c',  // default: '#100f2c'
+                buttonColorLight: '#fff', // default: '#fff'
+                saveInCookies: true, // default: true,
+                label: '🌓', // default: ''
+                autoMatchOsTheme: true // default: true
+            }
+            const darkmode = new Darkmode(options);
+            darkmode.showWidget();
+        </script>
+        
+        
+            
+                <div class="left-toc-container">
+                    <nav id="toc" class="bs-docs-sidebar"></nav>
+                </div>
+            
+        
+        <div class="paper">
+
+            
+
+            
+                <div class="shadow-drop-2-bottom paper-main">
+                    
+
+
+<div class="header">
+    <div class="header-container">
+        <style>
+            .header-img {
+                width: 56px;
+                height: auto;
+                object-fit: cover; /* 保持图片比例 */
+                transition: transform 0.3s ease-in-out; 
+                border-radius: 50%; 
+            }
+            
+            .header-img:hover {
+                animation: rotateAnimation 2s linear infinite; /* 悬停旋转动画 */
+            }
+            @keyframes rotateAnimation {
+                0% {
+                    transform: rotate(0deg);
+                }
+                100% {
+                    transform: rotate(360deg);
+                }
+            }
+            
+        </style>
+        <img 
+            alt="^-^" 
+            cache-control="max-age=86400" 
+            class="header-img" 
+            src="/img/dfx.jpg" 
+        />
+        <div class="header-content">
+            <a class="logo" href="/">东方晓的博客</a> 
+            <span class="description">东方晓的个人博客，记录课程项目、实习经历、专业知识和生活随笔。</span> 
+        </div>
+    </div>
+    
+   
+    <ul class="nav">
+        
+            
+                <li><a href="/">首页</a></li>
+            
+        
+            
+                <li><a href="/list/">文章</a></li>
+            
+        
+            
+                <li><a href="/tags/">标签</a></li>
+            
+        
+            
+                <li><a href="/categories/">分类</a></li>
+            
+        
+            
+                <li><a href="/projects/">项目</a></li>
+            
+        
+            
+                <li><a href="/archives/">归档</a></li>
+            
+        
+            
+                <li><a href="/search/">搜索</a></li>
+            
+        
+            
+                <li><a href="/about/">关于</a></li>
+            
+        
+    </ul>
+</div>
+
+                    
+                    
+
+                    
+                    
+
+                    <!--说明是文章post页面-->
+                    
+                        <div class="post-main">
+    
+
+    
+        
+            
+                <div class="post-main-title" style="text-align: center;">
+                    自然语言处理（四）：从零实现 Transformer，训练一个中英翻译模型
+                </div>
+            
+        
+      
+    
+
+    
+
+        
+            <div class="post-head-meta-center">
+        
+                
+                    <span>最近更新：2026-01-18</span> 
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                     <span>字数总计：1k</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span>阅读估时：3分钟</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span id="busuanzi_container_page_pv">
+                        阅读量：<span id="busuanzi_value_page_pv"></span>次
+                    </span>
+                
+            </div>
+    
+
+    <div class="post-md">
+        
+            
+                <ol class="post-toc"><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E6%8B%86%E6%88%90%E5%8D%81%E4%B8%89%E4%B8%AA%E6%96%87%E4%BB%B6"><span class="post-toc-text">拆成十三个文件</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BD%8D%E7%BD%AE%E7%BC%96%E7%A0%81"><span class="post-toc-text">位置编码</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E6%8E%A9%E7%A0%81%E6%98%AF%E6%9C%80%E5%A4%A7%E7%9A%84%E5%9D%91"><span class="post-toc-text">掩码是最大的坑</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E8%AE%AD%E7%BB%83%E9%85%8D%E7%BD%AE"><span class="post-toc-text">训练配置</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E6%8E%A8%E7%90%86%EF%BC%9A%E8%B4%AA%E5%BF%83-vs-%E6%9D%9F%E6%90%9C%E7%B4%A2"><span class="post-toc-text">推理：贪心 vs 束搜索</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E8%B8%A9%E8%BF%87%E7%9A%84%E5%9D%91"><span class="post-toc-text">踩过的坑</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E6%94%B6%E8%8E%B7"><span class="post-toc-text">收获</span></a></li></ol>
+            
+        
+        <div class=".article-gallery"><p>课程大作业，要求不能直接调 <code>transformers</code>，得自己把 Transformer 写出来，再用 IWSLT 2017 的中英数据训练一个翻译模型。</p>
+<p>论文《Attention is All You Need》之前读过好几遍，但真正动手写，才知道每一块都有细节。</p>
+<h2 id="拆成十三个文件"><a href="#拆成十三个文件" class="headerlink" title="拆成十三个文件"></a>拆成十三个文件</h2><p>我把整个工程拆成了 <code>dd01</code> 到 <code>dd13</code>：</p>
+<ul>
+<li><code>dd01_input.py</code>：词嵌入和位置编码</li>
+<li><code>dd02_encoder.py</code>：编码器层</li>
+<li><code>dd03_decoder.py</code>：解码器层</li>
+<li><code>dd04_generator.py</code>：输出层</li>
+<li><code>dd05_transformer.py</code>：把上面拼起来</li>
+<li><code>dd06_data_utils.py</code>：词表和 Dataset</li>
+<li><code>dd07_training.py</code>：标签平滑、学习率、训练循环</li>
+<li><code>dd08_inference.py</code>：贪心解码和 BLEU</li>
+<li><code>dd11</code> 到 <code>dd13</code>：IWSLT 数据加载、训练、翻译</li>
+</ul>
+<p>拆开写的好处是每块都能单独测，坏处是模块之间的接口要对得很准。</p>
+<h2 id="位置编码"><a href="#位置编码" class="headerlink" title="位置编码"></a>位置编码</h2><p>Transformer 没有循环结构，必须显式告诉模型词的位置。论文用的是正弦和余弦：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">pe = torch.zeros(max_len, d_model)</span><br><span class="line">position = torch.arange(<span class="number">0</span>, max_len, dtype=torch.<span class="built_in">float</span>).unsqueeze(<span class="number">1</span>)</span><br><span class="line">div_term = torch.exp(torch.arange(<span class="number">0</span>, d_model, <span class="number">2</span>) *</span><br><span class="line">                     -(math.log(<span class="number">10000.0</span>) / d_model))</span><br><span class="line"></span><br><span class="line">pe[:, <span class="number">0</span>::<span class="number">2</span>] = torch.sin(position * div_term)</span><br><span class="line">pe[:, <span class="number">1</span>::<span class="number">2</span>] = torch.cos(position * div_term)</span><br></pre></td></tr></table></figure>
+
+<p>偶数维用 sin，奇数维用 cos。<code>div_term</code> 让不同维度的波长不一样，模型才能区分近距离和远距离的位置。</p>
+<p>词嵌入之后还要乘 <code>sqrt(d_model)</code>，让嵌入和位置编码的量级接近。</p>
+<h2 id="掩码是最大的坑"><a href="#掩码是最大的坑" class="headerlink" title="掩码是最大的坑"></a>掩码是最大的坑</h2><p>编码器只需要 padding mask，把补齐的位置挡住。解码器需要两个：</p>
+<ol>
+<li>padding mask，挡住 pad；</li>
+<li>因果 mask，保证第 t 个位置只能看到前 t 个词。</li>
+</ol>
+<p>我一开始把两个 mask 的维度搞混了，训练 loss 能降，但翻译出来全是重复的词。后来把 mask 的形状打印出来，一个个对，才发现因果 mask 的方向反了——模型能看到未来，等于在抄答案。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">subsequent_mask</span>(<span class="params">size</span>):</span><br><span class="line">    mask = torch.triu(torch.ones(size, size), diagonal=<span class="number">1</span>)</span><br><span class="line">    <span class="keyword">return</span> mask == <span class="number">0</span></span><br></pre></td></tr></table></figure>
+
+<p><code>triu</code> 取上三角，再取反，得到下三角矩阵。</p>
+<h2 id="训练配置"><a href="#训练配置" class="headerlink" title="训练配置"></a>训练配置</h2><p>完整论文是 6 层、<code>d_model=512</code>、8 个头。我的显卡扛不住，改成 4 层，其他保持：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">N_LAYERS = <span class="number">4</span></span><br><span class="line">D_MODEL = <span class="number">512</span></span><br><span class="line">D_FF = <span class="number">2048</span></span><br><span class="line">H = <span class="number">8</span></span><br><span class="line">DROPOUT = <span class="number">0.1</span></span><br></pre></td></tr></table></figure>
+
+<p>IWSLT 数据先过滤掉超过 50 个词的句子，词表按最小词频 2 构建，最大 5 万。batch size 16，训练 30 轮。</p>
+<p>学习率用论文的 Noam schedule：先线性 warmup，再按步数的平方根衰减。优化器用 Adam，<code>beta2=0.98</code>。</p>
+<figure class="post-figure"><a href="/img/nlp-noam-lr.png" title="Noam 学习率调度曲线" class="gallery-item" style="box-shadow: none;"><img src="/img/nlp-noam-lr.png" alt="Noam 学习率调度曲线"></a><figcaption>Noam 学习率调度曲线</figcaption></figure>
+<p>损失函数加了标签平滑，<code>smoothing=0.1</code>。一开始没加，模型非常自信，BLEU 反而更低。标签平滑让模型不要把正确答案的概率推到 1，泛化会好一些。</p>
+<h2 id="推理：贪心-vs-束搜索"><a href="#推理：贪心-vs-束搜索" class="headerlink" title="推理：贪心 vs 束搜索"></a>推理：贪心 vs 束搜索</h2><p>推理部分写了两种解码：</p>
+<ul>
+<li>贪心：每一步取概率最大的词，快，但容易一条路走到黑；</li>
+<li>束搜索：同时保留 beam 个候选，最后选整体概率最高的。</li>
+</ul>
+<p>翻译脚本会分别跑两种解码，用 <code>calculate_bleu</code> 算 BLEU，再打印几组示例。</p>
+<p>BLEU 不算高，这也在预期之内：数据只用了 5 万句对，模型只有 4 层，训练轮数也有限。真要提升，得用更大的数据、更长的训练，或者直接上预训练模型做微调。</p>
+<h2 id="踩过的坑"><a href="#踩过的坑" class="headerlink" title="踩过的坑"></a>踩过的坑</h2><ul>
+<li><strong>Windows 下 <code>num_workers</code> 必须设 0</strong>，不然 DataLoader 会卡死；</li>
+<li><strong>显存不够</strong>，batch size 从 32 降到 16，再不行就开梯度累积；</li>
+<li><strong>loss 变 NaN</strong>，学习率太大或者 warmup 太短都会这样，后来把 warmup 步数调大才稳定；</li>
+<li><strong>词表对不上</strong>，训练和推理必须用同一份保存下来的词表，不能各建各的；</li>
+<li><strong>padding 参与 loss</strong>，忘了给 pad 位置设 <code>ignore_index</code>，loss 会虚低。</li>
+</ul>
+<h2 id="收获"><a href="#收获" class="headerlink" title="收获"></a>收获</h2><p>这是整个学期代码量最大的一个作业。写完之后的直接感受是：Transformer 的图看起来简单，但 mask、维度、残差、LayerNorm 的顺序，任何一个地方错了都能训练，只是效果不对。</p>
+<p>也因为自己写过一遍，再回去看 BERT、GPT 的结构图，能对上每一块在做什么。这大概就是“从零实现”的意义。</p>
+</div><nav class="series-nav" data-series="自然语言处理"><div class="series-loading">正在加载「自然语言处理」系列目录…</div></nav>
+    </div>
+
+    <div class="post-meta">
+        <i>
+        
+            <span>2026-01-18</span>
+            
+                <span>该篇文章被 东方晓</span>
+            
+            
+                <span>打上标签:
+                    
+                    
+                        <a href='/tags/%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E5%A4%84%E7%90%86/'>
+                            自然语言处理
+                        </a>
+                    
+                        <a href='/tags/Transformer/'>
+                            Transformer
+                        </a>
+                    
+                        <a href='/tags/%E6%9C%BA%E5%99%A8%E7%BF%BB%E8%AF%91/'>
+                            机器翻译
+                        </a>
+                    
+                        <a href='/tags/PyTorch/'>
+                            PyTorch
+                        </a>
+                    
+                </span>
+             
+             
+                <span>归为分类:
+                    
+                    
+                        <a href='/categories/%E9%A1%B9%E7%9B%AE%E5%A4%8D%E7%9B%98/'>
+                            项目复盘
+                        </a>
+                    
+                </span>
+            
+        
+        </i>
+    </div>
+    <br>
+    
+    
+        
+            
+    
+            <div class="post-footer-pre-next">
+                
+                    <span>上一篇：<a href='/2026/02/09/%E7%94%9F%E4%BF%A1-03-%E4%BA%9A%E5%AE%B6%E6%97%8F%E5%9F%BA%E5%9B%A0%E6%95%B0%E9%87%8F%E4%B8%8E%E8%A1%A8%E8%BE%BE%E9%87%8F/'>生信（三）：亚家族基因数量和表达量，到底有没有关系</a></span>
+                
+
+                
+                    <span class="post-footer-pre-next-last-span-right">下一篇：<a href="/2026/01/10/%E6%99%BA%E9%A9%AD%E6%A3%8B%E5%B1%80-03-%E8%87%AA%E6%88%91%E5%AF%B9%E5%BC%88%E4%B8%8E%E8%AE%AD%E7%BB%83/">智驭棋局（三）：让 AI 自己下棋，再把它训练出来</a>
+                    </span>
+                
+            </div>
+    
+        
+    
+
+    
+        
+
+     
+</div>
+
+
+
+
+                    
+
+                    <div class="footer">
+    
+        <span> 
+            © 2024-2026 东方晓 
+
+            
+                
+
+            
+                
+                    / <a href="/about/"> 关于 </a>
+                
+
+            
+                
+                    / <a href="/atom.xml"> RSS </a>
+                
+
+            
+        </span>
+       
+    
+</div>
+
+
+
+<!--这是指一条线往下的内容-->
+<div class="footer-last">
+    
+            <span>🌊看过大海的人不会忘记海的广阔🌊</span>
+            
+                <span class="footer-last-span-right"><i>本站由<a target="_blank" rel="noopener" href="https://hexo.io/zh-cn/index.html">Hexo</a>驱动｜使用<a target="_blank" rel="noopener" href="https://github.com/HiNinoJay/hexo-theme-A4">Hexo-theme-A4</a>主题</i></span>
+            
+    
+</div>
+
+
+    
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.0/jquery.min.js"></script>
+
+    <!--目录-->
+    
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/1.7.2/jquery.min.js" type="text/javascript" ></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js" type="text/javascript" ></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tocify/1.9.0/javascripts/jquery.tocify.min.js" type="text/javascript" ></script>
+        
+<script src="/js/toc.js"></script>
+
+    
+
+    
+<script src="/js/randomHeaderContent.js"></script>
+
+    <!--回到顶部按钮-->
+    
+        
+<script src="/js/returnToTop.js"></script>
+
+    
+
+    
+        
+<script src="/js/returnToLastPage.js"></script>
+
+    
+
+
+
+
+
+<script src="/js/lightgallery/lightgallery.umd.min.js"></script>
+
+
+
+<script src="/js/lightgallery/plugins/lg-thumbnail.umd.min.js"></script>
+
+
+
+<script src="/js/lightgallery/plugins/lg-fullscreen.umd.min.js"></script>
+
+
+<script src="/js/lightgallery/plugins/lg-autoplay.umd.min.js"></script>
+
+
+<script src="/js/lightgallery/plugins/lg-zoom.umd.min.js"></script>
+
+
+<script src="/js/lightgallery/plugins/lg-rotate.umd.min.js"></script>
+
+
+<script src="/js/lightgallery/plugins/lg-paper.umd.min.js"></script>
+
+
+
+
+<script type="text/javascript">
+     
+    if (typeof lightGallery !== "undefined") {
+        var options1 = {
+            selector: '.gallery-item',
+            plugins: [lgThumbnail, lgFullscreen, lgAutoplay, lgZoom, lgRotate, lgPager], // 启用插件
+            thumbnail: true,          // 显示缩略图
+            zoom: true,               // 启用缩放功
+            rotate: true,             // 启用旋转功能能
+            autoplay: true,        // 启用自动播放功能
+            fullScreen: true,      // 启用全屏功能
+            pager: false, //页码,
+            zoomFromOrigin: true,   // 从原始位置缩放
+            actualSize: true,       // 启用查看实际大小的功能
+            enableZoomAfter: 300,    // 延迟缩放，确保图片加载完成后可缩放
+        };
+        lightGallery(document.getElementsByClassName('.article-gallery')[0], options1); // 修复选择器
+    }
+    
+</script>
+
+
+    <script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script> 
+
+                </div>
+            
+            
+                <!-- 回到顶部的按钮-->
+                <div class="progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+            
+    <!-- hexo injector body_end start --><script src="/js/copy-code.js"></script><script src="/js/search.js"></script><script src="/js/series-nav.js"></script><!-- hexo injector body_end end --></body>
+</html>
+<script src="/js/emojiHandler.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        wrapEmojis('.paper');
+    });
+</script>

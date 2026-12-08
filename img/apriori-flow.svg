@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 280" width="960" height="280" role="img" aria-label="Apriori 算法流程">
+  <defs>
+    <marker id="arrow-ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8a7a63"/>
+    </marker>
+    <style>
+      .box { fill:#f7f0e1; stroke:#d8cbb3; stroke-width:1.5; }
+      .title { font:600 15px 'Microsoft YaHei','PingFang SC','Segoe UI',sans-serif; fill:#3f372c; }
+      .sub { font:12px 'Microsoft YaHei','PingFang SC','Segoe UI',sans-serif; fill:#7a6b58; }
+      .arrow { stroke:#8a7a63; stroke-width:1.8; marker-end:url(#arrow-ap); }
+      .loop { stroke:#9e5345; stroke-width:1.6; fill:none; stroke-dasharray:6 5; marker-end:url(#arrow-ap); }
+      .note { font:12px 'Microsoft YaHei','PingFang SC','Segoe UI',sans-serif; fill:#9e5345; }
+    </style>
+  </defs>
+
+  <rect x="1" y="1" width="958" height="278" rx="12" fill="#fdfaf3" stroke="#e3d8bf"/>
+
+  <rect class="box" x="26" y="80" width="150" height="76" rx="9"/>
+  <text class="title" x="101" y="111" text-anchor="middle">交易数据</text>
+  <text class="sub" x="101" y="133" text-anchor="middle">购物篮 CSV</text>
+
+  <line class="arrow" x1="180" y1="118" x2="208" y2="118"/>
+
+  <rect class="box" x="212" y="80" width="150" height="76" rx="9"/>
+  <text class="title" x="287" y="111" text-anchor="middle">C1 候选集</text>
+  <text class="sub" x="287" y="133" text-anchor="middle">所有单个商品</text>
+
+  <line class="arrow" x1="366" y1="118" x2="394" y2="118"/>
+
+  <rect class="box" x="398" y="80" width="160" height="76" rx="9"/>
+  <text class="title" x="478" y="111" text-anchor="middle">扫描计数</text>
+  <text class="sub" x="478" y="133" text-anchor="middle">算支持度，筛掉低频</text>
+
+  <line class="arrow" x1="562" y1="118" x2="590" y2="118"/>
+
+  <rect class="box" x="594" y="80" width="150" height="76" rx="9"/>
+  <text class="title" x="669" y="111" text-anchor="middle">L1 频繁项集</text>
+  <text class="sub" x="669" y="133" text-anchor="middle">支持度 ≥ 阈值</text>
+
+  <line class="arrow" x1="748" y1="118" x2="776" y2="118"/>
+
+  <rect class="box" x="780" y="80" width="150" height="76" rx="9"/>
+  <text class="title" x="855" y="111" text-anchor="middle">连接 + 剪枝</text>
+  <text class="sub" x="855" y="133" text-anchor="middle">生成下一轮候选</text>
+
+  <path class="loop" d="M855,160 C855,205 760,210 700,210 L330,210 C270,210 255,195 250,165"/>
+
+  <text class="note" x="500" y="236" text-anchor="middle">重复扫描，直到再也生成不出新的频繁项集</text>
+  <text class="sub" x="500" y="258" text-anchor="middle">最后从频繁项集生成规则，用置信度和提升度筛选</text>
+</svg>

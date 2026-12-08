@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    
+    <head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport" />
+    <meta name="description" content="生信（三）：亚家族基因数量和表达量，到底有没有关系" />
+    <meta name="hexo-theme-A4" content="v1.9.7" />
+    <link rel="alternate icon" type="image/webp" href="/img/dfx.jpg">
+    <title>东方晓的博客 | 一个计算机学生的项目复盘与折腾记录</title>
+
+    
+        
+<link rel="stylesheet" href="/css/highlight/style1.css">
+
+        
+<link rel="stylesheet" href="/css/reset.css">
+
+        
+<link rel="stylesheet" href="/css/markdown.css">
+
+        
+<link rel="stylesheet" href="/css/fonts.css">
+ 
+         <!--注意：首页既不是post也不是page-->
+        
+        
+        
+<link rel="stylesheet" href="/css/ui.css">
+ 
+        
+<link rel="stylesheet" href="/css/style.css">
+
+
+        
+            <!--返回顶部css-->
+            
+<link rel="stylesheet" href="/css/returnToTop.css">
+
+            
+<link rel="stylesheet" href="/css/unicons.css">
+
+        
+        
+            <!--目录-->
+            
+<link rel="stylesheet" href="/css/toc.css">
+
+        
+    
+
+    
+    
+   
+<link rel="stylesheet" href="/css/lightgallery-bundle.min.css">
+
+
+   
+        
+<link rel="stylesheet" href="/css/custom.css">
+
+    
+    <link rel='stylesheet' href='https://chinese-fonts-cdn.deno.dev/packages/lxgwwenkai/dist/LXGWWenKai-Regular/result.css' /> 
+<meta name="generator" content="Hexo 7.2.0"><link rel="alternate" href="/atom.xml" title="东方晓的博客" type="application/atom+xml">
+</head>
+    
+    
+
+    
+    
+
+
+
+    
+
+    
+    
+
+
+
+
+    <style>
+        .archive-main a:hover {
+            text-decoration: none; 
+        }
+    </style>
+
+    
+    <style>
+        :root {
+            --waline-theme-color: #9e5345; 
+            --waline-color: #9e5345; 
+            --waline-border-color: #9e5345; 
+            --waline-white: #9e5345; 
+            --waline-bgcolor-light: #efeae2;  
+        }
+        body {
+            color: #9e5345;
+            background: #e8e0c9;
+        }
+        .post-md code {
+            background: #e8e0c9;
+            color: #2e5041; 
+        }
+        .post-md pre, .post-md .highlight {
+            background: #e8e0c9;
+            color: #2e5041; 
+        }
+        pre .string, pre .value, pre .inheritance, pre .header, pre .ruby .symbol, pre .xml .cdata {
+            color: #9e5345;
+        }
+        pre .number, pre .preprocessor, pre .built_in, pre .literal, pre .params, pre .constant {
+            color: #9e5345;
+        }
+        .year-font-color {
+            color: #9e5345 !important;
+        }
+        .wl-card span.wl-nick {
+            color: #9e5345; 
+        }
+        .wl-card .wl-badge {
+            border: 1px solid #9e5345;
+            color: #9e5345; 
+        }
+        .wl-btn {
+            border: 1px solid #9e5345; 
+            color:  #9e5345;  
+        }
+        .wl-btn.primary {
+            color: #efeae2; 
+        }
+        .wl-header label {
+            color: #9e5345;
+        }
+        a {
+            color: #2e5041;
+        }
+
+        .post-md a {
+            color: #2e5041;
+        }
+
+        .nav li a {
+            color: #2e5041;
+        }
+
+        .archive-main a:link {
+            color: #2e5041;
+        }
+        .archive-main a:visited {
+            color: #9c9caf; 
+        }
+
+        .archive li span {
+            color: #9e5345;
+        }
+
+        .post-main-title {
+            color: #9e5345;
+        }
+
+        .post-md h1,
+        .post-md h2,
+        .post-md h3,
+        .post-md h4,
+        .post-md h5,
+        .post-md h6 {
+            color: #9e5345;
+        }
+
+        [data-waline] p {
+            color: #9e5345;
+        }
+        [data-waline] a {
+            color: #9e5345;
+        } 
+        .wl-sort li.active {
+            color: #9e5345;
+        }
+
+        .wl-card .wl-meta>span {
+            background: #efeae2;
+        }
+
+        .paper {
+            background: #e8e0c9;
+        }
+
+        .index-main {
+            background: #efeae2;
+        }
+
+        .paper-main {
+            background: #efeae2;
+        }
+
+        .wl-panel {
+            background: #efeae2;
+        }
+
+        .archive li:nth-child(odd) {
+            background: #efeae2;
+            ;
+        }
+
+        .archive li:nth-child(even) {
+            background: #efeae2;
+        }
+
+        .post-md table tr:nth-child(odd) td {
+            background: #efeae2;
+        }
+
+        .post-md table tr:nth-child(even) td {
+            background: #efeae2;
+        }
+
+    
+        .progress-wrap::after {
+            color: #9e5345; /* 箭头的颜色 */
+        }
+        .progress-wrap svg.progress-circle path {
+	        stroke: #9e5345; /* 边框的颜色 */
+        }
+        .progress-wrap::before {
+	        background-image: linear-gradient(298deg, #2e5041, #2e5041); /* 鼠标滑过的箭头颜色 */
+         }
+
+        .return-to-last-progress-wrap::after {
+            color: #9e5345; /* 箭头的颜色 */
+        }
+        .return-to-last-progress-wrap svg.progress-circle path {
+	        stroke: #9e5345; /* 边框的颜色 */
+        }
+        .return-to-last-progress-wrap::before {
+	        background-image: linear-gradient(298deg, #2e5041, #2e5041); /* 鼠标滑过的箭头颜色 */
+         }
+
+         .left-toc-container::-webkit-scrollbar-thumb {
+            background-color: #9e5345; /* 设置滚动条拖动块的颜色 */
+        }
+
+        .bs-docs-sidebar .nav>.active>a,
+        .bs-docs-sidebar .nav>li>a:hover,
+        .bs-docs-sidebar .nav>li>a:focus {
+            color: #2e5041;
+            border-left-color: #2e5041;
+        }
+        .bs-docs-sidebar .nav>li>a {
+            color:  #9e5345;
+        }
+    </style>
+
+    
+
+
+    <body>
+        <script src="/js/darkmode-js.min.js"></script>
+        
+        <script>
+            const options = {
+                bottom: '40px', // default: '32px'
+                right: 'unset', // default: '32px'
+                left: '42px', // default: 'unset'
+                time: '0.3s', // default: '0.3s'
+                mixColor: '#fff', // default: '#fff'
+                backgroundColor: ' #e8e0c9  ',  // default: '#fff'
+                buttonColorDark: '#100f2c',  // default: '#100f2c'
+                buttonColorLight: '#fff', // default: '#fff'
+                saveInCookies: true, // default: true,
+                label: '🌓', // default: ''
+                autoMatchOsTheme: true // default: true
+            }
+            const darkmode = new Darkmode(options);
+            darkmode.showWidget();
+        </script>
+        
+        
+            
+                <div class="left-toc-container">
+                    <nav id="toc" class="bs-docs-sidebar"></nav>
+                </div>
+            
+        
+        <div class="paper">
+
+            
+
+            
+                <div class="shadow-drop-2-bottom paper-main">
+                    
+
+
+<div class="header">
+    <div class="header-container">
+        <style>
+            .header-img {
+                width: 56px;
+                height: auto;
+                object-fit: cover; /* 保持图片比例 */
+                transition: transform 0.3s ease-in-out; 
+                border-radius: 50%; 
+            }
+            
+            .header-img:hover {
+                animation: rotateAnimation 2s linear infinite; /* 悬停旋转动画 */
+            }
+            @keyframes rotateAnimation {
+                0% {
+                    transform: rotate(0deg);
+                }
+                100% {
+                    transform: rotate(360deg);
+                }
+            }
+            
+        </style>
+        <img 
+            alt="^-^" 
+            cache-control="max-age=86400" 
+            class="header-img" 
+            src="/img/dfx.jpg" 
+        />
+        <div class="header-content">
+            <a class="logo" href="/">东方晓的博客</a> 
+            <span class="description">东方晓的个人博客，记录课程项目、实习经历、专业知识和生活随笔。</span> 
+        </div>
+    </div>
+    
+   
+    <ul class="nav">
+        
+            
+                <li><a href="/">首页</a></li>
+            
+        
+            
+                <li><a href="/list/">文章</a></li>
+            
+        
+            
+                <li><a href="/tags/">标签</a></li>
+            
+        
+            
+                <li><a href="/categories/">分类</a></li>
+            
+        
+            
+                <li><a href="/projects/">项目</a></li>
+            
+        
+            
+                <li><a href="/archives/">归档</a></li>
+            
+        
+            
+                <li><a href="/search/">搜索</a></li>
+            
+        
+            
+                <li><a href="/about/">关于</a></li>
+            
+        
+    </ul>
+</div>
+
+                    
+                    
+
+                    
+                    
+
+                    <!--说明是文章post页面-->
+                    
+                        <div class="post-main">
+    
+
+    
+        
+            
+                <div class="post-main-title" style="text-align: center;">
+                    生信（三）：亚家族基因数量和表达量，到底有没有关系
+                </div>
+            
+        
+      
+    
+
+    
+
+        
+            <div class="post-head-meta-center">
+        
+                
+                    <span>最近更新：2026-02-09</span> 
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                     <span>字数总计：1.1k</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span>阅读估时：4分钟</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span id="busuanzi_container_page_pv">
+                        阅读量：<span id="busuanzi_value_page_pv"></span>次
+                    </span>
+                
+            </div>
+    
+
+    <div class="post-md">
+        
+            
+                <ol class="post-toc"><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%A4%E4%BB%BD%E6%95%B0%E6%8D%AE%E8%A6%81%E6%8B%BC%E8%B5%B7%E6%9D%A5"><span class="post-toc-text">两份数据要拼起来</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E7%89%A9%E7%A7%8D%E5%90%8D%E5%AF%B9%E4%B8%8D%E4%B8%8A"><span class="post-toc-text">物种名对不上</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%88%E5%81%9A%E4%B8%80%E5%BC%A0%E2%80%9C%E5%81%87%E5%9B%BE%E2%80%9D%E7%90%86%E8%A7%A3%E7%9B%AE%E6%A0%87"><span class="post-toc-text">先做一张“假图”理解目标</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E7%9C%9F%E5%AE%9E%E6%95%B0%E6%8D%AE%E6%B8%85%E6%B4%97"><span class="post-toc-text">真实数据清洗</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%88%86%E7%BB%84%E6%98%AF%E4%B8%AA%E9%BA%BB%E7%83%A6%E4%BA%8B"><span class="post-toc-text">分组是个麻烦事</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E6%8B%9F%E5%90%88%E5%92%8C%E5%87%BA%E5%9B%BE"><span class="post-toc-text">拟合和出图</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%8D%E8%B6%B3"><span class="post-toc-text">不足</span></a></li></ol>
+            
+        
+        <div class=".article-gallery"><p>时间来到 2026 年 2 月。序列和数据都齐了，开始做分析。</p>
+<p>这一阶段的问题是：TIFY 家族的四个亚家族（tify、jaz、ppd、zml），基因数量越多的物种，表达量是不是也越高？</p>
+<h2 id="两份数据要拼起来"><a href="#两份数据要拼起来" class="headerlink" title="两份数据要拼起来"></a>两份数据要拼起来</h2><p>手上有两张表：</p>
+<ul>
+<li><code>cdsID映射_with_TPM5.csv</code>：每个物种、每个亚家族、对应基因的 TPM 表达量；</li>
+<li><code>亚家族计数.xlsx</code>：每个物种、每个亚家族的基因数量，还带分类信息。</li>
+</ul>
+<p>第一张表是“长表”，一行一个基因；第二张表是“宽表”，一行一个物种，四个亚家族各占一列。要合并，先把宽表转长：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line">df_count_long = df_count.melt(</span><br><span class="line">    id_vars=[<span class="string">&quot;species&quot;</span>, <span class="string">&quot;taxonomy&quot;</span>],</span><br><span class="line">    value_vars=[<span class="string">&quot;tify&quot;</span>, <span class="string">&quot;jaz&quot;</span>, <span class="string">&quot;ppd&quot;</span>, <span class="string">&quot;zml&quot;</span>],</span><br><span class="line">    var_name=<span class="string">&quot;subfamily&quot;</span>,</span><br><span class="line">    value_name=<span class="string">&quot;gene_num&quot;</span></span><br><span class="line">)</span><br><span class="line"></span><br><span class="line">df_merged = pd.merge(</span><br><span class="line">    df_tpm[[<span class="string">&quot;species&quot;</span>, <span class="string">&quot;subfamily&quot;</span>, <span class="string">&quot;tpm&quot;</span>]],</span><br><span class="line">    df_count_long[[<span class="string">&quot;species&quot;</span>, <span class="string">&quot;subfamily&quot;</span>, <span class="string">&quot;gene_num&quot;</span>]],</span><br><span class="line">    on=[<span class="string">&quot;species&quot;</span>, <span class="string">&quot;subfamily&quot;</span>],</span><br><span class="line">    how=<span class="string">&quot;inner&quot;</span></span><br><span class="line">)</span><br></pre></td></tr></table></figure>
+
+<h2 id="物种名对不上"><a href="#物种名对不上" class="headerlink" title="物种名对不上"></a>物种名对不上</h2><p>合并之后行数少得可怜。查了半天才发现，两个表的物种名写法不一样：一个带版本号后缀，一个不带。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">normalize_species</span>(<span class="params">species_name</span>):</span><br><span class="line">    <span class="keyword">match</span> = re.<span class="keyword">match</span>(<span class="string">r&#x27;^[^.]+&#x27;</span>, <span class="built_in">str</span>(species_name))</span><br><span class="line">    <span class="keyword">return</span> <span class="keyword">match</span>.group(<span class="number">0</span>).strip() <span class="keyword">if</span> <span class="keyword">match</span> <span class="keyword">else</span> <span class="built_in">str</span>(species_name).strip()</span><br></pre></td></tr></table></figure>
+
+<p>用“第一个点之前的部分”作为物种名，勉强把大部分对上了。但这种做法有风险：有些物种名本身就带点，或者缩写不一致，还是会漏。</p>
+<h2 id="先做一张“假图”理解目标"><a href="#先做一张“假图”理解目标" class="headerlink" title="先做一张“假图”理解目标"></a>先做一张“假图”理解目标</h2><p>正式开始前，我先用模拟数据画了一张箱线图。</p>
+<p>原因是文献里有一张 CaM&#x2F;CML 的图：横轴是基因数量分组，纵轴是 log2(TPM)，每个箱子上还标了拟合公式、r 和 p。我想先复现它的样式，再去套真实数据。</p>
+<p>模拟数据那版跑通之后，图的布局、字体、标注位置都确定了，再把 <code>np.random.normal</code> 换成 <code>pd.read_csv</code>。这个顺序比“直接拿真实数据硬调图”要快很多。</p>
+<h2 id="真实数据清洗"><a href="#真实数据清洗" class="headerlink" title="真实数据清洗"></a>真实数据清洗</h2><p>真实数据里有 0 和空值，log2 会出问题。所以先转数值、删缺失，再只保留基因数量和 TPM 都大于 0 的行：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">df_merged[<span class="string">&quot;gene_num&quot;</span>] = pd.to_numeric(df_merged[<span class="string">&quot;gene_num&quot;</span>], errors=<span class="string">&#x27;coerce&#x27;</span>)</span><br><span class="line">df_merged[<span class="string">&quot;tpm&quot;</span>] = pd.to_numeric(df_merged[<span class="string">&quot;tpm&quot;</span>], errors=<span class="string">&#x27;coerce&#x27;</span>)</span><br><span class="line">df_merged = df_merged.dropna(subset=[<span class="string">&quot;gene_num&quot;</span>, <span class="string">&quot;tpm&quot;</span>])</span><br><span class="line">df_merged = df_merged[(df_merged[<span class="string">&quot;gene_num&quot;</span>] &gt; <span class="number">0</span>) &amp; (df_merged[<span class="string">&quot;tpm&quot;</span>] &gt; <span class="number">0</span>)]</span><br><span class="line">df_merged[<span class="string">&quot;log2_tpm&quot;</span>] = np.log2(df_merged[<span class="string">&quot;tpm&quot;</span>] + <span class="number">1</span>)</span><br></pre></td></tr></table></figure>
+
+<h2 id="分组是个麻烦事"><a href="#分组是个麻烦事" class="headerlink" title="分组是个麻烦事"></a>分组是个麻烦事</h2><p>四个亚家族的基因数量范围差别很大：ppd 最多到十几个，jaz 能到一百多。如果用统一的分组，小家族全挤在第一档。</p>
+<p>所以给每个亚家族单独定义区间：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span> subfamily == <span class="string">&#x27;ppd&#x27;</span>:</span><br><span class="line">    <span class="keyword">if</span> gene_num &lt;= <span class="number">5</span>: <span class="keyword">return</span> <span class="string">&#x27;0-5&#x27;</span></span><br><span class="line">    <span class="keyword">elif</span> gene_num &lt;= <span class="number">10</span>: <span class="keyword">return</span> <span class="string">&#x27;5-10&#x27;</span></span><br><span class="line">    ...</span><br><span class="line"><span class="keyword">elif</span> subfamily == <span class="string">&#x27;jaz&#x27;</span>:</span><br><span class="line">    <span class="keyword">if</span> gene_num &lt;= <span class="number">20</span>: <span class="keyword">return</span> <span class="string">&#x27;0-20&#x27;</span></span><br><span class="line">    ...</span><br></pre></td></tr></table></figure>
+
+<p>一开始想用 <code>pd.cut</code> 一行搞定，但它对每个亚家族分别切的时候维度对不上，报了一串错。最后改成逐行判断，虽然代码长，但至少可控。</p>
+<h2 id="拟合和出图"><a href="#拟合和出图" class="headerlink" title="拟合和出图"></a>拟合和出图</h2><p>每个亚家族单独做线性回归，拿斜率、r、p：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">slope, intercept, r, p, se = stats.linregress(</span><br><span class="line">    df_sub[<span class="string">&quot;gene_num&quot;</span>], df_sub[<span class="string">&quot;log2_tpm&quot;</span>]</span><br><span class="line">)</span><br></pre></td></tr></table></figure>
+
+<p>箱线图用 seaborn，2×2 排布，每个子图标题下面标 <code>r</code> 和 <code>p</code>。</p>
+<figure class="post-figure"><a href="/img/bio-boxplot.png" title="四个亚家族的基因数量分组与表达量箱线图" class="gallery-item" style="box-shadow: none;"><img src="/img/bio-boxplot.png" alt="四个亚家族的基因数量分组与表达量箱线图"></a><figcaption>四个亚家族的基因数量分组与表达量箱线图</figcaption></figure>
+<p>从图上看，四个亚家族的 r 都是负的：基因数量分组越大，log2(TPM) 的中位数整体越低。zml 和 ppd 最明显，jaz 的下降最平缓。</p>
+<p>后来还出了第三版 <code>final3.0.py</code>，把纵轴从 log2(TPM) 换回原始 TPM，做了一张散点拟合图。因为审稿意见里经常有人问“为什么要取 log”，把原始值也放出来会更直观。</p>
+<figure class="post-figure"><a href="/img/bio-tpm-scatter.png" title="各亚家族基因数量与原始 TPM 的散点拟合图" class="gallery-item" style="box-shadow: none;"><img src="/img/bio-tpm-scatter.png" alt="各亚家族基因数量与原始 TPM 的散点拟合图"></a><figcaption>各亚家族基因数量与原始 TPM 的散点拟合图</figcaption></figure>
+<h2 id="不足"><a href="#不足" class="headerlink" title="不足"></a>不足</h2><ul>
+<li>物种名靠正则截断，匹配不上的数据直接丢了，样本量会受影响；</li>
+<li>分组区间是人工定的，换一套数据就不适用；</li>
+<li>只做了线性回归，没有考虑系统发育关系，物种之间并不独立；</li>
+<li>没有做多重检验校正，四个亚家族各算一次 p 值。</li>
+</ul>
+<p>这一阶段最大的收获不是某个统计方法，而是学会了<strong>先对齐数据，再谈分析</strong>。物种名、基因 ID、单位，任何一个对不上，后面的图都是错的。</p>
+</div><nav class="series-nav" data-series="生信"><div class="series-loading">正在加载「生信」系列目录…</div></nav>
+    </div>
+
+    <div class="post-meta">
+        <i>
+        
+            <span>2026-02-09</span>
+            
+                <span>该篇文章被 东方晓</span>
+            
+            
+                <span>打上标签:
+                    
+                    
+                        <a href='/tags/Python/'>
+                            Python
+                        </a>
+                    
+                        <a href='/tags/%E7%94%9F%E4%BF%A1/'>
+                            生信
+                        </a>
+                    
+                        <a href='/tags/%E7%BB%9F%E8%AE%A1%E5%88%86%E6%9E%90/'>
+                            统计分析
+                        </a>
+                    
+                        <a href='/tags/%E6%95%B0%E6%8D%AE%E5%8F%AF%E8%A7%86%E5%8C%96/'>
+                            数据可视化
+                        </a>
+                    
+                </span>
+             
+             
+                <span>归为分类:
+                    
+                    
+                        <a href='/categories/%E9%A1%B9%E7%9B%AE%E5%A4%8D%E7%9B%98/'>
+                            项目复盘
+                        </a>
+                    
+                </span>
+            
+        
+        </i>
+    </div>
+    <br>
+    
+    
+        
+            
+    
+            <div class="post-footer-pre-next">
+                
+                    <span>上一篇：<a href='/2026/03/06/%E7%94%9F%E4%BF%A1-04-%E5%9F%BA%E5%9B%A0%E5%AE%B6%E6%97%8F%E4%B8%8E%E5%9F%BA%E5%9B%A0%E7%BB%84%E5%A4%A7%E5%B0%8F/'>生信（四）：基因家族扩张，和基因组大小有关吗</a></span>
+                
+
+                
+                    <span class="post-footer-pre-next-last-span-right">下一篇：<a href="/2026/01/18/NLP-04-%E4%BB%8E%E9%9B%B6%E5%AE%9E%E7%8E%B0Transformer%E6%9C%BA%E5%99%A8%E7%BF%BB%E8%AF%91/">自然语言处理（四）：从零实现 Transformer，训练一个中英翻译模型</a>
+                    </span>
+                
+            </div>
+    
+        
+    
+
+    
+        
+
+     
+</div>
+
+
+
+
+                    
+
+                    <div class="footer">
+    
+        <span> 
+            © 2024-2026 东方晓 
+
+            
+                
+
+            
+                
+                    / <a href="/about/"> 关于 </a>
+                
+
+            
+                
+                    / <a href="/atom.xml"> RSS </a>
+                
+
+            
+        </span>
+       
+    
+</div>
+
+
+
+<!--这是指一条线往下的内容-->
+<div class="footer-last">
+    
+            <span>🌊看过大海的人不会忘记海的广阔🌊</span>
+            
+                <span class="footer-last-span-right"><i>本站由<a target="_blank" rel="noopener" href="https://hexo.io/zh-cn/index.html">Hexo</a>驱动｜使用<a target="_blank" rel="noopener" href="https://github.com/HiNinoJay/hexo-theme-A4">Hexo-theme-A4</a>主题</i></span>
+            
+    
+</div>
+
+
+    
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.0/jquery.min.js"></script>
+
+    <!--目录-->
+    
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/1.7.2/jquery.min.js" type="text/javascript" ></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js" type="text/javascript" ></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tocify/1.9.0/javascripts/jquery.tocify.min.js" type="text/javascript" ></script>
+        
+<script src="/js/toc.js"></script>
+
+    
+
+    
+<script src="/js/randomHeaderContent.js"></script>
+
+    <!--回到顶部按钮-->
+    
+        
+<script src="/js/returnToTop.js"></script>
+
+    
+
+    
+        
+<script src="/js/returnToLastPage.js"></script>
+
+    
+
+
+
+
+
+<script src="/js/lightgallery/lightgallery.umd.min.js"></script>
+
+
+
+<script src="/js/lightgallery/plugins/lg-thumbnail.umd.min.js"></script>
+
+
+
+<script src="/js/lightgallery/plugins/lg-fullscreen.umd.min.js"></script>
+
+
+<script src="/js/lightgallery/plugins/lg-autoplay.umd.min.js"></script>
+
+
+<script src="/js/lightgallery/plugins/lg-zoom.umd.min.js"></script>
+
+
+<script src="/js/lightgallery/plugins/lg-rotate.umd.min.js"></script>
+
+
+<script src="/js/lightgallery/plugins/lg-paper.umd.min.js"></script>
+
+
+
+
+<script type="text/javascript">
+     
+    if (typeof lightGallery !== "undefined") {
+        var options1 = {
+            selector: '.gallery-item',
+            plugins: [lgThumbnail, lgFullscreen, lgAutoplay, lgZoom, lgRotate, lgPager], // 启用插件
+            thumbnail: true,          // 显示缩略图
+            zoom: true,               // 启用缩放功
+            rotate: true,             // 启用旋转功能能
+            autoplay: true,        // 启用自动播放功能
+            fullScreen: true,      // 启用全屏功能
+            pager: false, //页码,
+            zoomFromOrigin: true,   // 从原始位置缩放
+            actualSize: true,       // 启用查看实际大小的功能
+            enableZoomAfter: 300,    // 延迟缩放，确保图片加载完成后可缩放
+        };
+        lightGallery(document.getElementsByClassName('.article-gallery')[0], options1); // 修复选择器
+    }
+    
+</script>
+
+
+    <script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script> 
+
+                </div>
+            
+            
+                <!-- 回到顶部的按钮-->
+                <div class="progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+            
+    <!-- hexo injector body_end start --><script src="/js/copy-code.js"></script><script src="/js/search.js"></script><script src="/js/series-nav.js"></script><!-- hexo injector body_end end --></body>
+</html>
+<script src="/js/emojiHandler.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        wrapEmojis('.paper');
+    });
+</script>

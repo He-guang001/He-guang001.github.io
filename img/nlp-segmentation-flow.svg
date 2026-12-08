@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" width="960" height="300" role="img" aria-label="中文分词三种思路">
+  <defs>
+    <marker id="arrow-seg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8a7a63"/>
+    </marker>
+    <style>
+      .box { fill:#f7f0e1; stroke:#d8cbb3; stroke-width:1.5; }
+      .head { fill:#efe2cc; stroke:#d8cbb3; stroke-width:1.5; }
+      .title { font:600 15px 'Microsoft YaHei','PingFang SC','Segoe UI',sans-serif; fill:#3f372c; }
+      .sub { font:12px 'Microsoft YaHei','PingFang SC','Segoe UI',sans-serif; fill:#7a6b58; }
+      .arrow { stroke:#8a7a63; stroke-width:1.7; marker-end:url(#arrow-seg); }
+      .note { font:12px 'Microsoft YaHei','PingFang SC','Segoe UI',sans-serif; fill:#9e5345; }
+    </style>
+  </defs>
+
+  <rect x="1" y="1" width="958" height="298" rx="12" fill="#fdfaf3" stroke="#e3d8bf"/>
+
+  <rect class="head" x="24" y="24" width="180" height="40" rx="8"/>
+  <text class="title" x="114" y="50" text-anchor="middle">方法</text>
+  <rect class="head" x="264" y="24" width="360" height="40" rx="8"/>
+  <text class="title" x="444" y="50" text-anchor="middle">怎么切</text>
+  <rect class="head" x="684" y="24" width="250" height="40" rx="8"/>
+  <text class="title" x="809" y="50" text-anchor="middle">产出</text>
+
+  <rect class="box" x="24" y="80" width="180" height="48" rx="8"/>
+  <text class="title" x="114" y="110" text-anchor="middle">词典匹配</text>
+  <rect class="box" x="264" y="80" width="360" height="48" rx="8"/>
+  <text class="sub" x="444" y="110" text-anchor="middle">正向 / 逆向最大匹配，按最长词切分</text>
+  <rect class="box" x="684" y="80" width="250" height="48" rx="8"/>
+  <text class="sub" x="809" y="110" text-anchor="middle">词序列（依赖词典）</text>
+  <line class="arrow" x1="208" y1="104" x2="256" y2="104"/>
+  <line class="arrow" x1="628" y1="104" x2="676" y2="104"/>
+
+  <rect class="box" x="24" y="142" width="180" height="48" rx="8"/>
+  <text class="title" x="114" y="172" text-anchor="middle">HMM</text>
+  <rect class="box" x="264" y="142" width="360" height="48" rx="8"/>
+  <text class="sub" x="444" y="172" text-anchor="middle">BMES 状态 + Viterbi 解码</text>
+  <rect class="box" x="684" y="142" width="250" height="48" rx="8"/>
+  <text class="sub" x="809" y="172" text-anchor="middle">词序列（能处理未登录词）</text>
+  <line class="arrow" x1="208" y1="166" x2="256" y2="166"/>
+  <line class="arrow" x1="628" y1="166" x2="676" y2="166"/>
+
+  <rect class="box" x="24" y="204" width="180" height="48" rx="8"/>
+  <text class="title" x="114" y="234" text-anchor="middle">BPE</text>
+  <rect class="box" x="264" y="204" width="360" height="48" rx="8"/>
+  <text class="sub" x="444" y="234" text-anchor="middle">统计相邻符号对，反复合并最高频的一对</text>
+  <rect class="box" x="684" y="204" width="250" height="48" rx="8"/>
+  <text class="sub" x="809" y="234" text-anchor="middle">子词词表（可控制大小）</text>
+  <line class="arrow" x1="208" y1="228" x2="256" y2="228"/>
+  <line class="arrow" x1="628" y1="228" x2="676" y2="228"/>
+
+  <text class="note" x="480" y="278" text-anchor="middle">评估用的是“词边界”的精确率、召回率和 F1，而不是逐字对比</text>
+</svg>

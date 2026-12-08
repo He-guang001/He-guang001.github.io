@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 270" width="960" height="270" role="img" aria-label="PCA 处理流程">
+  <defs>
+    <marker id="arrow-pca" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8a7a63"/>
+    </marker>
+    <style>
+      .box { fill:#f7f0e1; stroke:#d8cbb3; stroke-width:1.5; }
+      .title { font:600 15px 'Microsoft YaHei','PingFang SC','Segoe UI',sans-serif; fill:#3f372c; }
+      .sub { font:12px 'Microsoft YaHei','PingFang SC','Segoe UI',sans-serif; fill:#7a6b58; }
+      .arrow { stroke:#8a7a63; stroke-width:1.8; marker-end:url(#arrow-pca); }
+      .note { font:12px 'Microsoft YaHei','PingFang SC','Segoe UI',sans-serif; fill:#9e5345; }
+    </style>
+  </defs>
+
+  <rect x="1" y="1" width="958" height="268" rx="12" fill="#fdfaf3" stroke="#e3d8bf"/>
+
+  <rect class="box" x="26" y="86" width="150" height="74" rx="9"/>
+  <text class="title" x="101" y="116" text-anchor="middle">原始数据</text>
+  <text class="sub" x="101" y="138" text-anchor="middle">Iris 150×4</text>
+
+  <line class="arrow" x1="180" y1="123" x2="208" y2="123"/>
+
+  <rect class="box" x="212" y="86" width="150" height="74" rx="9"/>
+  <text class="title" x="287" y="116" text-anchor="middle">去均值</text>
+  <text class="sub" x="287" y="138" text-anchor="middle">每个特征减均值</text>
+
+  <line class="arrow" x1="366" y1="123" x2="394" y2="123"/>
+
+  <rect class="box" x="398" y="86" width="150" height="74" rx="9"/>
+  <text class="title" x="473" y="116" text-anchor="middle">协方差矩阵</text>
+  <text class="sub" x="473" y="138" text-anchor="middle">4×4 对称矩阵</text>
+
+  <line class="arrow" x1="552" y1="123" x2="580" y2="123"/>
+
+  <rect class="box" x="584" y="86" width="160" height="74" rx="9"/>
+  <text class="title" x="664" y="116" text-anchor="middle">特征值分解</text>
+  <text class="sub" x="664" y="138" text-anchor="middle">按特征值从大到小排序</text>
+
+  <line class="arrow" x1="748" y1="123" x2="776" y2="123"/>
+
+  <rect class="box" x="780" y="86" width="150" height="74" rx="9"/>
+  <text class="title" x="855" y="116" text-anchor="middle">取前 2 维投影</text>
+  <text class="sub" x="855" y="138" text-anchor="middle">得到二维坐标</text>
+
+  <text class="note" x="480" y="206" text-anchor="middle">手写完成后，再把结果和 sklearn 的 PCA 逐点对比</text>
+  <text class="sub" x="480" y="232" text-anchor="middle">关键细节：np.cov(rowvar=False)、特征值与特征向量同步排序、只去均值不除以标准差</text>
+</svg>

@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    
+    <head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport" />
+    <meta name="description" content="智慧星学生管理系统（二）：登录、成绩查询和 Excel 批量导入" />
+    <meta name="hexo-theme-A4" content="v1.9.7" />
+    <link rel="alternate icon" type="image/webp" href="/img/dfx.jpg">
+    <title>东方晓的博客 | 一个计算机学生的项目复盘与折腾记录</title>
+
+    
+        
+<link rel="stylesheet" href="/css/highlight/style1.css">
+
+        
+<link rel="stylesheet" href="/css/reset.css">
+
+        
+<link rel="stylesheet" href="/css/markdown.css">
+
+        
+<link rel="stylesheet" href="/css/fonts.css">
+ 
+         <!--注意：首页既不是post也不是page-->
+        
+        
+        
+<link rel="stylesheet" href="/css/ui.css">
+ 
+        
+<link rel="stylesheet" href="/css/style.css">
+
+
+        
+            <!--返回顶部css-->
+            
+<link rel="stylesheet" href="/css/returnToTop.css">
+
+            
+<link rel="stylesheet" href="/css/unicons.css">
+
+        
+        
+            <!--目录-->
+            
+<link rel="stylesheet" href="/css/toc.css">
+
+        
+    
+
+    
+    
+   
+<link rel="stylesheet" href="/css/lightgallery-bundle.min.css">
+
+
+   
+        
+<link rel="stylesheet" href="/css/custom.css">
+
+    
+    <link rel='stylesheet' href='https://chinese-fonts-cdn.deno.dev/packages/lxgwwenkai/dist/LXGWWenKai-Regular/result.css' /> 
+<meta name="generator" content="Hexo 7.2.0"><link rel="alternate" href="/atom.xml" title="东方晓的博客" type="application/atom+xml">
+</head>
+    
+    
+
+    
+    
+
+
+
+    
+
+    
+    
+
+
+
+
+    <style>
+        .archive-main a:hover {
+            text-decoration: none; 
+        }
+    </style>
+
+    
+    <style>
+        :root {
+            --waline-theme-color: #9e5345; 
+            --waline-color: #9e5345; 
+            --waline-border-color: #9e5345; 
+            --waline-white: #9e5345; 
+            --waline-bgcolor-light: #efeae2;  
+        }
+        body {
+            color: #9e5345;
+            background: #e8e0c9;
+        }
+        .post-md code {
+            background: #e8e0c9;
+            color: #2e5041; 
+        }
+        .post-md pre, .post-md .highlight {
+            background: #e8e0c9;
+            color: #2e5041; 
+        }
+        pre .string, pre .value, pre .inheritance, pre .header, pre .ruby .symbol, pre .xml .cdata {
+            color: #9e5345;
+        }
+        pre .number, pre .preprocessor, pre .built_in, pre .literal, pre .params, pre .constant {
+            color: #9e5345;
+        }
+        .year-font-color {
+            color: #9e5345 !important;
+        }
+        .wl-card span.wl-nick {
+            color: #9e5345; 
+        }
+        .wl-card .wl-badge {
+            border: 1px solid #9e5345;
+            color: #9e5345; 
+        }
+        .wl-btn {
+            border: 1px solid #9e5345; 
+            color:  #9e5345;  
+        }
+        .wl-btn.primary {
+            color: #efeae2; 
+        }
+        .wl-header label {
+            color: #9e5345;
+        }
+        a {
+            color: #2e5041;
+        }
+
+        .post-md a {
+            color: #2e5041;
+        }
+
+        .nav li a {
+            color: #2e5041;
+        }
+
+        .archive-main a:link {
+            color: #2e5041;
+        }
+        .archive-main a:visited {
+            color: #9c9caf; 
+        }
+
+        .archive li span {
+            color: #9e5345;
+        }
+
+        .post-main-title {
+            color: #9e5345;
+        }
+
+        .post-md h1,
+        .post-md h2,
+        .post-md h3,
+        .post-md h4,
+        .post-md h5,
+        .post-md h6 {
+            color: #9e5345;
+        }
+
+        [data-waline] p {
+            color: #9e5345;
+        }
+        [data-waline] a {
+            color: #9e5345;
+        } 
+        .wl-sort li.active {
+            color: #9e5345;
+        }
+
+        .wl-card .wl-meta>span {
+            background: #efeae2;
+        }
+
+        .paper {
+            background: #e8e0c9;
+        }
+
+        .index-main {
+            background: #efeae2;
+        }
+
+        .paper-main {
+            background: #efeae2;
+        }
+
+        .wl-panel {
+            background: #efeae2;
+        }
+
+        .archive li:nth-child(odd) {
+            background: #efeae2;
+            ;
+        }
+
+        .archive li:nth-child(even) {
+            background: #efeae2;
+        }
+
+        .post-md table tr:nth-child(odd) td {
+            background: #efeae2;
+        }
+
+        .post-md table tr:nth-child(even) td {
+            background: #efeae2;
+        }
+
+    
+        .progress-wrap::after {
+            color: #9e5345; /* 箭头的颜色 */
+        }
+        .progress-wrap svg.progress-circle path {
+	        stroke: #9e5345; /* 边框的颜色 */
+        }
+        .progress-wrap::before {
+	        background-image: linear-gradient(298deg, #2e5041, #2e5041); /* 鼠标滑过的箭头颜色 */
+         }
+
+        .return-to-last-progress-wrap::after {
+            color: #9e5345; /* 箭头的颜色 */
+        }
+        .return-to-last-progress-wrap svg.progress-circle path {
+	        stroke: #9e5345; /* 边框的颜色 */
+        }
+        .return-to-last-progress-wrap::before {
+	        background-image: linear-gradient(298deg, #2e5041, #2e5041); /* 鼠标滑过的箭头颜色 */
+         }
+
+         .left-toc-container::-webkit-scrollbar-thumb {
+            background-color: #9e5345; /* 设置滚动条拖动块的颜色 */
+        }
+
+        .bs-docs-sidebar .nav>.active>a,
+        .bs-docs-sidebar .nav>li>a:hover,
+        .bs-docs-sidebar .nav>li>a:focus {
+            color: #2e5041;
+            border-left-color: #2e5041;
+        }
+        .bs-docs-sidebar .nav>li>a {
+            color:  #9e5345;
+        }
+    </style>
+
+    
+
+
+    <body>
+        <script src="/js/darkmode-js.min.js"></script>
+        
+        <script>
+            const options = {
+                bottom: '40px', // default: '32px'
+                right: 'unset', // default: '32px'
+                left: '42px', // default: 'unset'
+                time: '0.3s', // default: '0.3s'
+                mixColor: '#fff', // default: '#fff'
+                backgroundColor: ' #e8e0c9  ',  // default: '#fff'
+                buttonColorDark: '#100f2c',  // default: '#100f2c'
+                buttonColorLight: '#fff', // default: '#fff'
+                saveInCookies: true, // default: true,
+                label: '🌓', // default: ''
+                autoMatchOsTheme: true // default: true
+            }
+            const darkmode = new Darkmode(options);
+            darkmode.showWidget();
+        </script>
+        
+        
+            
+                <div class="left-toc-container">
+                    <nav id="toc" class="bs-docs-sidebar"></nav>
+                </div>
+            
+        
+        <div class="paper">
+
+            
+
+            
+                <div class="shadow-drop-2-bottom paper-main">
+                    
+
+
+<div class="header">
+    <div class="header-container">
+        <style>
+            .header-img {
+                width: 56px;
+                height: auto;
+                object-fit: cover; /* 保持图片比例 */
+                transition: transform 0.3s ease-in-out; 
+                border-radius: 50%; 
+            }
+            
+            .header-img:hover {
+                animation: rotateAnimation 2s linear infinite; /* 悬停旋转动画 */
+            }
+            @keyframes rotateAnimation {
+                0% {
+                    transform: rotate(0deg);
+                }
+                100% {
+                    transform: rotate(360deg);
+                }
+            }
+            
+        </style>
+        <img 
+            alt="^-^" 
+            cache-control="max-age=86400" 
+            class="header-img" 
+            src="/img/dfx.jpg" 
+        />
+        <div class="header-content">
+            <a class="logo" href="/">东方晓的博客</a> 
+            <span class="description">东方晓的个人博客，记录课程项目、实习经历、专业知识和生活随笔。</span> 
+        </div>
+    </div>
+    
+   
+    <ul class="nav">
+        
+            
+                <li><a href="/">首页</a></li>
+            
+        
+            
+                <li><a href="/list/">文章</a></li>
+            
+        
+            
+                <li><a href="/tags/">标签</a></li>
+            
+        
+            
+                <li><a href="/categories/">分类</a></li>
+            
+        
+            
+                <li><a href="/projects/">项目</a></li>
+            
+        
+            
+                <li><a href="/archives/">归档</a></li>
+            
+        
+            
+                <li><a href="/search/">搜索</a></li>
+            
+        
+            
+                <li><a href="/about/">关于</a></li>
+            
+        
+    </ul>
+</div>
+
+                    
+                    
+
+                    
+                    
+
+                    <!--说明是文章post页面-->
+                    
+                        <div class="post-main">
+    
+
+    
+        
+            
+                <div class="post-main-title" style="text-align: center;">
+                    智慧星学生管理系统（二）：登录、成绩查询和 Excel 批量导入
+                </div>
+            
+        
+      
+    
+
+    
+
+        
+            <div class="post-head-meta-center">
+        
+                
+                    <span>最近更新：2025-12-20</span> 
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                     <span>字数总计：1.1k</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span>阅读估时：4分钟</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span id="busuanzi_container_page_pv">
+                        阅读量：<span id="busuanzi_value_page_pv"></span>次
+                    </span>
+                
+            </div>
+    
+
+    <div class="post-md">
+        
+            
+                <ol class="post-toc"><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E8%B7%AF%E7%94%B1%E5%85%88%E6%91%86%E6%B8%85%E6%A5%9A"><span class="post-toc-text">路由先摆清楚</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E7%99%BB%E5%BD%95%EF%BC%9A%E5%AD%A6%E5%8F%B7%E5%B0%B1%E6%98%AF%E7%94%A8%E6%88%B7%E5%90%8D"><span class="post-toc-text">登录：学号就是用户名</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E6%88%90%E7%BB%A9%E9%A6%96%E9%A1%B5%E5%92%8C%E8%AF%A6%E6%83%85"><span class="post-toc-text">成绩首页和详情</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E6%9C%80%E9%BA%BB%E7%83%A6%E7%9A%84%E9%83%A8%E5%88%86%EF%BC%9AExcel-%E6%89%B9%E9%87%8F%E5%AF%BC%E5%85%A5"><span class="post-toc-text">最麻烦的部分：Excel 批量导入</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%89%8D%E7%AB%AF%E7%BB%93%E6%9E%84"><span class="post-toc-text">前端结构</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%A6%82%E6%9E%9C%E9%87%8D%E5%81%9A%EF%BC%8C%E6%88%91%E4%BC%9A%E6%94%B9%E4%BB%80%E4%B9%88"><span class="post-toc-text">如果重做，我会改什么</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%B0%8F%E7%BB%93"><span class="post-toc-text">小结</span></a></li></ol>
+            
+        
+        <div class=".article-gallery"><p>上一篇把数据模型定下来了。这一篇讲页面和流程：学生怎么登录、怎么看成绩，以及老师怎么用 Excel 一次性导入一个班的数据。</p>
+<h2 id="路由先摆清楚"><a href="#路由先摆清楚" class="headerlink" title="路由先摆清楚"></a>路由先摆清楚</h2><p><code>config/config/urls.py</code> 里的路由很少，基本按功能分：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">urlpatterns = [</span><br><span class="line">    path(<span class="string">&#x27;admin/&#x27;</span>, admin.site.urls),</span><br><span class="line">    path(<span class="string">&#x27;&#x27;</span>, student_views.index),</span><br><span class="line">    path(<span class="string">&#x27;login/&#x27;</span>, student_views.StudentLoginView.as_view()),</span><br><span class="line">    path(<span class="string">&#x27;logout/&#x27;</span>, student_views.logout),</span><br><span class="line">    path(<span class="string">&#x27;change_pwd/&#x27;</span>, student_views.changepwd),</span><br><span class="line">    path(<span class="string">&#x27;score/&lt;str:score_id&gt;&#x27;</span>, student_views.score, name=<span class="string">&quot;score&quot;</span>),</span><br><span class="line">    path(<span class="string">&#x27;about/&#x27;</span>, student_views.about),</span><br><span class="line">    path(<span class="string">&#x27;contact/&#x27;</span>, student_views.contact),</span><br><span class="line">]</span><br></pre></td></tr></table></figure>
+
+<p>首页、登录、改密码、成绩详情、关于、联系，再加上 Django 自带的后台，就是全部入口。</p>
+<h2 id="登录：学号就是用户名"><a href="#登录：学号就是用户名" class="headerlink" title="登录：学号就是用户名"></a>登录：学号就是用户名</h2><p>登录用了一个基于类的视图 <code>StudentLoginView</code>，核心逻辑是拿学号和密码去 <code>authenticate</code>：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">user = authenticate(request, username=student_num, password=password)</span><br><span class="line"><span class="keyword">if</span> user <span class="keyword">is</span> <span class="keyword">not</span> <span class="literal">None</span>:</span><br><span class="line">    login(request, user)</span><br><span class="line">    request.session[<span class="string">&#x27;uid&#x27;</span>] = user.<span class="built_in">id</span></span><br><span class="line">    request.session[<span class="string">&#x27;username&#x27;</span>] = user.student.name</span><br><span class="line">    request.session[<span class="string">&#x27;student_num&#x27;</span>] = user.student.student_num</span><br><span class="line">    <span class="keyword">return</span> HttpResponseRedirect(<span class="string">&#x27;/&#x27;</span>)</span><br></pre></td></tr></table></figure>
+
+<p>登录成功之后，把用户 id、姓名、学号都写进 session。首页和成绩页都靠 <code>student_num</code> 来找当前学生。</p>
+<p>这里有一个隐含的前提：每个 <code>User</code> 都必须有对应的 <code>Student</code> 记录，否则 <code>user.student</code> 会直接报错。后来回看，这里应该加一层判断。</p>
+<h2 id="成绩首页和详情"><a href="#成绩首页和详情" class="headerlink" title="成绩首页和详情"></a>成绩首页和详情</h2><p>首页只做一件事：把当前学生的成绩全部查出来。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">student_num = request.session.get(<span class="string">&#x27;student_num&#x27;</span>, <span class="string">&#x27;&#x27;</span>)</span><br><span class="line">student = Student.objects.get(student_num=student_num)</span><br><span class="line">scores = student.score_set.<span class="built_in">all</span>()</span><br><span class="line"><span class="keyword">return</span> render(request, <span class="string">&#x27;index.html&#x27;</span>, &#123;<span class="string">&#x27;scores&#x27;</span>: scores&#125;)</span><br></pre></td></tr></table></figure>
+
+<p>模板里用卡片的形式把每次考试列出来，显示考试名称、班级和老师。点进去就是成绩详情页。</p>
+<p>详情页按 <code>score_id</code> 查一条成绩，查不到就渲染 404 页面：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">try</span>:</span><br><span class="line">    score = Score.objects.get(<span class="built_in">id</span>=score_id)</span><br><span class="line"><span class="keyword">except</span>:</span><br><span class="line">    <span class="keyword">return</span> render(request, <span class="string">&#x27;404.html&#x27;</span>, &#123;<span class="string">&#x27;errmsg&#x27;</span>: <span class="string">&#x27;数据异常&#x27;</span>&#125;)</span><br></pre></td></tr></table></figure>
+
+<h2 id="最麻烦的部分：Excel-批量导入"><a href="#最麻烦的部分：Excel-批量导入" class="headerlink" title="最麻烦的部分：Excel 批量导入"></a>最麻烦的部分：Excel 批量导入</h2><p>如果让老师一条一条录学生和成绩，这个系统基本没人愿意用。所以导入功能是重点。</p>
+<p>导入没有单独做页面，而是挂在了 Django 后台的 <code>FileUploadAdmin</code> 上：老师上传文件、选择文件类型，保存的时候自动解析。</p>
+<p>学生信息的导入逻辑大概是这样：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br></pre></td><td class="code"><pre><span class="line">wb = openpyxl.load_workbook(file_path)</span><br><span class="line">ws = wb.active</span><br><span class="line">rows = ws.max_row</span><br><span class="line">columns = ws.max_column</span><br><span class="line"></span><br><span class="line"><span class="keyword">for</span> row <span class="keyword">in</span> ws.iter_rows(min_row=<span class="number">2</span>, min_col=<span class="number">1</span>, max_row=rows, max_col=columns):</span><br><span class="line">    data = [i.value <span class="keyword">for</span> i <span class="keyword">in</span> row]</span><br><span class="line"></span><br><span class="line">    <span class="keyword">if</span> Student.objects.<span class="built_in">filter</span>(student_num=data[<span class="number">0</span>]).exists():</span><br><span class="line">        repetition += <span class="number">1</span></span><br><span class="line">        <span class="keyword">continue</span></span><br><span class="line"></span><br><span class="line">    user = User(</span><br><span class="line">        username=data[<span class="number">0</span>],</span><br><span class="line">        password=make_password(settings.STUDENT_INIT_PASSWORD),</span><br><span class="line">    )</span><br><span class="line">    user.save()</span><br><span class="line"></span><br><span class="line">    student = Student(</span><br><span class="line">        student_num=data[<span class="number">0</span>],</span><br><span class="line">        name=data[<span class="number">1</span>].strip(),</span><br><span class="line">        gender=<span class="string">&#x27;male&#x27;</span> <span class="keyword">if</span> data[<span class="number">2</span>] == <span class="string">&quot;男&quot;</span> <span class="keyword">else</span> <span class="string">&quot;femal&quot;</span>,</span><br><span class="line">        phone=data[<span class="number">4</span>],</span><br><span class="line">        birthday=data[<span class="number">3</span>],</span><br><span class="line">        user_id=user.<span class="built_in">id</span>,</span><br><span class="line">        teacher_id=teacher_id</span><br><span class="line">    )</span><br><span class="line">    student_list.append(student)</span><br><span class="line"></span><br><span class="line">Student.objects.bulk_create(student_list)</span><br></pre></td></tr></table></figure>
+
+<p>几个关键点：</p>
+<ul>
+<li>从第 2 行开始读，默认第一行是表头；</li>
+<li>学号重复就跳过，最后提示过滤了多少条；</li>
+<li>先创建 <code>User</code>，再创建 <code>Student</code>，两边用同一个学号；</li>
+<li>用 <code>bulk_create</code> 批量插入，比一条一条 <code>save()</code> 快很多；</li>
+<li>新学生的初始密码统一从 <code>settings.STUDENT_INIT_PASSWORD</code> 读。</li>
+</ul>
+<p>成绩导入的思路类似，只是多了一步：先用学号找到学生，再创建成绩记录。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">student = Student.objects.get(student_num=data[<span class="number">1</span>])</span><br><span class="line"><span class="keyword">if</span> Score.objects.<span class="built_in">filter</span>(title=data[<span class="number">0</span>], student_id=student.<span class="built_in">id</span>).exists():</span><br><span class="line">    repetition += <span class="number">1</span></span><br><span class="line">    <span class="keyword">continue</span></span><br><span class="line"></span><br><span class="line">score = Score(title=data[<span class="number">0</span>], student_id=student.<span class="built_in">id</span>, score=data[-<span class="number">1</span>])</span><br><span class="line">score_list.append(score)</span><br><span class="line"></span><br><span class="line">Score.objects.bulk_create(score_list)</span><br></pre></td></tr></table></figure>
+
+<h2 id="前端结构"><a href="#前端结构" class="headerlink" title="前端结构"></a>前端结构</h2><p>模板都继承自 <code>base.html</code>，顶部是导航栏，底部是页脚，中间用 <code>&#123;% block content %&#125;</code> 留给各个页面。</p>
+<ul>
+<li>首页是成绩卡片列表；</li>
+<li>成绩详情页显示单次考试；</li>
+<li>登录、改密码是简单的表单页；</li>
+<li>关于、联系是静态页；</li>
+<li>侧边栏和样式用的是 Bootstrap 3 和一套现成的后台模板。</li>
+</ul>
+<p>前端没有用 Vue&#x2F;React，就是服务端渲染 + jQuery，够用，也符合课程作业的体量。</p>
+<h2 id="如果重做，我会改什么"><a href="#如果重做，我会改什么" class="headerlink" title="如果重做，我会改什么"></a>如果重做，我会改什么</h2><ul>
+<li>把 Excel 导入从 admin 里拆出来，做成独立的导入页面，错误提示会更清楚；</li>
+<li>导入前先校验列名和数据类型，而不是默认列顺序；</li>
+<li>修掉 <code>teacher_id</code> 和 <code>&#39;femal&#39;</code> 这两个问题；</li>
+<li>给首页和成绩详情加统一的登录校验和异常处理；</li>
+<li>把初始密码改成首次登录强制修改。</li>
+</ul>
+<h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><p>这个系统不复杂，但它把 Django 的模型、路由、视图、模板、后台和文件上传都串了一遍。对我来说，最大的收获不是写完了一个 CRUD，而是知道了“能演示”和“能维护”之间还有很长的距离。</p>
+</div><nav class="series-nav" data-series="智慧星学生管理系统"><div class="series-loading">正在加载「智慧星学生管理系统」系列目录…</div></nav>
+    </div>
+
+    <div class="post-meta">
+        <i>
+        
+            <span>2025-12-20</span>
+            
+                <span>该篇文章被 东方晓</span>
+            
+            
+                <span>打上标签:
+                    
+                    
+                        <a href='/tags/Python/'>
+                            Python
+                        </a>
+                    
+                        <a href='/tags/Django/'>
+                            Django
+                        </a>
+                    
+                        <a href='/tags/Web/'>
+                            Web
+                        </a>
+                    
+                        <a href='/tags/openpyxl/'>
+                            openpyxl
+                        </a>
+                    
+                </span>
+             
+             
+                <span>归为分类:
+                    
+                    
+                        <a href='/categories/%E9%A1%B9%E7%9B%AE%E5%A4%8D%E7%9B%98/'>
+                            项目复盘
+                        </a>
+                    
+                </span>
+            
+        
+        </i>
+    </div>
+    <br>
+    
+    
+        
+            
+    
+            <div class="post-footer-pre-next">
+                
+                    <span>上一篇：<a href='/2025/12/31/%E6%95%B0%E6%8D%AE%E6%8C%96%E6%8E%98-06-%E5%AD%A6%E7%94%9F%E6%88%90%E7%BB%A9%E5%88%86%E7%B1%BB%E5%A4%A7%E4%BD%9C%E4%B8%9A/'>数据挖掘（六）：大作业，用五种分类器预测学生成绩</a></span>
+                
+
+                
+                    <span class="post-footer-pre-next-last-span-right">下一篇：<a href="/2025/12/18/%E6%99%BA%E6%85%A7%E6%98%9F%E5%AD%A6%E7%94%9F%E7%B3%BB%E7%BB%9F-01-%E4%BB%8E%E9%9C%80%E6%B1%82%E5%88%B0%E6%95%B0%E6%8D%AE%E6%A8%A1%E5%9E%8B/">智慧星学生管理系统（一）：从需求到数据模型</a>
+                    </span>
+                
+            </div>
+    
+        
+    
+
+    
+        
+
+     
+</div>
+
+
+
+
+                    
+
+                    <div class="footer">
+    
+        <span> 
+            © 2024-2026 东方晓 
+
+            
+                
+
+            
+                
+                    / <a href="/about/"> 关于 </a>
+                
+
+            
+                
+                    / <a href="/atom.xml"> RSS </a>
+                
+
+            
+        </span>
+       
+    
+</div>
+
+
+
+<!--这是指一条线往下的内容-->
+<div class="footer-last">
+    
+            <span>🌊看过大海的人不会忘记海的广阔🌊</span>
+            
+                <span class="footer-last-span-right"><i>本站由<a target="_blank" rel="noopener" href="https://hexo.io/zh-cn/index.html">Hexo</a>驱动｜使用<a target="_blank" rel="noopener" href="https://github.com/HiNinoJay/hexo-theme-A4">Hexo-theme-A4</a>主题</i></span>
+            
+    
+</div>
+
+
+    
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.0/jquery.min.js"></script>
+
+    <!--目录-->
+    
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/1.7.2/jquery.min.js" type="text/javascript" ></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js" type="text/javascript" ></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tocify/1.9.0/javascripts/jquery.tocify.min.js" type="text/javascript" ></script>
+        
+<script src="/js/toc.js"></script>
+
+    
+
+    
+<script src="/js/randomHeaderContent.js"></script>
+
+    <!--回到顶部按钮-->
+    
+        
+<script src="/js/returnToTop.js"></script>
+
+    
+
+    
+        
+<script src="/js/returnToLastPage.js"></script>
+
+    
+
+
+
+
+
+<script src="/js/lightgallery/lightgallery.umd.min.js"></script>
+
+
+
+<script src="/js/lightgallery/plugins/lg-thumbnail.umd.min.js"></script>
+
+
+
+<script src="/js/lightgallery/plugins/lg-fullscreen.umd.min.js"></script>
+
+
+<script src="/js/lightgallery/plugins/lg-autoplay.umd.min.js"></script>
+
+
+<script src="/js/lightgallery/plugins/lg-zoom.umd.min.js"></script>
+
+
+<script src="/js/lightgallery/plugins/lg-rotate.umd.min.js"></script>
+
+
+<script src="/js/lightgallery/plugins/lg-paper.umd.min.js"></script>
+
+
+
+
+<script type="text/javascript">
+     
+    if (typeof lightGallery !== "undefined") {
+        var options1 = {
+            selector: '.gallery-item',
+            plugins: [lgThumbnail, lgFullscreen, lgAutoplay, lgZoom, lgRotate, lgPager], // 启用插件
+            thumbnail: true,          // 显示缩略图
+            zoom: true,               // 启用缩放功
+            rotate: true,             // 启用旋转功能能
+            autoplay: true,        // 启用自动播放功能
+            fullScreen: true,      // 启用全屏功能
+            pager: false, //页码,
+            zoomFromOrigin: true,   // 从原始位置缩放
+            actualSize: true,       // 启用查看实际大小的功能
+            enableZoomAfter: 300,    // 延迟缩放，确保图片加载完成后可缩放
+        };
+        lightGallery(document.getElementsByClassName('.article-gallery')[0], options1); // 修复选择器
+    }
+    
+</script>
+
+
+    <script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script> 
+
+                </div>
+            
+            
+                <!-- 回到顶部的按钮-->
+                <div class="progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+            
+    <!-- hexo injector body_end start --><script src="/js/copy-code.js"></script><script src="/js/search.js"></script><script src="/js/series-nav.js"></script><!-- hexo injector body_end end --></body>
+</html>
+<script src="/js/emojiHandler.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        wrapEmojis('.paper');
+    });
+</script>

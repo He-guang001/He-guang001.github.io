@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" width="960" height="320" role="img" aria-label="LoRA 微调 BERT 的结构">
+  <defs>
+    <marker id="arrow-lora" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8a7a63"/>
+    </marker>
+    <style>
+      .box { fill:#f7f0e1; stroke:#d8cbb3; stroke-width:1.5; }
+      .frozen { fill:#e9e4d8; stroke:#c9bda6; stroke-width:1.5; }
+      .adapter { fill:#f3ddd3; stroke:#d9a58f; stroke-width:1.5; }
+      .title { font:600 15px 'Microsoft YaHei','PingFang SC','Segoe UI',sans-serif; fill:#3f372c; }
+      .sub { font:12px 'Microsoft YaHei','PingFang SC','Segoe UI',sans-serif; fill:#7a6b58; }
+      .arrow { stroke:#8a7a63; stroke-width:1.7; marker-end:url(#arrow-lora); }
+      .dash { stroke:#b7a68d; stroke-width:1.5; stroke-dasharray:5 4; fill:none; }
+      .note { font:12px 'Microsoft YaHei','PingFang SC','Segoe UI',sans-serif; fill:#9e5345; }
+    </style>
+  </defs>
+
+  <rect x="1" y="1" width="958" height="318" rx="12" fill="#fdfaf3" stroke="#e3d8bf"/>
+
+  <rect class="box" x="24" y="70" width="140" height="70" rx="9"/>
+  <text class="title" x="94" y="99" text-anchor="middle">字序列</text>
+  <text class="sub" x="94" y="121" text-anchor="middle">我 / 爱 / 北 / 京</text>
+
+  <line class="arrow" x1="164" y1="105" x2="196" y2="105"/>
+
+  <rect class="frozen" x="200" y="56" width="250" height="98" rx="10"/>
+  <text class="title" x="325" y="88" text-anchor="middle">BERT（冻结）</text>
+  <text class="sub" x="325" y="110" text-anchor="middle">chinese-bert-wwm-ext</text>
+  <text class="sub" x="325" y="130" text-anchor="middle">原参数不更新</text>
+
+  <line class="arrow" x1="450" y1="105" x2="482" y2="105"/>
+
+  <rect class="box" x="486" y="70" width="150" height="70" rx="9"/>
+  <text class="title" x="561" y="99" text-anchor="middle">分类头</text>
+  <text class="sub" x="561" y="121" text-anchor="middle">4 个 BMES 标签</text>
+
+  <line class="arrow" x1="636" y1="105" x2="668" y2="105"/>
+
+  <rect class="box" x="672" y="70" width="260" height="70" rx="9"/>
+  <text class="title" x="802" y="99" text-anchor="middle">逐字标签</text>
+  <text class="sub" x="802" y="121" text-anchor="middle">B / M / E / S</text>
+
+  <rect class="adapter" x="230" y="206" width="140" height="62" rx="9"/>
+  <text class="title" x="300" y="233" text-anchor="middle">A：d×r</text>
+  <text class="sub" x="300" y="254" text-anchor="middle">降维矩阵</text>
+
+  <line class="arrow" x1="370" y1="237" x2="402" y2="237"/>
+
+  <rect class="adapter" x="406" y="206" width="140" height="62" rx="9"/>
+  <text class="title" x="476" y="233" text-anchor="middle">B：r×d</text>
+  <text class="sub" x="476" y="254" text-anchor="middle">升维矩阵</text>
+
+  <path class="dash" d="M476,206 C476,170 440,154 408,154"/>
+  <path class="dash" d="M408,154 L408,154" />
+  <text class="note" x="518" y="196" text-anchor="start">叠加到 Q / K / V 上，只训练 A、B</text>
+
+  <text class="sub" x="480" y="298" text-anchor="middle">可训练参数只占 BERT 总参数的百分之几，但足够让模型学会分词边界</text>
+</svg>

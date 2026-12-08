@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 270" width="960" height="270" role="img" aria-label="SVM 分类流程">
+  <defs>
+    <marker id="arrow-svm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8a7a63"/>
+    </marker>
+    <style>
+      .box { fill:#f7f0e1; stroke:#d8cbb3; stroke-width:1.5; }
+      .title { font:600 15px 'Microsoft YaHei','PingFang SC','Segoe UI',sans-serif; fill:#3f372c; }
+      .sub { font:12px 'Microsoft YaHei','PingFang SC','Segoe UI',sans-serif; fill:#7a6b58; }
+      .arrow { stroke:#8a7a63; stroke-width:1.8; marker-end:url(#arrow-svm); }
+      .note { font:12px 'Microsoft YaHei','PingFang SC','Segoe UI',sans-serif; fill:#9e5345; }
+    </style>
+  </defs>
+
+  <rect x="1" y="1" width="958" height="268" rx="12" fill="#fdfaf3" stroke="#e3d8bf"/>
+
+  <rect class="box" x="26" y="86" width="150" height="74" rx="9"/>
+  <text class="title" x="101" y="116" text-anchor="middle">输入特征</text>
+  <text class="sub" x="101" y="138" text-anchor="middle">Iris 前两列</text>
+
+  <line class="arrow" x1="180" y1="123" x2="208" y2="123"/>
+
+  <rect class="box" x="212" y="86" width="150" height="74" rx="9"/>
+  <text class="title" x="287" y="116" text-anchor="middle">选择核函数</text>
+  <text class="sub" x="287" y="138" text-anchor="middle">linear / RBF / poly</text>
+
+  <line class="arrow" x1="366" y1="123" x2="394" y2="123"/>
+
+  <rect class="box" x="398" y="86" width="160" height="74" rx="9"/>
+  <text class="title" x="478" y="116" text-anchor="middle">映射到高维空间</text>
+  <text class="sub" x="478" y="138" text-anchor="middle">让样本更容易分开</text>
+
+  <line class="arrow" x1="562" y1="123" x2="590" y2="123"/>
+
+  <rect class="box" x="594" y="86" width="160" height="74" rx="9"/>
+  <text class="title" x="674" y="116" text-anchor="middle">最大间隔超平面</text>
+  <text class="sub" x="674" y="138" text-anchor="middle">由支持向量决定</text>
+
+  <line class="arrow" x1="758" y1="123" x2="786" y2="123"/>
+
+  <rect class="box" x="790" y="86" width="140" height="74" rx="9"/>
+  <text class="title" x="860" y="116" text-anchor="middle">分类结果</text>
+  <text class="sub" x="860" y="138" text-anchor="middle">准确率 / 边界图</text>
+
+  <text class="note" x="480" y="206" text-anchor="middle">实验里真正调的是两个旋钮：C 控制容错，gamma 控制影响范围</text>
+  <text class="sub" x="480" y="232" text-anchor="middle">网格搜索挑参数，再用 contourf 把决策边界画出来</text>
+</svg>

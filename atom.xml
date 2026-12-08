@@ -1,0 +1,389 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <author>
+    <name>东方晓</name>
+  </author>
+  <generator uri="https://hexo.io/">Hexo</generator>
+  <id>https://www.dfxiao.top/</id>
+  <link href="https://www.dfxiao.top/" rel="alternate"/>
+  <link href="https://www.dfxiao.top/atom.xml" rel="self"/>
+  <rights>All rights reserved 2026, 东方晓</rights>
+  <subtitle>一个计算机学生的项目复盘与折腾记录</subtitle>
+  <title>东方晓的博客</title>
+  <updated>2026-08-24T13:00:00.000Z</updated>
+  <entry>
+    <author>
+      <name>东方晓</name>
+    </author>
+    <category term="项目复盘" scheme="https://www.dfxiao.top/categories/%E9%A1%B9%E7%9B%AE%E5%A4%8D%E7%9B%98/"/>
+    <category term="实习" scheme="https://www.dfxiao.top/tags/%E5%AE%9E%E4%B9%A0/"/>
+    <category term="图像处理" scheme="https://www.dfxiao.top/tags/%E5%9B%BE%E5%83%8F%E5%A4%84%E7%90%86/"/>
+    <category term="OpenHarmony" scheme="https://www.dfxiao.top/tags/OpenHarmony/"/>
+    <category term="ArkTS" scheme="https://www.dfxiao.top/tags/ArkTS/"/>
+    <id>https://www.dfxiao.top/2026/08/24/%E6%B7%B1%E5%BC%80%E9%B8%BF%E5%AE%9E%E4%B9%A0-03-OpenHarmony%E5%9B%BE%E5%83%8F%E5%A4%84%E7%90%86/</id>
+    <link href="https://www.dfxiao.top/2026/08/24/%E6%B7%B1%E5%BC%80%E9%B8%BF%E5%AE%9E%E4%B9%A0-03-OpenHarmony%E5%9B%BE%E5%83%8F%E5%A4%84%E7%90%86/"/>
+    <published>2026-08-24T13:00:00.000Z</published>
+    <summary>
+      <![CDATA[<div class=".article-gallery"><p>实习第二阶段换了技术栈：DevEco Studio + OpenHarmony 6.0.1 + ArkTS，把之前用 Python 和 OpenCV 做过的灰度化、投影法切割，在手机应用里重新实现一遍。</p>
+<]]>
+    </summary>
+    <title>深开鸿实习（三）：把图像算法搬到 OpenHarmony 上</title>
+    <updated>2026-08-24T13:00:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>东方晓</name>
+    </author>
+    <category term="项目复盘" scheme="https://www.dfxiao.top/categories/%E9%A1%B9%E7%9B%AE%E5%A4%8D%E7%9B%98/"/>
+    <category term="Python" scheme="https://www.dfxiao.top/tags/Python/"/>
+    <category term="实习" scheme="https://www.dfxiao.top/tags/%E5%AE%9E%E4%B9%A0/"/>
+    <category term="自动化" scheme="https://www.dfxiao.top/tags/%E8%87%AA%E5%8A%A8%E5%8C%96/"/>
+    <category term="PyAutoGUI" scheme="https://www.dfxiao.top/tags/PyAutoGUI/"/>
+    <id>https://www.dfxiao.top/2026/08/15/%E6%B7%B1%E5%BC%80%E9%B8%BF%E5%AE%9E%E4%B9%A0-02-%E8%87%AA%E5%8A%A8%E6%8F%8F%E7%BA%A2%E8%84%9A%E6%9C%AC/</id>
+    <link href="https://www.dfxiao.top/2026/08/15/%E6%B7%B1%E5%BC%80%E9%B8%BF%E5%AE%9E%E4%B9%A0-02-%E8%87%AA%E5%8A%A8%E6%8F%8F%E7%BA%A2%E8%84%9A%E6%9C%AC/"/>
+    <published>2026-08-15T12:00:00.000Z</published>
+    <summary>
+      <![CDATA[<div class=".article-gallery"><p>实习第一阶段有一项任务，是在微信小程序里描红：屏幕上给一个灰色的满文单词，用户照着描一遍，系统打分。一次四十五个作业，每个都要描。</p>
+<p>描了十几页之后，我开始琢磨：这件事能不能让脚本干。</p>
+<h2]]>
+    </summary>
+    <title>深开鸿实习（二）：写个脚本，替我做重复的描红</title>
+    <updated>2026-08-15T12:00:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>东方晓</name>
+    </author>
+    <category term="项目复盘" scheme="https://www.dfxiao.top/categories/%E9%A1%B9%E7%9B%AE%E5%A4%8D%E7%9B%98/"/>
+    <category term="Python" scheme="https://www.dfxiao.top/tags/Python/"/>
+    <category term="实习" scheme="https://www.dfxiao.top/tags/%E5%AE%9E%E4%B9%A0/"/>
+    <category term="OpenCV" scheme="https://www.dfxiao.top/tags/OpenCV/"/>
+    <category term="图像处理" scheme="https://www.dfxiao.top/tags/%E5%9B%BE%E5%83%8F%E5%A4%84%E7%90%86/"/>
+    <id>https://www.dfxiao.top/2026/08/12/%E6%B7%B1%E5%BC%80%E9%B8%BF%E5%AE%9E%E4%B9%A0-01-%E6%BB%A1%E6%96%87%E5%8F%A4%E7%B1%8D%E6%95%B0%E6%8D%AE%E9%9B%86/</id>
+    <link href="https://www.dfxiao.top/2026/08/12/%E6%B7%B1%E5%BC%80%E9%B8%BF%E5%AE%9E%E4%B9%A0-01-%E6%BB%A1%E6%96%87%E5%8F%A4%E7%B1%8D%E6%95%B0%E6%8D%AE%E9%9B%86/"/>
+    <published>2026-08-12T13:00:00.000Z</published>
+    <summary>
+      <![CDATA[<div class=".article-gallery"><p>大四开学前的实习，前两周的任务和算法关系不大，和“数据”关系很大：把一批满文古籍 PDF，处理成可以拿去训练识别模型的数据集。</p>
+<p>满文是竖排连写的，古籍纸张发黄、有污渍，很多字迹已经不清楚。整套流程走下]]>
+    </summary>
+    <title>深开鸿实习（一）：把满文古籍拆成能训练的数据集</title>
+    <updated>2026-08-12T13:00:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>东方晓</name>
+    </author>
+    <category term="项目复盘" scheme="https://www.dfxiao.top/categories/%E9%A1%B9%E7%9B%AE%E5%A4%8D%E7%9B%98/"/>
+    <category term="Python" scheme="https://www.dfxiao.top/tags/Python/"/>
+    <category term="编译原理" scheme="https://www.dfxiao.top/tags/%E7%BC%96%E8%AF%91%E5%8E%9F%E7%90%86/"/>
+    <category term="语法分析" scheme="https://www.dfxiao.top/tags/%E8%AF%AD%E6%B3%95%E5%88%86%E6%9E%90/"/>
+    <id>https://www.dfxiao.top/2026/06/03/%E7%BC%96%E8%AF%91%E5%8E%9F%E7%90%86%E5%AE%9E%E9%AA%8C-04-%E9%80%92%E5%BD%92%E4%B8%8B%E9%99%8D%E8%AF%AD%E6%B3%95%E5%88%86%E6%9E%90/</id>
+    <link href="https://www.dfxiao.top/2026/06/03/%E7%BC%96%E8%AF%91%E5%8E%9F%E7%90%86%E5%AE%9E%E9%AA%8C-04-%E9%80%92%E5%BD%92%E4%B8%8B%E9%99%8D%E8%AF%AD%E6%B3%95%E5%88%86%E6%9E%90/"/>
+    <published>2026-06-03T02:30:00.000Z</published>
+    <summary>
+      <![CDATA[<div class=".article-gallery"><p>最后一次实验，终于从“词”走到了“句”：读取实验三生成的 <code>tokens.txt</code>，判断一条语句是否符合 Pascal 的语法。</p>
+<p>这次没有重新扫描源码，而是直接复用上一次的输出。]]>
+    </summary>
+    <title>编译原理实验（四）：用递归下降做语句级语法分析</title>
+    <updated>2026-06-03T02:30:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>东方晓</name>
+    </author>
+    <category term="项目复盘" scheme="https://www.dfxiao.top/categories/%E9%A1%B9%E7%9B%AE%E5%A4%8D%E7%9B%98/"/>
+    <category term="Python" scheme="https://www.dfxiao.top/tags/Python/"/>
+    <category term="编译原理" scheme="https://www.dfxiao.top/tags/%E7%BC%96%E8%AF%91%E5%8E%9F%E7%90%86/"/>
+    <category term="词法分析" scheme="https://www.dfxiao.top/tags/%E8%AF%8D%E6%B3%95%E5%88%86%E6%9E%90/"/>
+    <id>https://www.dfxiao.top/2026/06/02/%E7%BC%96%E8%AF%91%E5%8E%9F%E7%90%86%E5%AE%9E%E9%AA%8C-03-%E7%AC%A6%E5%8F%B7%E8%A1%A8%E4%B8%8E%E9%94%99%E8%AF%AF%E5%A4%84%E7%90%86/</id>
+    <link href="https://www.dfxiao.top/2026/06/02/%E7%BC%96%E8%AF%91%E5%8E%9F%E7%90%86%E5%AE%9E%E9%AA%8C-03-%E7%AC%A6%E5%8F%B7%E8%A1%A8%E4%B8%8E%E9%94%99%E8%AF%AF%E5%A4%84%E7%90%86/"/>
+    <published>2026-06-02T02:30:00.000Z</published>
+    <summary>
+      <![CDATA[<div class=".article-gallery"><p>第三次实验是对上一篇的升级：不只是把源码切成 token，还要记录符号表、处理注释，并且把错误也变成一个 token。</p>
+<p>这次实验的代码量明显上来了，<code>lab3.py</code> 大概有 3]]>
+    </summary>
+    <title>编译原理实验（三）：符号表、注释和错误处理</title>
+    <updated>2026-06-02T02:30:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>东方晓</name>
+    </author>
+    <category term="项目复盘" scheme="https://www.dfxiao.top/categories/%E9%A1%B9%E7%9B%AE%E5%A4%8D%E7%9B%98/"/>
+    <category term="Python" scheme="https://www.dfxiao.top/tags/Python/"/>
+    <category term="编译原理" scheme="https://www.dfxiao.top/tags/%E7%BC%96%E8%AF%91%E5%8E%9F%E7%90%86/"/>
+    <category term="词法分析" scheme="https://www.dfxiao.top/tags/%E8%AF%8D%E6%B3%95%E5%88%86%E6%9E%90/"/>
+    <id>https://www.dfxiao.top/2026/05/19/%E7%BC%96%E8%AF%91%E5%8E%9F%E7%90%86%E5%AE%9E%E9%AA%8C-02-%E8%AF%8D%E6%B3%95%E5%88%86%E6%9E%90%E5%99%A8/</id>
+    <link href="https://www.dfxiao.top/2026/05/19/%E7%BC%96%E8%AF%91%E5%8E%9F%E7%90%86%E5%AE%9E%E9%AA%8C-02-%E8%AF%8D%E6%B3%95%E5%88%86%E6%9E%90%E5%99%A8/"/>
+    <published>2026-05-19T02:30:00.000Z</published>
+    <summary>
+      <![CDATA[<div class=".article-gallery"><p>第二次实验开始处理真正的 Pascal 源码：把一段程序切成一个个单词，并输出 <code>&lt;类别, 单词&gt;</code>。</p>
+<p>和第一次的“查表”不同，这次要自己决定：从哪里开始读、什么时候]]>
+    </summary>
+    <title>编译原理实验（二）：写一个能扫描源码的词法分析器</title>
+    <updated>2026-05-19T02:30:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>东方晓</name>
+    </author>
+    <category term="项目复盘" scheme="https://www.dfxiao.top/categories/%E9%A1%B9%E7%9B%AE%E5%A4%8D%E7%9B%98/"/>
+    <category term="Python" scheme="https://www.dfxiao.top/tags/Python/"/>
+    <category term="编译原理" scheme="https://www.dfxiao.top/tags/%E7%BC%96%E8%AF%91%E5%8E%9F%E7%90%86/"/>
+    <category term="词法分析" scheme="https://www.dfxiao.top/tags/%E8%AF%8D%E6%B3%95%E5%88%86%E6%9E%90/"/>
+    <id>https://www.dfxiao.top/2026/05/12/%E7%BC%96%E8%AF%91%E5%8E%9F%E7%90%86%E5%AE%9E%E9%AA%8C-01-%E5%8D%95%E8%AF%8D%E5%88%86%E7%B1%BB/</id>
+    <link href="https://www.dfxiao.top/2026/05/12/%E7%BC%96%E8%AF%91%E5%8E%9F%E7%90%86%E5%AE%9E%E9%AA%8C-01-%E5%8D%95%E8%AF%8D%E5%88%86%E7%B1%BB/"/>
+    <published>2026-05-12T02:30:00.000Z</published>
+    <summary>
+      <![CDATA[<div class=".article-gallery"><p>编译原理第一次实验，任务听起来很简单：输入一个单词，判断它是关键字、界符、数的类型，还是标识符，并给出对应的类号。</p>
+<p>现在回看，这次实验其实是在为后面的词法分析器打地基：先有一张“单词表”，才能谈怎么扫]]>
+    </summary>
+    <title>编译原理实验（一）：给 Pascal 单词分个类</title>
+    <updated>2026-05-12T02:30:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>东方晓</name>
+    </author>
+    <category term="项目复盘" scheme="https://www.dfxiao.top/categories/%E9%A1%B9%E7%9B%AE%E5%A4%8D%E7%9B%98/"/>
+    <category term="Python" scheme="https://www.dfxiao.top/tags/Python/"/>
+    <category term="生信" scheme="https://www.dfxiao.top/tags/%E7%94%9F%E4%BF%A1/"/>
+    <category term="数据可视化" scheme="https://www.dfxiao.top/tags/%E6%95%B0%E6%8D%AE%E5%8F%AF%E8%A7%86%E5%8C%96/"/>
+    <category term="回归分析" scheme="https://www.dfxiao.top/tags/%E5%9B%9E%E5%BD%92%E5%88%86%E6%9E%90/"/>
+    <id>https://www.dfxiao.top/2026/03/06/%E7%94%9F%E4%BF%A1-04-%E5%9F%BA%E5%9B%A0%E5%AE%B6%E6%97%8F%E4%B8%8E%E5%9F%BA%E5%9B%A0%E7%BB%84%E5%A4%A7%E5%B0%8F/</id>
+    <link href="https://www.dfxiao.top/2026/03/06/%E7%94%9F%E4%BF%A1-04-%E5%9F%BA%E5%9B%A0%E5%AE%B6%E6%97%8F%E4%B8%8E%E5%9F%BA%E5%9B%A0%E7%BB%84%E5%A4%A7%E5%B0%8F/"/>
+    <published>2026-03-06T13:30:00.000Z</published>
+    <summary>
+      <![CDATA[<div class=".article-gallery"><p>生信系列的最后一篇，是这个项目里最后做、也最像“论文图”的一部分：基因家族数量和基因组大小的关系。</p>
+<h2 id="问题"><a href="#问题" class="headerlink" title="问]]>
+    </summary>
+    <title>生信（四）：基因家族扩张，和基因组大小有关吗</title>
+    <updated>2026-03-06T13:30:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>东方晓</name>
+    </author>
+    <category term="项目复盘" scheme="https://www.dfxiao.top/categories/%E9%A1%B9%E7%9B%AE%E5%A4%8D%E7%9B%98/"/>
+    <category term="Python" scheme="https://www.dfxiao.top/tags/Python/"/>
+    <category term="生信" scheme="https://www.dfxiao.top/tags/%E7%94%9F%E4%BF%A1/"/>
+    <category term="统计分析" scheme="https://www.dfxiao.top/tags/%E7%BB%9F%E8%AE%A1%E5%88%86%E6%9E%90/"/>
+    <category term="数据可视化" scheme="https://www.dfxiao.top/tags/%E6%95%B0%E6%8D%AE%E5%8F%AF%E8%A7%86%E5%8C%96/"/>
+    <id>https://www.dfxiao.top/2026/02/09/%E7%94%9F%E4%BF%A1-03-%E4%BA%9A%E5%AE%B6%E6%97%8F%E5%9F%BA%E5%9B%A0%E6%95%B0%E9%87%8F%E4%B8%8E%E8%A1%A8%E8%BE%BE%E9%87%8F/</id>
+    <link href="https://www.dfxiao.top/2026/02/09/%E7%94%9F%E4%BF%A1-03-%E4%BA%9A%E5%AE%B6%E6%97%8F%E5%9F%BA%E5%9B%A0%E6%95%B0%E9%87%8F%E4%B8%8E%E8%A1%A8%E8%BE%BE%E9%87%8F/"/>
+    <published>2026-02-09T07:00:00.000Z</published>
+    <summary>
+      <![CDATA[<div class=".article-gallery"><p>时间来到 2026 年 2 月。序列和数据都齐了，开始做分析。</p>
+<p>这一阶段的问题是：TIFY 家族的四个亚家族（tify、jaz、ppd、zml），基因数量越多的物种，表达量是不是也越高？</p>
+<h]]>
+    </summary>
+    <title>生信（三）：亚家族基因数量和表达量，到底有没有关系</title>
+    <updated>2026-02-09T07:00:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>东方晓</name>
+    </author>
+    <category term="项目复盘" scheme="https://www.dfxiao.top/categories/%E9%A1%B9%E7%9B%AE%E5%A4%8D%E7%9B%98/"/>
+    <category term="自然语言处理" scheme="https://www.dfxiao.top/tags/%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E5%A4%84%E7%90%86/"/>
+    <category term="Transformer" scheme="https://www.dfxiao.top/tags/Transformer/"/>
+    <category term="机器翻译" scheme="https://www.dfxiao.top/tags/%E6%9C%BA%E5%99%A8%E7%BF%BB%E8%AF%91/"/>
+    <category term="PyTorch" scheme="https://www.dfxiao.top/tags/PyTorch/"/>
+    <id>https://www.dfxiao.top/2026/01/18/NLP-04-%E4%BB%8E%E9%9B%B6%E5%AE%9E%E7%8E%B0Transformer%E6%9C%BA%E5%99%A8%E7%BF%BB%E8%AF%91/</id>
+    <link href="https://www.dfxiao.top/2026/01/18/NLP-04-%E4%BB%8E%E9%9B%B6%E5%AE%9E%E7%8E%B0Transformer%E6%9C%BA%E5%99%A8%E7%BF%BB%E8%AF%91/"/>
+    <published>2026-01-18T14:00:00.000Z</published>
+    <summary>
+      <![CDATA[<div class=".article-gallery"><p>课程大作业，要求不能直接调 <code>transformers</code>，得自己把 Transformer 写出来，再用 IWSLT 2017 的中英数据训练一个翻译模型。</p>
+<p>论文《Attenti]]>
+    </summary>
+    <title>自然语言处理（四）：从零实现 Transformer，训练一个中英翻译模型</title>
+    <updated>2026-01-18T14:00:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>东方晓</name>
+    </author>
+    <category term="项目复盘" scheme="https://www.dfxiao.top/categories/%E9%A1%B9%E7%9B%AE%E5%A4%8D%E7%9B%98/"/>
+    <category term="PyTorch" scheme="https://www.dfxiao.top/tags/PyTorch/"/>
+    <category term="AlphaZero" scheme="https://www.dfxiao.top/tags/AlphaZero/"/>
+    <category term="强化学习" scheme="https://www.dfxiao.top/tags/%E5%BC%BA%E5%8C%96%E5%AD%A6%E4%B9%A0/"/>
+    <id>https://www.dfxiao.top/2026/01/10/%E6%99%BA%E9%A9%AD%E6%A3%8B%E5%B1%80-03-%E8%87%AA%E6%88%91%E5%AF%B9%E5%BC%88%E4%B8%8E%E8%AE%AD%E7%BB%83/</id>
+    <link href="https://www.dfxiao.top/2026/01/10/%E6%99%BA%E9%A9%AD%E6%A3%8B%E5%B1%80-03-%E8%87%AA%E6%88%91%E5%AF%B9%E5%BC%88%E4%B8%8E%E8%AE%AD%E7%BB%83/"/>
+    <published>2026-01-10T13:00:00.000Z</published>
+    <summary>
+      <![CDATA[<div class=".article-gallery"><p>前两篇解决了“能下”和“会想”。这一篇是最后一步：让 AI 自己和自己下棋，再从这些棋谱里学习。</p>
+<p>这也是整个项目里最花时间、最容易失败的部分。</p>
+<h2 id="数据从哪来"><a href="]]>
+    </summary>
+    <title>智驭棋局（三）：让 AI 自己下棋，再把它训练出来</title>
+    <updated>2026-01-10T13:00:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>东方晓</name>
+    </author>
+    <category term="项目复盘" scheme="https://www.dfxiao.top/categories/%E9%A1%B9%E7%9B%AE%E5%A4%8D%E7%9B%98/"/>
+    <category term="PyTorch" scheme="https://www.dfxiao.top/tags/PyTorch/"/>
+    <category term="AlphaZero" scheme="https://www.dfxiao.top/tags/AlphaZero/"/>
+    <category term="MCTS" scheme="https://www.dfxiao.top/tags/MCTS/"/>
+    <id>https://www.dfxiao.top/2026/01/07/%E6%99%BA%E9%A9%AD%E6%A3%8B%E5%B1%80-02-MCTS%E4%B8%8E%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C/</id>
+    <link href="https://www.dfxiao.top/2026/01/07/%E6%99%BA%E9%A9%AD%E6%A3%8B%E5%B1%80-02-MCTS%E4%B8%8E%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C/"/>
+    <published>2026-01-07T13:00:00.000Z</published>
+    <summary>
+      <![CDATA[<div class=".article-gallery"><p>上一篇把棋盘和规则搭好了。这一篇讲 AI：轮到它走的时候，它是怎么在几十个合法动作里挑出一个“看起来不坏”的。</p>
+<p>项目里其实有两套 AI：一套是经典的蒙特卡洛树搜索（MCTS），另一套是 AlphaZe]]>
+    </summary>
+    <title>智驭棋局（二）：MCTS 与神经网络的“双大脑”</title>
+    <updated>2026-01-07T13:00:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>东方晓</name>
+    </author>
+    <category term="项目复盘" scheme="https://www.dfxiao.top/categories/%E9%A1%B9%E7%9B%AE%E5%A4%8D%E7%9B%98/"/>
+    <category term="Python" scheme="https://www.dfxiao.top/tags/Python/"/>
+    <category term="软件工程" scheme="https://www.dfxiao.top/tags/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B/"/>
+    <id>https://www.dfxiao.top/2026/01/03/%E6%99%BA%E9%A9%AD%E6%A3%8B%E5%B1%80-01-%E8%AE%A9%E6%A3%8B%E7%9B%98%E5%8A%A8%E8%B5%B7%E6%9D%A5/</id>
+    <link href="https://www.dfxiao.top/2026/01/03/%E6%99%BA%E9%A9%AD%E6%A3%8B%E5%B1%80-01-%E8%AE%A9%E6%A3%8B%E7%9B%98%E5%8A%A8%E8%B5%B7%E6%9D%A5/"/>
+    <published>2026-01-03T13:00:00.000Z</published>
+    <summary>
+      <![CDATA[<div class=".article-gallery"><p>软件工程课设选题的时候，老师让我们做一个传统棋种——国王与大臣棋（King &amp; Minister Chess）。</p>
+<p>这个项目是一个用 Pygame 做的桌面游戏，背后接了 MCTS 和一个 Al]]>
+    </summary>
+    <title>智驭棋局（一）：先让国王和大臣在棋盘上动起来</title>
+    <updated>2026-01-03T13:00:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>东方晓</name>
+    </author>
+    <category term="项目复盘" scheme="https://www.dfxiao.top/categories/%E9%A1%B9%E7%9B%AE%E5%A4%8D%E7%9B%98/"/>
+    <category term="数据挖掘" scheme="https://www.dfxiao.top/tags/%E6%95%B0%E6%8D%AE%E6%8C%96%E6%8E%98/"/>
+    <category term="Python" scheme="https://www.dfxiao.top/tags/Python/"/>
+    <category term="分类" scheme="https://www.dfxiao.top/tags/%E5%88%86%E7%B1%BB/"/>
+    <category term="随机森林" scheme="https://www.dfxiao.top/tags/%E9%9A%8F%E6%9C%BA%E6%A3%AE%E6%9E%97/"/>
+    <id>https://www.dfxiao.top/2025/12/31/%E6%95%B0%E6%8D%AE%E6%8C%96%E6%8E%98-06-%E5%AD%A6%E7%94%9F%E6%88%90%E7%BB%A9%E5%88%86%E7%B1%BB%E5%A4%A7%E4%BD%9C%E4%B8%9A/</id>
+    <link href="https://www.dfxiao.top/2025/12/31/%E6%95%B0%E6%8D%AE%E6%8C%96%E6%8E%98-06-%E5%AD%A6%E7%94%9F%E6%88%90%E7%BB%A9%E5%88%86%E7%B1%BB%E5%A4%A7%E4%BD%9C%E4%B8%9A/"/>
+    <published>2025-12-31T10:00:00.000Z</published>
+    <summary>
+      <![CDATA[<div class=".article-gallery"><p>数据挖掘的大作业，题目是高等教育学生成绩分类。数据是一份学生信息表，30 多个特征，从性别、家庭背景到学习习惯都有，目标是把最终成绩分成“差、中等、良好、优秀”四档。</p>
+<p>和前几个实验不同，这次数据是“脏]]>
+    </summary>
+    <title>数据挖掘（六）：大作业，用五种分类器预测学生成绩</title>
+    <updated>2025-12-31T10:00:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>东方晓</name>
+    </author>
+    <category term="项目复盘" scheme="https://www.dfxiao.top/categories/%E9%A1%B9%E7%9B%AE%E5%A4%8D%E7%9B%98/"/>
+    <category term="Python" scheme="https://www.dfxiao.top/tags/Python/"/>
+    <category term="Django" scheme="https://www.dfxiao.top/tags/Django/"/>
+    <category term="Web" scheme="https://www.dfxiao.top/tags/Web/"/>
+    <category term="openpyxl" scheme="https://www.dfxiao.top/tags/openpyxl/"/>
+    <id>https://www.dfxiao.top/2025/12/20/%E6%99%BA%E6%85%A7%E6%98%9F%E5%AD%A6%E7%94%9F%E7%B3%BB%E7%BB%9F-02-%E7%99%BB%E5%BD%95%E6%88%90%E7%BB%A9%E4%B8%8EExcel%E5%AF%BC%E5%85%A5/</id>
+    <link href="https://www.dfxiao.top/2025/12/20/%E6%99%BA%E6%85%A7%E6%98%9F%E5%AD%A6%E7%94%9F%E7%B3%BB%E7%BB%9F-02-%E7%99%BB%E5%BD%95%E6%88%90%E7%BB%A9%E4%B8%8EExcel%E5%AF%BC%E5%85%A5/"/>
+    <published>2025-12-20T02:00:00.000Z</published>
+    <summary>
+      <![CDATA[<div class=".article-gallery"><p>上一篇把数据模型定下来了。这一篇讲页面和流程：学生怎么登录、怎么看成绩，以及老师怎么用 Excel 一次性导入一个班的数据。</p>
+<h2 id="路由先摆清楚"><a href="#路由先摆清楚" class=]]>
+    </summary>
+    <title>智慧星学生管理系统（二）：登录、成绩查询和 Excel 批量导入</title>
+    <updated>2025-12-20T02:00:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>东方晓</name>
+    </author>
+    <category term="项目复盘" scheme="https://www.dfxiao.top/categories/%E9%A1%B9%E7%9B%AE%E5%A4%8D%E7%9B%98/"/>
+    <category term="Python" scheme="https://www.dfxiao.top/tags/Python/"/>
+    <category term="Django" scheme="https://www.dfxiao.top/tags/Django/"/>
+    <category term="Web" scheme="https://www.dfxiao.top/tags/Web/"/>
+    <id>https://www.dfxiao.top/2025/12/18/%E6%99%BA%E6%85%A7%E6%98%9F%E5%AD%A6%E7%94%9F%E7%B3%BB%E7%BB%9F-01-%E4%BB%8E%E9%9C%80%E6%B1%82%E5%88%B0%E6%95%B0%E6%8D%AE%E6%A8%A1%E5%9E%8B/</id>
+    <link href="https://www.dfxiao.top/2025/12/18/%E6%99%BA%E6%85%A7%E6%98%9F%E5%AD%A6%E7%94%9F%E7%B3%BB%E7%BB%9F-01-%E4%BB%8E%E9%9C%80%E6%B1%82%E5%88%B0%E6%95%B0%E6%8D%AE%E6%A8%A1%E5%9E%8B/"/>
+    <published>2025-12-18T12:30:00.000Z</published>
+    <summary>
+      <![CDATA[<div class=".article-gallery"><p>这是 Web 实验的大作业：一个学生成绩管理系统。名字叫“智慧星”，需求不复杂，但把 Django 的一套东西完整走了一遍。</p>
+<p>项目前端是在课程提供的 Bootstrap 模板基础上改的，我主要做的是后]]>
+    </summary>
+    <title>智慧星学生管理系统（一）：从需求到数据模型</title>
+    <updated>2025-12-18T12:30:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>东方晓</name>
+    </author>
+    <category term="项目复盘" scheme="https://www.dfxiao.top/categories/%E9%A1%B9%E7%9B%AE%E5%A4%8D%E7%9B%98/"/>
+    <category term="数据挖掘" scheme="https://www.dfxiao.top/tags/%E6%95%B0%E6%8D%AE%E6%8C%96%E6%8E%98/"/>
+    <category term="Python" scheme="https://www.dfxiao.top/tags/Python/"/>
+    <category term="聚类" scheme="https://www.dfxiao.top/tags/%E8%81%9A%E7%B1%BB/"/>
+    <category term="K-means" scheme="https://www.dfxiao.top/tags/K-means/"/>
+    <id>https://www.dfxiao.top/2025/12/16/%E6%95%B0%E6%8D%AE%E6%8C%96%E6%8E%98-05-%E4%B8%89%E7%A7%8D%E8%81%9A%E7%B1%BB%E5%AF%B9%E6%AF%94/</id>
+    <link href="https://www.dfxiao.top/2025/12/16/%E6%95%B0%E6%8D%AE%E6%8C%96%E6%8E%98-05-%E4%B8%89%E7%A7%8D%E8%81%9A%E7%B1%BB%E5%AF%B9%E6%AF%94/"/>
+    <published>2025-12-16T12:30:00.000Z</published>
+    <summary>
+      <![CDATA[<div class=".article-gallery"><p>实验五是聚类。还是 Iris，但这次不用标签，只给特征，让算法自己分三堆，最后再和真实类别对照。</p>
+<p>一次写三种：K-means、层次聚类 AGNES、密度聚类 DBSCAN。</p>
+<h2 id="K]]>
+    </summary>
+    <title>数据挖掘（五）：K-means、AGNES、DBSCAN 三种聚类放在一起比</title>
+    <updated>2025-12-16T12:30:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>东方晓</name>
+    </author>
+    <category term="项目复盘" scheme="https://www.dfxiao.top/categories/%E9%A1%B9%E7%9B%AE%E5%A4%8D%E7%9B%98/"/>
+    <category term="自然语言处理" scheme="https://www.dfxiao.top/tags/%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E5%A4%84%E7%90%86/"/>
+    <category term="文本分类" scheme="https://www.dfxiao.top/tags/%E6%96%87%E6%9C%AC%E5%88%86%E7%B1%BB/"/>
+    <category term="TF-IDF" scheme="https://www.dfxiao.top/tags/TF-IDF/"/>
+    <category term="朴素贝叶斯" scheme="https://www.dfxiao.top/tags/%E6%9C%B4%E7%B4%A0%E8%B4%9D%E5%8F%B6%E6%96%AF/"/>
+    <id>https://www.dfxiao.top/2025/12/14/NLP-03-cnews%E6%96%87%E6%9C%AC%E5%88%86%E7%B1%BB/</id>
+    <link href="https://www.dfxiao.top/2025/12/14/NLP-03-cnews%E6%96%87%E6%9C%AC%E5%88%86%E7%B1%BB/"/>
+    <published>2025-12-14T13:00:00.000Z</published>
+    <summary>
+      <![CDATA[<div class=".article-gallery"><p>实验二是文本分类。数据集是 cnews，十个类别的中文新闻，训练集一百多 MB，测试集和验证集也各有几十万行。</p>
+<p>任务不复杂：给一篇新闻，判断它属于哪一类。要求对比朴素贝叶斯和决策树，再试试 TextR]]>
+    </summary>
+    <title>自然语言处理（三）：在 cnews 上跑文本分类，贝叶斯和决策树谁更强</title>
+    <updated>2025-12-14T13:00:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>东方晓</name>
+    </author>
+    <category term="项目复盘" scheme="https://www.dfxiao.top/categories/%E9%A1%B9%E7%9B%AE%E5%A4%8D%E7%9B%98/"/>
+    <category term="数据挖掘" scheme="https://www.dfxiao.top/tags/%E6%95%B0%E6%8D%AE%E6%8C%96%E6%8E%98/"/>
+    <category term="Python" scheme="https://www.dfxiao.top/tags/Python/"/>
+    <category term="SVM" scheme="https://www.dfxiao.top/tags/SVM/"/>
+    <category term="分类" scheme="https://www.dfxiao.top/tags/%E5%88%86%E7%B1%BB/"/>
+    <id>https://www.dfxiao.top/2025/12/09/%E6%95%B0%E6%8D%AE%E6%8C%96%E6%8E%98-04-SVM%E5%88%86%E7%B1%BB%E5%99%A8/</id>
+    <link href="https://www.dfxiao.top/2025/12/09/%E6%95%B0%E6%8D%AE%E6%8C%96%E6%8E%98-04-SVM%E5%88%86%E7%B1%BB%E5%99%A8/"/>
+    <published>2025-12-09T12:00:00.000Z</published>
+    <summary>
+      <![CDATA[<div class=".article-gallery"><p>实验四是 SVM。要求用 Iris 的前两列特征做训练和测试，跑一遍 <code>sklearn.svm.SVC</code>，再画出分类区域。</p>
+<p>前三个实验都是自己实现算法，这次终于可以调库了。但调库]]>
+    </summary>
+    <title>数据挖掘（四）：SVM 调参，把分类边界画出来</title>
+    <updated>2025-12-09T12:00:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>东方晓</name>
+    </author>
+    <category term="项目复盘" scheme="https://www.dfxiao.top/categories/%E9%A1%B9%E7%9B%AE%E5%A4%8D%E7%9B%98/"/>
+    <category term="自然语言处理" scheme="https://www.dfxiao.top/tags/%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E5%A4%84%E7%90%86/"/>
+    <category term="大模型微调" scheme="https://www.dfxiao.top/tags/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%BE%AE%E8%B0%83/"/>
+    <category term="LoRA" scheme="https://www.dfxiao.top/tags/LoRA/"/>
+    <category term="BERT" scheme="https://www.dfxiao.top/tags/BERT/"/>
+    <id>https://www.dfxiao.top/2025/12/01/NLP-02-LoRA%E5%BE%AE%E8%B0%83BERT%E5%88%86%E8%AF%8D/</id>
+    <link href="https://www.dfxiao.top/2025/12/01/NLP-02-LoRA%E5%BE%AE%E8%B0%83BERT%E5%88%86%E8%AF%8D/"/>
+    <published>2025-12-01T13:00:00.000Z</published>
+    <summary>
+      <![CDATA[<div class=".article-gallery"><p>这是整个 NLP 课程里我最想写的一部分：大模型微调。</p>
+<p>实验一的进阶 2 要求把预训练模型用到分词任务上。我选的是 <code>chinese-bert-wwm-ext</code>，用 LoRA 做]]>
+    </summary>
+    <title>自然语言处理（二）：用 LoRA 微调 BERT，让它学会分词</title>
+    <updated>2025-12-01T13:00:00.000Z</updated>
+  </entry>
+</feed>

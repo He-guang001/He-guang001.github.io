@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    
+    <head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport" />
+    <meta name="description" content="自然语言处理（二）：用 LoRA 微调 BERT，让它学会分词" />
+    <meta name="hexo-theme-A4" content="v1.9.7" />
+    <link rel="alternate icon" type="image/webp" href="/img/dfx.jpg">
+    <title>东方晓的博客 | 一个计算机学生的项目复盘与折腾记录</title>
+
+    
+        
+<link rel="stylesheet" href="/css/highlight/style1.css">
+
+        
+<link rel="stylesheet" href="/css/reset.css">
+
+        
+<link rel="stylesheet" href="/css/markdown.css">
+
+        
+<link rel="stylesheet" href="/css/fonts.css">
+ 
+         <!--注意：首页既不是post也不是page-->
+        
+        
+        
+<link rel="stylesheet" href="/css/ui.css">
+ 
+        
+<link rel="stylesheet" href="/css/style.css">
+
+
+        
+            <!--返回顶部css-->
+            
+<link rel="stylesheet" href="/css/returnToTop.css">
+
+            
+<link rel="stylesheet" href="/css/unicons.css">
+
+        
+        
+            <!--目录-->
+            
+<link rel="stylesheet" href="/css/toc.css">
+
+        
+    
+
+    
+    
+   
+<link rel="stylesheet" href="/css/lightgallery-bundle.min.css">
+
+
+   
+        
+<link rel="stylesheet" href="/css/custom.css">
+
+    
+    <link rel='stylesheet' href='https://chinese-fonts-cdn.deno.dev/packages/lxgwwenkai/dist/LXGWWenKai-Regular/result.css' /> 
+<meta name="generator" content="Hexo 7.2.0"><link rel="alternate" href="/atom.xml" title="东方晓的博客" type="application/atom+xml">
+</head>
+    
+    
+
+    
+    
+
+
+
+    
+
+    
+    
+
+
+
+
+    <style>
+        .archive-main a:hover {
+            text-decoration: none; 
+        }
+    </style>
+
+    
+    <style>
+        :root {
+            --waline-theme-color: #9e5345; 
+            --waline-color: #9e5345; 
+            --waline-border-color: #9e5345; 
+            --waline-white: #9e5345; 
+            --waline-bgcolor-light: #efeae2;  
+        }
+        body {
+            color: #9e5345;
+            background: #e8e0c9;
+        }
+        .post-md code {
+            background: #e8e0c9;
+            color: #2e5041; 
+        }
+        .post-md pre, .post-md .highlight {
+            background: #e8e0c9;
+            color: #2e5041; 
+        }
+        pre .string, pre .value, pre .inheritance, pre .header, pre .ruby .symbol, pre .xml .cdata {
+            color: #9e5345;
+        }
+        pre .number, pre .preprocessor, pre .built_in, pre .literal, pre .params, pre .constant {
+            color: #9e5345;
+        }
+        .year-font-color {
+            color: #9e5345 !important;
+        }
+        .wl-card span.wl-nick {
+            color: #9e5345; 
+        }
+        .wl-card .wl-badge {
+            border: 1px solid #9e5345;
+            color: #9e5345; 
+        }
+        .wl-btn {
+            border: 1px solid #9e5345; 
+            color:  #9e5345;  
+        }
+        .wl-btn.primary {
+            color: #efeae2; 
+        }
+        .wl-header label {
+            color: #9e5345;
+        }
+        a {
+            color: #2e5041;
+        }
+
+        .post-md a {
+            color: #2e5041;
+        }
+
+        .nav li a {
+            color: #2e5041;
+        }
+
+        .archive-main a:link {
+            color: #2e5041;
+        }
+        .archive-main a:visited {
+            color: #9c9caf; 
+        }
+
+        .archive li span {
+            color: #9e5345;
+        }
+
+        .post-main-title {
+            color: #9e5345;
+        }
+
+        .post-md h1,
+        .post-md h2,
+        .post-md h3,
+        .post-md h4,
+        .post-md h5,
+        .post-md h6 {
+            color: #9e5345;
+        }
+
+        [data-waline] p {
+            color: #9e5345;
+        }
+        [data-waline] a {
+            color: #9e5345;
+        } 
+        .wl-sort li.active {
+            color: #9e5345;
+        }
+
+        .wl-card .wl-meta>span {
+            background: #efeae2;
+        }
+
+        .paper {
+            background: #e8e0c9;
+        }
+
+        .index-main {
+            background: #efeae2;
+        }
+
+        .paper-main {
+            background: #efeae2;
+        }
+
+        .wl-panel {
+            background: #efeae2;
+        }
+
+        .archive li:nth-child(odd) {
+            background: #efeae2;
+            ;
+        }
+
+        .archive li:nth-child(even) {
+            background: #efeae2;
+        }
+
+        .post-md table tr:nth-child(odd) td {
+            background: #efeae2;
+        }
+
+        .post-md table tr:nth-child(even) td {
+            background: #efeae2;
+        }
+
+    
+        .progress-wrap::after {
+            color: #9e5345; /* 箭头的颜色 */
+        }
+        .progress-wrap svg.progress-circle path {
+	        stroke: #9e5345; /* 边框的颜色 */
+        }
+        .progress-wrap::before {
+	        background-image: linear-gradient(298deg, #2e5041, #2e5041); /* 鼠标滑过的箭头颜色 */
+         }
+
+        .return-to-last-progress-wrap::after {
+            color: #9e5345; /* 箭头的颜色 */
+        }
+        .return-to-last-progress-wrap svg.progress-circle path {
+	        stroke: #9e5345; /* 边框的颜色 */
+        }
+        .return-to-last-progress-wrap::before {
+	        background-image: linear-gradient(298deg, #2e5041, #2e5041); /* 鼠标滑过的箭头颜色 */
+         }
+
+         .left-toc-container::-webkit-scrollbar-thumb {
+            background-color: #9e5345; /* 设置滚动条拖动块的颜色 */
+        }
+
+        .bs-docs-sidebar .nav>.active>a,
+        .bs-docs-sidebar .nav>li>a:hover,
+        .bs-docs-sidebar .nav>li>a:focus {
+            color: #2e5041;
+            border-left-color: #2e5041;
+        }
+        .bs-docs-sidebar .nav>li>a {
+            color:  #9e5345;
+        }
+    </style>
+
+    
+
+
+    <body>
+        <script src="/js/darkmode-js.min.js"></script>
+        
+        <script>
+            const options = {
+                bottom: '40px', // default: '32px'
+                right: 'unset', // default: '32px'
+                left: '42px', // default: 'unset'
+                time: '0.3s', // default: '0.3s'
+                mixColor: '#fff', // default: '#fff'
+                backgroundColor: ' #e8e0c9  ',  // default: '#fff'
+                buttonColorDark: '#100f2c',  // default: '#100f2c'
+                buttonColorLight: '#fff', // default: '#fff'
+                saveInCookies: true, // default: true,
+                label: '🌓', // default: ''
+                autoMatchOsTheme: true // default: true
+            }
+            const darkmode = new Darkmode(options);
+            darkmode.showWidget();
+        </script>
+        
+        
+            
+                <div class="left-toc-container">
+                    <nav id="toc" class="bs-docs-sidebar"></nav>
+                </div>
+            
+        
+        <div class="paper">
+
+            
+
+            
+                <div class="shadow-drop-2-bottom paper-main">
+                    
+
+
+<div class="header">
+    <div class="header-container">
+        <style>
+            .header-img {
+                width: 56px;
+                height: auto;
+                object-fit: cover; /* 保持图片比例 */
+                transition: transform 0.3s ease-in-out; 
+                border-radius: 50%; 
+            }
+            
+            .header-img:hover {
+                animation: rotateAnimation 2s linear infinite; /* 悬停旋转动画 */
+            }
+            @keyframes rotateAnimation {
+                0% {
+                    transform: rotate(0deg);
+                }
+                100% {
+                    transform: rotate(360deg);
+                }
+            }
+            
+        </style>
+        <img 
+            alt="^-^" 
+            cache-control="max-age=86400" 
+            class="header-img" 
+            src="/img/dfx.jpg" 
+        />
+        <div class="header-content">
+            <a class="logo" href="/">东方晓的博客</a> 
+            <span class="description">东方晓的个人博客，记录课程项目、实习经历、专业知识和生活随笔。</span> 
+        </div>
+    </div>
+    
+   
+    <ul class="nav">
+        
+            
+                <li><a href="/">首页</a></li>
+            
+        
+            
+                <li><a href="/list/">文章</a></li>
+            
+        
+            
+                <li><a href="/tags/">标签</a></li>
+            
+        
+            
+                <li><a href="/categories/">分类</a></li>
+            
+        
+            
+                <li><a href="/projects/">项目</a></li>
+            
+        
+            
+                <li><a href="/archives/">归档</a></li>
+            
+        
+            
+                <li><a href="/search/">搜索</a></li>
+            
+        
+            
+                <li><a href="/about/">关于</a></li>
+            
+        
+    </ul>
+</div>
+
+                    
+                    
+
+                    
+                    
+
+                    <!--说明是文章post页面-->
+                    
+                        <div class="post-main">
+    
+
+    
+        
+            
+                <div class="post-main-title" style="text-align: center;">
+                    自然语言处理（二）：用 LoRA 微调 BERT，让它学会分词
+                </div>
+            
+        
+      
+    
+
+    
+
+        
+            <div class="post-head-meta-center">
+        
+                
+                    <span>最近更新：2025-12-01</span> 
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                     <span>字数总计：1.1k</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span>阅读估时：4分钟</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span id="busuanzi_container_page_pv">
+                        阅读量：<span id="busuanzi_value_page_pv"></span>次
+                    </span>
+                
+            </div>
+    
+
+    <div class="post-md">
+        
+            
+                <ol class="post-toc"><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BB%BB%E5%8A%A1%E6%80%8E%E4%B9%88%E5%AE%9A%E4%B9%89"><span class="post-toc-text">任务怎么定义</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E6%A0%87%E7%AD%BE%E5%AF%B9%E9%BD%90%E6%98%AF%E7%AC%AC%E4%B8%80%E4%B8%AA%E5%9D%91"><span class="post-toc-text">标签对齐是第一个坑</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#LoRA-%E5%88%B0%E5%BA%95%E6%94%B9%E4%BA%86%E4%BB%80%E4%B9%88"><span class="post-toc-text">LoRA 到底改了什么</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E8%AE%AD%E7%BB%83%E5%92%8C%E8%AF%84%E4%BC%B0"><span class="post-toc-text">训练和评估</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E6%8E%A8%E7%90%86%E6%97%B6%E7%9A%84%E7%BB%86%E8%8A%82"><span class="post-toc-text">推理时的细节</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%8D%E8%B6%B3"><span class="post-toc-text">不足</span></a></li></ol>
+            
+        
+        <div class=".article-gallery"><p>这是整个 NLP 课程里我最想写的一部分：大模型微调。</p>
+<p>实验一的进阶 2 要求把预训练模型用到分词任务上。我选的是 <code>chinese-bert-wwm-ext</code>，用 LoRA 做参数高效微调，最后合并权重、导出完整模型。</p>
+<p>和前面手写 HMM 不同，这次面对的是四亿多参数的 BERT，显存、tokenizer、标签对齐，每一个都能卡住人。</p>
+<h2 id="任务怎么定义"><a href="#任务怎么定义" class="headerlink" title="任务怎么定义"></a>任务怎么定义</h2><p>分词可以看成逐字的序列标注。每个字对应一个标签：</p>
+<ul>
+<li>B：词的开头</li>
+<li>M：词的中间</li>
+<li>E：词的结尾</li>
+<li>S：单字成词</li>
+</ul>
+<p>比如“我爱北京”切成“我 &#x2F; 爱 &#x2F; 北京”，标签就是 <code>S S B E</code>。</p>
+<figure class="post-figure"><a href="/img/lora-architecture.svg" title="冻结 BERT，只训练 LoRA 的 A、B 两个小矩阵" class="gallery-item" style="box-shadow: none;"><img src="/img/lora-architecture.svg" alt="冻结 BERT，只训练 LoRA 的 A、B 两个小矩阵"></a><figcaption>冻结 BERT，只训练 LoRA 的 A、B 两个小矩阵</figcaption></figure>
+<p>数据是已经用空格分好词的《人民日报》语料。训练时把空格去掉，按词重新生成 BMES 标签，长度必须和字符数严格一致。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">create_bme_labels</span>(<span class="params">segmented_text</span>):</span><br><span class="line">    tokens = segmented_text.split()</span><br><span class="line">    labels = []</span><br><span class="line">    <span class="keyword">for</span> token <span class="keyword">in</span> tokens:</span><br><span class="line">        <span class="keyword">if</span> <span class="built_in">len</span>(token) == <span class="number">1</span>:</span><br><span class="line">            labels.append(<span class="string">&quot;S&quot;</span>)</span><br><span class="line">        <span class="keyword">else</span>:</span><br><span class="line">            labels.append(<span class="string">&quot;B&quot;</span>)</span><br><span class="line">            <span class="keyword">for</span> _ <span class="keyword">in</span> <span class="built_in">range</span>(<span class="built_in">len</span>(token) - <span class="number">2</span>):</span><br><span class="line">                labels.append(<span class="string">&quot;M&quot;</span>)</span><br><span class="line">            labels.append(<span class="string">&quot;E&quot;</span>)</span><br><span class="line">    <span class="keyword">return</span> labels</span><br></pre></td></tr></table></figure>
+
+<h2 id="标签对齐是第一个坑"><a href="#标签对齐是第一个坑" class="headerlink" title="标签对齐是第一个坑"></a>标签对齐是第一个坑</h2><p>BERT 的 tokenizer 不一定一个汉字对应一个 token，标点、数字、英文都可能被拆开。如果直接把标签按字符顺序塞进去，长度一旦对不上，训练就会报错，或者更糟——静默错位。</p>
+<p>正确做法是先把文本按字切开，用 <code>is_split_into_words=True</code> 告诉 tokenizer，再通过 <code>word_ids()</code> 把每个 subword 映射回原来的字：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line">tokenized = tokenizer(</span><br><span class="line">    original_chars,</span><br><span class="line">    max_length=<span class="number">128</span>,</span><br><span class="line">    truncation=<span class="literal">True</span>,</span><br><span class="line">    padding=<span class="string">&quot;max_length&quot;</span>,</span><br><span class="line">    is_split_into_words=<span class="literal">True</span>,</span><br><span class="line">    return_offsets_mapping=<span class="literal">True</span></span><br><span class="line">)</span><br><span class="line"></span><br><span class="line"><span class="keyword">for</span> word_idx <span class="keyword">in</span> tokenized.word_ids():</span><br><span class="line">    <span class="keyword">if</span> word_idx <span class="keyword">is</span> <span class="literal">None</span>:</span><br><span class="line">        label_ids.append(-<span class="number">100</span>)          <span class="comment"># 特殊符号和 padding 不参与 loss</span></span><br><span class="line">    <span class="keyword">elif</span> word_idx != previous_word_idx:</span><br><span class="line">        label_ids.append(LABEL2ID[bme_labels[word_idx]])</span><br><span class="line">    <span class="keyword">else</span>:</span><br><span class="line">        label_ids.append(-<span class="number">100</span>)          <span class="comment"># 同一个字拆出的后续 subword 也忽略</span></span><br><span class="line">    previous_word_idx = word_idx</span><br></pre></td></tr></table></figure>
+
+<p><code>-100</code> 是 PyTorch CrossEntropy 默认忽略的标签。特殊符号 <code>[CLS]</code>、<code>[SEP]</code>、padding 都要设成它。</p>
+<p>我第一版用的是 B&#x2F;I&#x2F;O 三标签，而且没有处理 subword 对齐，结果 <code>label_ids</code> 和 <code>input_ids</code> 长度经常不一致，训练直接崩。改成 BMES 加 <code>word_ids</code> 对齐之后才稳定下来。</p>
+<h2 id="LoRA-到底改了什么"><a href="#LoRA-到底改了什么" class="headerlink" title="LoRA 到底改了什么"></a>LoRA 到底改了什么</h2><p>完整微调 BERT 要更新所有参数，显存吃不消。LoRA 的思路是冻结原模型，只在注意力层和前馈层旁边加一对低秩矩阵：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line">lora_config = LoraConfig(</span><br><span class="line">    r=<span class="number">8</span>,</span><br><span class="line">    lora_alpha=<span class="number">32</span>,</span><br><span class="line">    target_modules=[<span class="string">&quot;query&quot;</span>, <span class="string">&quot;key&quot;</span>, <span class="string">&quot;value&quot;</span>,</span><br><span class="line">                    <span class="string">&quot;intermediate.dense&quot;</span>, <span class="string">&quot;output.dense&quot;</span>],</span><br><span class="line">    lora_dropout=<span class="number">0.1</span>,</span><br><span class="line">    bias=<span class="string">&quot;none&quot;</span>,</span><br><span class="line">    task_type=<span class="string">&quot;TOKEN_CLS&quot;</span>,</span><br><span class="line">    fan_in_fan_out=<span class="literal">False</span></span><br><span class="line">)</span><br><span class="line"></span><br><span class="line">peft_model = get_peft_model(model, lora_config)</span><br><span class="line">peft_model.print_trainable_parameters()</span><br></pre></td></tr></table></figure>
+
+<p><code>r=8</code> 是低秩矩阵的秩，<code>alpha=32</code> 控制缩放。<code>target_modules</code> 选的是 BERT 里的 Q、K、V 和两层 dense。</p>
+<p>打印出来可训练参数只占总参数的百分之几，但训练效果已经够用。这就是参数高效微调最吸引人的地方：一张普通显卡也能玩。</p>
+<h2 id="训练和评估"><a href="#训练和评估" class="headerlink" title="训练和评估"></a>训练和评估</h2><p>训练用 Hugging Face 的 <code>Trainer</code>，学习率 <code>1e-4</code>，训练 3 轮，batch size 16，有 GPU 就开 fp16。</p>
+<p>评估指标不是简单的标签准确率，而是基于<strong>词边界</strong>的精确率、召回率和 F1。因为分词任务里，一个 B 标签错位，后面的词可能全错。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">pred_boundaries = [i <span class="keyword">for</span> i, p <span class="keyword">in</span> <span class="built_in">enumerate</span>(pred_seq) <span class="keyword">if</span> p == <span class="number">0</span>]  <span class="comment"># B 标签</span></span><br><span class="line">label_boundaries = [i <span class="keyword">for</span> i, l <span class="keyword">in</span> <span class="built_in">enumerate</span>(label_seq) <span class="keyword">if</span> l == <span class="number">0</span>]</span><br><span class="line">tp += <span class="built_in">len</span>(<span class="built_in">set</span>(pred_boundaries) &amp; <span class="built_in">set</span>(label_boundaries))</span><br></pre></td></tr></table></figure>
+
+<p>训练完成后，先把 LoRA adapter 保存下来，再合回基础模型：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">merged_model = PeftModel.from_pretrained(model, OUTPUT_DIR)</span><br><span class="line">merged_model = merged_model.merge_and_unload()</span><br><span class="line">merged_model.save_pretrained(FULL_MODEL_DIR, safe_serialization=<span class="literal">True</span>)</span><br></pre></td></tr></table></figure>
+
+<p>合并之后就是一个普通的 BERT 模型，推理时不需要再装 PEFT。</p>
+<h2 id="推理时的细节"><a href="#推理时的细节" class="headerlink" title="推理时的细节"></a>推理时的细节</h2><p>用 <code>pipeline(&quot;token-classification&quot;, aggregation_strategy=&quot;simple&quot;)</code> 可以直接把标签聚合成词。但 BERT 最大长度只有 128，长文本必须切块。</p>
+<p>切块会丢掉跨块的上下文，边界处的词容易被切错。我的处理是按 128 字一段切，拼回去的时候再把 <code>##</code> 和空格去掉。这只是个能跑的方案，不是最优解。</p>
+<h2 id="不足"><a href="#不足" class="headerlink" title="不足"></a>不足</h2><ul>
+<li>只在测试集上评估，没有单独划验证集，训练轮数也是拍脑袋定的；</li>
+<li>没有和全量微调、HMM、jieba 做严格对比；</li>
+<li>数据只用了《人民日报》，领域一换，效果未知；</li>
+<li>学习率、LoRA 的 r 和 alpha 都没有系统调参。</li>
+</ul>
+<p>但这是我第一次完整走完“预训练模型 → 构造标签 → LoRA 微调 → 合并 → 推理”的流程。以前觉得微调很神秘，做完之后发现，真正难的不是 LoRA 那几行配置，而是数据怎么对齐、指标怎么定义。</p>
+</div><nav class="series-nav" data-series="自然语言处理"><div class="series-loading">正在加载「自然语言处理」系列目录…</div></nav>
+    </div>
+
+    <div class="post-meta">
+        <i>
+        
+            <span>2025-12-01</span>
+            
+                <span>该篇文章被 东方晓</span>
+            
+            
+                <span>打上标签:
+                    
+                    
+                        <a href='/tags/%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E5%A4%84%E7%90%86/'>
+                            自然语言处理
+                        </a>
+                    
+                        <a href='/tags/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%BE%AE%E8%B0%83/'>
+                            大模型微调
+                        </a>
+                    
+                        <a href='/tags/LoRA/'>
+                            LoRA
+                        </a>
+                    
+                        <a href='/tags/BERT/'>
+                            BERT
+                        </a>
+                    
+                </span>
+             
+             
+                <span>归为分类:
+                    
+                    
+                        <a href='/categories/%E9%A1%B9%E7%9B%AE%E5%A4%8D%E7%9B%98/'>
+                            项目复盘
+                        </a>
+                    
+                </span>
+            
+        
+        </i>
+    </div>
+    <br>
+    
+    
+        
+            
+    
+            <div class="post-footer-pre-next">
+                
+                    <span>上一篇：<a href='/2025/12/09/%E6%95%B0%E6%8D%AE%E6%8C%96%E6%8E%98-04-SVM%E5%88%86%E7%B1%BB%E5%99%A8/'>数据挖掘（四）：SVM 调参，把分类边界画出来</a></span>
+                
+
+                
+                    <span class="post-footer-pre-next-last-span-right">下一篇：<a href="/2025/11/30/NLP-01-%E4%B8%AD%E6%96%87%E5%88%86%E8%AF%8D%E4%BB%8E%E8%AF%8D%E5%85%B8%E5%88%B0BPE/">自然语言处理（一）：中文分词，从词典匹配走到 BPE</a>
+                    </span>
+                
+            </div>
+    
+        
+    
+
+    
+        
+
+     
+</div>
+
+
+
+
+                    
+
+                    <div class="footer">
+    
+        <span> 
+            © 2024-2026 东方晓 
+
+            
+                
+
+            
+                
+                    / <a href="/about/"> 关于 </a>
+                
+
+            
+                
+                    / <a href="/atom.xml"> RSS </a>
+                
+
+            
+        </span>
+       
+    
+</div>
+
+
+
+<!--这是指一条线往下的内容-->
+<div class="footer-last">
+    
+            <span>🌊看过大海的人不会忘记海的广阔🌊</span>
+            
+                <span class="footer-last-span-right"><i>本站由<a target="_blank" rel="noopener" href="https://hexo.io/zh-cn/index.html">Hexo</a>驱动｜使用<a target="_blank" rel="noopener" href="https://github.com/HiNinoJay/hexo-theme-A4">Hexo-theme-A4</a>主题</i></span>
+            
+    
+</div>
+
+
+    
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.0/jquery.min.js"></script>
+
+    <!--目录-->
+    
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/1.7.2/jquery.min.js" type="text/javascript" ></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js" type="text/javascript" ></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tocify/1.9.0/javascripts/jquery.tocify.min.js" type="text/javascript" ></script>
+        
+<script src="/js/toc.js"></script>
+
+    
+
+    
+<script src="/js/randomHeaderContent.js"></script>
+
+    <!--回到顶部按钮-->
+    
+        
+<script src="/js/returnToTop.js"></script>
+
+    
+
+    
+        
+<script src="/js/returnToLastPage.js"></script>
+
+    
+
+
+
+
+
+<script src="/js/lightgallery/lightgallery.umd.min.js"></script>
+
+
+
+<script src="/js/lightgallery/plugins/lg-thumbnail.umd.min.js"></script>
+
+
+
+<script src="/js/lightgallery/plugins/lg-fullscreen.umd.min.js"></script>
+
+
+<script src="/js/lightgallery/plugins/lg-autoplay.umd.min.js"></script>
+
+
+<script src="/js/lightgallery/plugins/lg-zoom.umd.min.js"></script>
+
+
+<script src="/js/lightgallery/plugins/lg-rotate.umd.min.js"></script>
+
+
+<script src="/js/lightgallery/plugins/lg-paper.umd.min.js"></script>
+
+
+
+
+<script type="text/javascript">
+     
+    if (typeof lightGallery !== "undefined") {
+        var options1 = {
+            selector: '.gallery-item',
+            plugins: [lgThumbnail, lgFullscreen, lgAutoplay, lgZoom, lgRotate, lgPager], // 启用插件
+            thumbnail: true,          // 显示缩略图
+            zoom: true,               // 启用缩放功
+            rotate: true,             // 启用旋转功能能
+            autoplay: true,        // 启用自动播放功能
+            fullScreen: true,      // 启用全屏功能
+            pager: false, //页码,
+            zoomFromOrigin: true,   // 从原始位置缩放
+            actualSize: true,       // 启用查看实际大小的功能
+            enableZoomAfter: 300,    // 延迟缩放，确保图片加载完成后可缩放
+        };
+        lightGallery(document.getElementsByClassName('.article-gallery')[0], options1); // 修复选择器
+    }
+    
+</script>
+
+
+    <script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script> 
+
+                </div>
+            
+            
+                <!-- 回到顶部的按钮-->
+                <div class="progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+            
+    <!-- hexo injector body_end start --><script src="/js/copy-code.js"></script><script src="/js/search.js"></script><script src="/js/series-nav.js"></script><!-- hexo injector body_end end --></body>
+</html>
+<script src="/js/emojiHandler.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        wrapEmojis('.paper');
+    });
+</script>

@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    
+    <head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport" />
+    <meta name="description" content="智驭棋局（二）：MCTS 与神经网络的“双大脑”" />
+    <meta name="hexo-theme-A4" content="v1.9.7" />
+    <link rel="alternate icon" type="image/webp" href="/img/dfx.jpg">
+    <title>东方晓的博客 | 一个计算机学生的项目复盘与折腾记录</title>
+
+    
+        
+<link rel="stylesheet" href="/css/highlight/style1.css">
+
+        
+<link rel="stylesheet" href="/css/reset.css">
+
+        
+<link rel="stylesheet" href="/css/markdown.css">
+
+        
+<link rel="stylesheet" href="/css/fonts.css">
+ 
+         <!--注意：首页既不是post也不是page-->
+        
+        
+        
+<link rel="stylesheet" href="/css/ui.css">
+ 
+        
+<link rel="stylesheet" href="/css/style.css">
+
+
+        
+            <!--返回顶部css-->
+            
+<link rel="stylesheet" href="/css/returnToTop.css">
+
+            
+<link rel="stylesheet" href="/css/unicons.css">
+
+        
+        
+            <!--目录-->
+            
+<link rel="stylesheet" href="/css/toc.css">
+
+        
+    
+
+    
+    
+   
+<link rel="stylesheet" href="/css/lightgallery-bundle.min.css">
+
+
+   
+        
+<link rel="stylesheet" href="/css/custom.css">
+
+    
+    <link rel='stylesheet' href='https://chinese-fonts-cdn.deno.dev/packages/lxgwwenkai/dist/LXGWWenKai-Regular/result.css' /> 
+<meta name="generator" content="Hexo 7.2.0"><link rel="alternate" href="/atom.xml" title="东方晓的博客" type="application/atom+xml">
+</head>
+    
+    
+
+    
+    
+
+
+
+    
+
+    
+    
+
+
+
+
+    <style>
+        .archive-main a:hover {
+            text-decoration: none; 
+        }
+    </style>
+
+    
+    <style>
+        :root {
+            --waline-theme-color: #9e5345; 
+            --waline-color: #9e5345; 
+            --waline-border-color: #9e5345; 
+            --waline-white: #9e5345; 
+            --waline-bgcolor-light: #efeae2;  
+        }
+        body {
+            color: #9e5345;
+            background: #e8e0c9;
+        }
+        .post-md code {
+            background: #e8e0c9;
+            color: #2e5041; 
+        }
+        .post-md pre, .post-md .highlight {
+            background: #e8e0c9;
+            color: #2e5041; 
+        }
+        pre .string, pre .value, pre .inheritance, pre .header, pre .ruby .symbol, pre .xml .cdata {
+            color: #9e5345;
+        }
+        pre .number, pre .preprocessor, pre .built_in, pre .literal, pre .params, pre .constant {
+            color: #9e5345;
+        }
+        .year-font-color {
+            color: #9e5345 !important;
+        }
+        .wl-card span.wl-nick {
+            color: #9e5345; 
+        }
+        .wl-card .wl-badge {
+            border: 1px solid #9e5345;
+            color: #9e5345; 
+        }
+        .wl-btn {
+            border: 1px solid #9e5345; 
+            color:  #9e5345;  
+        }
+        .wl-btn.primary {
+            color: #efeae2; 
+        }
+        .wl-header label {
+            color: #9e5345;
+        }
+        a {
+            color: #2e5041;
+        }
+
+        .post-md a {
+            color: #2e5041;
+        }
+
+        .nav li a {
+            color: #2e5041;
+        }
+
+        .archive-main a:link {
+            color: #2e5041;
+        }
+        .archive-main a:visited {
+            color: #9c9caf; 
+        }
+
+        .archive li span {
+            color: #9e5345;
+        }
+
+        .post-main-title {
+            color: #9e5345;
+        }
+
+        .post-md h1,
+        .post-md h2,
+        .post-md h3,
+        .post-md h4,
+        .post-md h5,
+        .post-md h6 {
+            color: #9e5345;
+        }
+
+        [data-waline] p {
+            color: #9e5345;
+        }
+        [data-waline] a {
+            color: #9e5345;
+        } 
+        .wl-sort li.active {
+            color: #9e5345;
+        }
+
+        .wl-card .wl-meta>span {
+            background: #efeae2;
+        }
+
+        .paper {
+            background: #e8e0c9;
+        }
+
+        .index-main {
+            background: #efeae2;
+        }
+
+        .paper-main {
+            background: #efeae2;
+        }
+
+        .wl-panel {
+            background: #efeae2;
+        }
+
+        .archive li:nth-child(odd) {
+            background: #efeae2;
+            ;
+        }
+
+        .archive li:nth-child(even) {
+            background: #efeae2;
+        }
+
+        .post-md table tr:nth-child(odd) td {
+            background: #efeae2;
+        }
+
+        .post-md table tr:nth-child(even) td {
+            background: #efeae2;
+        }
+
+    
+        .progress-wrap::after {
+            color: #9e5345; /* 箭头的颜色 */
+        }
+        .progress-wrap svg.progress-circle path {
+	        stroke: #9e5345; /* 边框的颜色 */
+        }
+        .progress-wrap::before {
+	        background-image: linear-gradient(298deg, #2e5041, #2e5041); /* 鼠标滑过的箭头颜色 */
+         }
+
+        .return-to-last-progress-wrap::after {
+            color: #9e5345; /* 箭头的颜色 */
+        }
+        .return-to-last-progress-wrap svg.progress-circle path {
+	        stroke: #9e5345; /* 边框的颜色 */
+        }
+        .return-to-last-progress-wrap::before {
+	        background-image: linear-gradient(298deg, #2e5041, #2e5041); /* 鼠标滑过的箭头颜色 */
+         }
+
+         .left-toc-container::-webkit-scrollbar-thumb {
+            background-color: #9e5345; /* 设置滚动条拖动块的颜色 */
+        }
+
+        .bs-docs-sidebar .nav>.active>a,
+        .bs-docs-sidebar .nav>li>a:hover,
+        .bs-docs-sidebar .nav>li>a:focus {
+            color: #2e5041;
+            border-left-color: #2e5041;
+        }
+        .bs-docs-sidebar .nav>li>a {
+            color:  #9e5345;
+        }
+    </style>
+
+    
+
+
+    <body>
+        <script src="/js/darkmode-js.min.js"></script>
+        
+        <script>
+            const options = {
+                bottom: '40px', // default: '32px'
+                right: 'unset', // default: '32px'
+                left: '42px', // default: 'unset'
+                time: '0.3s', // default: '0.3s'
+                mixColor: '#fff', // default: '#fff'
+                backgroundColor: ' #e8e0c9  ',  // default: '#fff'
+                buttonColorDark: '#100f2c',  // default: '#100f2c'
+                buttonColorLight: '#fff', // default: '#fff'
+                saveInCookies: true, // default: true,
+                label: '🌓', // default: ''
+                autoMatchOsTheme: true // default: true
+            }
+            const darkmode = new Darkmode(options);
+            darkmode.showWidget();
+        </script>
+        
+        
+            
+                <div class="left-toc-container">
+                    <nav id="toc" class="bs-docs-sidebar"></nav>
+                </div>
+            
+        
+        <div class="paper">
+
+            
+
+            
+                <div class="shadow-drop-2-bottom paper-main">
+                    
+
+
+<div class="header">
+    <div class="header-container">
+        <style>
+            .header-img {
+                width: 56px;
+                height: auto;
+                object-fit: cover; /* 保持图片比例 */
+                transition: transform 0.3s ease-in-out; 
+                border-radius: 50%; 
+            }
+            
+            .header-img:hover {
+                animation: rotateAnimation 2s linear infinite; /* 悬停旋转动画 */
+            }
+            @keyframes rotateAnimation {
+                0% {
+                    transform: rotate(0deg);
+                }
+                100% {
+                    transform: rotate(360deg);
+                }
+            }
+            
+        </style>
+        <img 
+            alt="^-^" 
+            cache-control="max-age=86400" 
+            class="header-img" 
+            src="/img/dfx.jpg" 
+        />
+        <div class="header-content">
+            <a class="logo" href="/">东方晓的博客</a> 
+            <span class="description">东方晓的个人博客，记录课程项目、实习经历、专业知识和生活随笔。</span> 
+        </div>
+    </div>
+    
+   
+    <ul class="nav">
+        
+            
+                <li><a href="/">首页</a></li>
+            
+        
+            
+                <li><a href="/list/">文章</a></li>
+            
+        
+            
+                <li><a href="/tags/">标签</a></li>
+            
+        
+            
+                <li><a href="/categories/">分类</a></li>
+            
+        
+            
+                <li><a href="/projects/">项目</a></li>
+            
+        
+            
+                <li><a href="/archives/">归档</a></li>
+            
+        
+            
+                <li><a href="/search/">搜索</a></li>
+            
+        
+            
+                <li><a href="/about/">关于</a></li>
+            
+        
+    </ul>
+</div>
+
+                    
+                    
+
+                    
+                    
+
+                    <!--说明是文章post页面-->
+                    
+                        <div class="post-main">
+    
+
+    
+        
+            
+                <div class="post-main-title" style="text-align: center;">
+                    智驭棋局（二）：MCTS 与神经网络的“双大脑”
+                </div>
+            
+        
+      
+    
+
+    
+
+        
+            <div class="post-head-meta-center">
+        
+                
+                    <span>最近更新：2026-01-07</span> 
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                     <span>字数总计：1.1k</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span>阅读估时：4分钟</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span id="busuanzi_container_page_pv">
+                        阅读量：<span id="busuanzi_value_page_pv"></span>次
+                    </span>
+                
+            </div>
+    
+
+    <div class="post-md">
+        
+            
+                <ol class="post-toc"><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#MCTS-%E7%9A%84%E5%9B%9B%E6%AD%A5"><span class="post-toc-text">MCTS 的四步</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E7%BB%99%E6%90%9C%E7%B4%A2%E8%A3%85%E4%B8%80%E4%B8%AA%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C"><span class="post-toc-text">给搜索装一个神经网络</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E7%8A%B6%E6%80%81%E5%92%8C%E5%8A%A8%E4%BD%9C%E6%80%8E%E4%B9%88%E7%BC%96%E7%A0%81"><span class="post-toc-text">状态和动作怎么编码</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E8%B8%A9%E8%BF%87%E7%9A%84%E5%9D%91"><span class="post-toc-text">踩过的坑</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%B0%8F%E7%BB%93"><span class="post-toc-text">小结</span></a></li></ol>
+            
+        
+        <div class=".article-gallery"><p>上一篇把棋盘和规则搭好了。这一篇讲 AI：轮到它走的时候，它是怎么在几十个合法动作里挑出一个“看起来不坏”的。</p>
+<p>项目里其实有两套 AI：一套是经典的蒙特卡洛树搜索（MCTS），另一套是 AlphaZero 风格的神经网络 + MCTS。界面上可以随时切换。</p>
+<h2 id="MCTS-的四步"><a href="#MCTS-的四步" class="headerlink" title="MCTS 的四步"></a>MCTS 的四步</h2><p>MCTS 的思路很像人下棋：在脑子里把可能的走法试一遍，哪条路赢面大，就多花点时间想。</p>
+<p>一次完整的搜索大概分四步：</p>
+<ol>
+<li><strong>选择</strong>：从根节点往下，每次挑一个“当前最值得探索”的子节点；</li>
+<li><strong>扩展</strong>：走到没试过的局面，就把它加入搜索树；</li>
+<li><strong>评估</strong>：估计这个局面的好坏；</li>
+<li><strong>回传</strong>：把结果一路传回根节点，更新路径上每个节点的访问次数和价值。</li>
+</ol>
+<p>选择子节点时，用的是 UCB 公式：既想看平均价值高的，也想给访问次数少的节点一点机会。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">get_ucb_score</span>(<span class="params">self, c_puct</span>):</span><br><span class="line">    <span class="keyword">if</span> self.visit_count == <span class="number">0</span>:</span><br><span class="line">        <span class="keyword">return</span> <span class="built_in">float</span>(<span class="string">&#x27;inf&#x27;</span>)</span><br><span class="line"></span><br><span class="line">    q_value = self.value</span><br><span class="line">    parent_visits = self.parent.visit_count <span class="keyword">if</span> self.parent <span class="keyword">else</span> <span class="number">1</span></span><br><span class="line">    u_value = c_puct * self.prior * math.sqrt(parent_visits) / (<span class="number">1</span> + self.visit_count)</span><br><span class="line"></span><br><span class="line">    <span class="keyword">return</span> q_value + u_value</span><br></pre></td></tr></table></figure>
+
+<p><code>q_value</code> 负责“利用”，<code>u_value</code> 负责“探索”，<code>c_puct</code> 控制两者的比例。这个公式不复杂，但调参很影响手感。</p>
+<h2 id="给搜索装一个神经网络"><a href="#给搜索装一个神经网络" class="headerlink" title="给搜索装一个神经网络"></a>给搜索装一个神经网络</h2><p>经典 MCTS 评估局面的方式，是从当前局面开始随机走完一整盘，看最后谁赢。这种方法的问题是很慢，而且随机走出来的结果噪声很大。</p>
+<p>AlphaZero 的做法是：训练一个神经网络，直接预测两件事：</p>
+<ul>
+<li><strong>策略（policy）</strong>：当前局面下，每个动作大概有多好；</li>
+<li><strong>价值（value）</strong>：当前局面下，当前玩家大概有多少胜算。</li>
+</ul>
+<p>网络结构在 <code>core/alpha_zero_net.py</code> 里，输入是 8 个特征平面，先过一个卷积层，再接 5 个残差块，最后分成策略头和价值头：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">self.input_conv = nn.Conv2d(NUM_INPUT_PLANES, NUM_FILTERS, <span class="number">3</span>, padding=<span class="number">1</span>)</span><br><span class="line">self.residual_blocks = nn.ModuleList([</span><br><span class="line">    ResidualBlock(NUM_FILTERS) <span class="keyword">for</span> _ <span class="keyword">in</span> <span class="built_in">range</span>(NUM_RES_BLOCKS)</span><br><span class="line">])</span><br><span class="line"></span><br><span class="line"><span class="comment"># 三个策略头：放置、移动起点、移动终点</span></span><br><span class="line">policy = torch.cat([policy_place, policy_move_from, policy_move_to], dim=<span class="number">1</span>)</span><br><span class="line"></span><br><span class="line"><span class="comment"># 价值头输出 -1 到 1 之间的胜率估计</span></span><br><span class="line">value = torch.tanh(self.value_fc2(value))</span><br></pre></td></tr></table></figure>
+
+<p>这里没有照搬围棋的 19×19 棋盘，而是按这个棋种的实际动作空间做了调整：策略输出被拆成“放置”“移动起点”“移动终点”三个 45 维的向量，拼起来一共 135 维。</p>
+<h2 id="状态和动作怎么编码"><a href="#状态和动作怎么编码" class="headerlink" title="状态和动作怎么编码"></a>状态和动作怎么编码</h2><p>神经网络只认识数字，所以要把棋盘翻译成张量。</p>
+<p><code>core/encoder_alpha_zero.py</code> 把棋盘编码成 8 个平面，目前实际用到的是前几个：</p>
+<ul>
+<li>平面 0：国王的位置；</li>
+<li>平面 1：大臣的位置；</li>
+<li>平面 2：当前玩家是不是国王；</li>
+<li>平面 3：现在是不是放置阶段；</li>
+<li>后面几个平面先留空，方便以后加特征。</li>
+</ul>
+<p>动作则被编码成 135 维的向量：前 45 维表示“放在哪”，中间 45 维表示“从哪走”，最后 45 维表示“走到哪”。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">self.place_size = <span class="number">5</span> * <span class="number">9</span>      <span class="comment"># 45</span></span><br><span class="line">self.move_from_size = <span class="number">5</span> * <span class="number">9</span>  <span class="comment"># 45</span></span><br><span class="line">self.move_to_size = <span class="number">5</span> * <span class="number">9</span>    <span class="comment"># 45</span></span><br><span class="line">self.total_size = <span class="number">135</span></span><br></pre></td></tr></table></figure>
+
+<h2 id="踩过的坑"><a href="#踩过的坑" class="headerlink" title="踩过的坑"></a>踩过的坑</h2><p>这部分最麻烦的不是公式，而是“训练时”和“推理时”必须完全对齐：</p>
+<ul>
+<li>输入通道数、棋盘方向必须一致，否则网络看到的是转置过的棋盘；</li>
+<li>动作索引必须和训练时一致，否则网络输出的概率对应不到真实动作；</li>
+<li>设备要统一，模型在 CPU 上训练、在 GPU 上推理，或者反过来，都会报错；</li>
+<li>动作索引 0 是一个很容易被忽略的边界：代码里用 <code>if place_idx &gt; 0</code> 判断“有没有动作”，但 0 本身也是一个合法位置，这是一个隐藏的 bug，后来靠调试才注意到。</li>
+</ul>
+<p>另外，<code>Main.py</code> 里同时存在 <code>Alpha go Zero</code>、<code>deep Learning</code>、<code>MCTS</code> 几套模式命名，切换逻辑是后来重构过的，代码里还留着新旧两套痕迹。能跑，但不够干净。</p>
+<h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><p>到这一步，AI 已经能“思考”了：MCTS 负责搜索，神经网络负责给出直觉。两者结合，比纯随机模拟快很多，也更稳定。</p>
+<p>但一个只会按当前模型走棋的 AI，还不是 AlphaZero。下一篇是最后一步：让它自己和自己下棋，把棋谱变成训练数据。</p>
+</div><nav class="series-nav" data-series="智驭棋局"><div class="series-loading">正在加载「智驭棋局」系列目录…</div></nav>
+    </div>
+
+    <div class="post-meta">
+        <i>
+        
+            <span>2026-01-07</span>
+            
+                <span>该篇文章被 东方晓</span>
+            
+            
+                <span>打上标签:
+                    
+                    
+                        <a href='/tags/PyTorch/'>
+                            PyTorch
+                        </a>
+                    
+                        <a href='/tags/AlphaZero/'>
+                            AlphaZero
+                        </a>
+                    
+                        <a href='/tags/MCTS/'>
+                            MCTS
+                        </a>
+                    
+                </span>
+             
+             
+                <span>归为分类:
+                    
+                    
+                        <a href='/categories/%E9%A1%B9%E7%9B%AE%E5%A4%8D%E7%9B%98/'>
+                            项目复盘
+                        </a>
+                    
+                </span>
+            
+        
+        </i>
+    </div>
+    <br>
+    
+    
+        
+            
+    
+            <div class="post-footer-pre-next">
+                
+                    <span>上一篇：<a href='/2026/01/10/%E6%99%BA%E9%A9%AD%E6%A3%8B%E5%B1%80-03-%E8%87%AA%E6%88%91%E5%AF%B9%E5%BC%88%E4%B8%8E%E8%AE%AD%E7%BB%83/'>智驭棋局（三）：让 AI 自己下棋，再把它训练出来</a></span>
+                
+
+                
+                    <span class="post-footer-pre-next-last-span-right">下一篇：<a href="/2026/01/03/%E6%99%BA%E9%A9%AD%E6%A3%8B%E5%B1%80-01-%E8%AE%A9%E6%A3%8B%E7%9B%98%E5%8A%A8%E8%B5%B7%E6%9D%A5/">智驭棋局（一）：先让国王和大臣在棋盘上动起来</a>
+                    </span>
+                
+            </div>
+    
+        
+    
+
+    
+        
+
+     
+</div>
+
+
+
+
+                    
+
+                    <div class="footer">
+    
+        <span> 
+            © 2024-2026 东方晓 
+
+            
+                
+
+            
+                
+                    / <a href="/about/"> 关于 </a>
+                
+
+            
+                
+                    / <a href="/atom.xml"> RSS </a>
+                
+
+            
+        </span>
+       
+    
+</div>
+
+
+
+<!--这是指一条线往下的内容-->
+<div class="footer-last">
+    
+            <span>🌊看过大海的人不会忘记海的广阔🌊</span>
+            
+                <span class="footer-last-span-right"><i>本站由<a target="_blank" rel="noopener" href="https://hexo.io/zh-cn/index.html">Hexo</a>驱动｜使用<a target="_blank" rel="noopener" href="https://github.com/HiNinoJay/hexo-theme-A4">Hexo-theme-A4</a>主题</i></span>
+            
+    
+</div>
+
+
+    
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.0/jquery.min.js"></script>
+
+    <!--目录-->
+    
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/1.7.2/jquery.min.js" type="text/javascript" ></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js" type="text/javascript" ></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tocify/1.9.0/javascripts/jquery.tocify.min.js" type="text/javascript" ></script>
+        
+<script src="/js/toc.js"></script>
+
+    
+
+    
+<script src="/js/randomHeaderContent.js"></script>
+
+    <!--回到顶部按钮-->
+    
+        
+<script src="/js/returnToTop.js"></script>
+
+    
+
+    
+        
+<script src="/js/returnToLastPage.js"></script>
+
+    
+
+
+
+
+
+<script src="/js/lightgallery/lightgallery.umd.min.js"></script>
+
+
+
+<script src="/js/lightgallery/plugins/lg-thumbnail.umd.min.js"></script>
+
+
+
+<script src="/js/lightgallery/plugins/lg-fullscreen.umd.min.js"></script>
+
+
+<script src="/js/lightgallery/plugins/lg-autoplay.umd.min.js"></script>
+
+
+<script src="/js/lightgallery/plugins/lg-zoom.umd.min.js"></script>
+
+
+<script src="/js/lightgallery/plugins/lg-rotate.umd.min.js"></script>
+
+
+<script src="/js/lightgallery/plugins/lg-paper.umd.min.js"></script>
+
+
+
+
+<script type="text/javascript">
+     
+    if (typeof lightGallery !== "undefined") {
+        var options1 = {
+            selector: '.gallery-item',
+            plugins: [lgThumbnail, lgFullscreen, lgAutoplay, lgZoom, lgRotate, lgPager], // 启用插件
+            thumbnail: true,          // 显示缩略图
+            zoom: true,               // 启用缩放功
+            rotate: true,             // 启用旋转功能能
+            autoplay: true,        // 启用自动播放功能
+            fullScreen: true,      // 启用全屏功能
+            pager: false, //页码,
+            zoomFromOrigin: true,   // 从原始位置缩放
+            actualSize: true,       // 启用查看实际大小的功能
+            enableZoomAfter: 300,    // 延迟缩放，确保图片加载完成后可缩放
+        };
+        lightGallery(document.getElementsByClassName('.article-gallery')[0], options1); // 修复选择器
+    }
+    
+</script>
+
+
+    <script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script> 
+
+                </div>
+            
+            
+                <!-- 回到顶部的按钮-->
+                <div class="progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+            
+    <!-- hexo injector body_end start --><script src="/js/copy-code.js"></script><script src="/js/search.js"></script><script src="/js/series-nav.js"></script><!-- hexo injector body_end end --></body>
+</html>
+<script src="/js/emojiHandler.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        wrapEmojis('.paper');
+    });
+</script>
