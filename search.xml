@@ -140,6 +140,163 @@
       </tags>
   </entry>
   <entry>
+    <title>自然语言处理（三）：在 cnews 上跑文本分类，贝叶斯和决策树谁更强</title>
+    <url>/2025/12/14/NLP-03-cnews%E6%96%87%E6%9C%AC%E5%88%86%E7%B1%BB/</url>
+    <content><![CDATA[<div class=".article-gallery"><p>实验二是文本分类。数据集是 cnews，十个类别的中文新闻，训练集一百多 MB，测试集和验证集也各有几十万行。</p>
+<p>任务不复杂：给一篇新闻，判断它属于哪一类。要求对比朴素贝叶斯和决策树，再试试 TextRank 做特征选择。</p>
+<figure class="post-figure"><a href="/img/nlp-classification-flow.svg" title="cnews 文本分类的完整流程" class="gallery-item" style="box-shadow: none;"><img src="/img/nlp-classification-flow.svg" alt="cnews 文本分类的完整流程"></a><figcaption>cnews 文本分类的完整流程</figcaption></figure>
+<h2 id="先解决数据量的问题"><a href="#先解决数据量的问题" class="headerlink" title="先解决数据量的问题"></a>先解决数据量的问题</h2><p>cnews 的一行是“标签 + Tab + 正文”。读取的时候按 Tab 切一次，切不出来就跳过：</p>
+<figure class="highlight python"><table><tr><td class="code"><pre><span class="line">label, content = line.split(<span class="string">&#x27;\t&#x27;</span>, <span class="number">1</span>)</span><br></pre></td></tr></table></figure>
+
+<p>训练集一百多 MB，jieba 逐篇分词要跑很久。代码里每处理一千篇打一行日志，不然完全不知道跑到哪了。</p>
+<p>分词完用 TF-IDF 提取特征，再分别喂给两个模型：</p>
+<figure class="highlight python"><table><tr><td class="code"><pre><span class="line">vectorizer = TfidfVectorizer(max_features=max_feat)</span><br><span class="line">X_train = vectorizer.fit_transform(train_docs)</span><br><span class="line">X_test = vectorizer.transform(test_docs)</span><br></pre></td></tr></table></figure>
+
+<p>注意测试集只能用 <code>transform</code>，不能重新 <code>fit</code>，否则词表会变，训练和测试就不在一个空间里了。</p>
+<h2 id="两个模型的表现"><a href="#两个模型的表现" class="headerlink" title="两个模型的表现"></a>两个模型的表现</h2><p>朴素贝叶斯是文本分类的经典基线，维度高、样本多的时候特别快。决策树我限制了 <code>max_depth=50</code>，不然在几千维稀疏特征上会疯狂生长。</p>
+<p>结果没有太多悬念：<strong>朴素贝叶斯明显好于单棵决策树</strong>。</p>
+<p>原因也不难理解。TF-IDF 是几千维的稀疏向量，每个词对分类的贡献是独立的，正好符合朴素贝叶斯的条件独立假设。决策树每次只能在一个特征上切一刀，处理高维稀疏数据很吃力，而且很容易过拟合。</p>
+<h2 id="参数扫描"><a href="#参数扫描" class="headerlink" title="参数扫描"></a>参数扫描</h2><p>实验要求试不同的特征数量，我选了 500、1000、2500、5000、8000 五档。特征太少，信息不够；特征太多，噪声和计算量都上来了。</p>
+<p>脚本会保存每个组合在测试集和验证集上的精确率、召回率、F1，最后统一写进 <code>experiment_results.csv</code>，并按验证集 F1 挑最优配置。</p>
+<p>这里有个小设计：<strong>用验证集选参数，用测试集看泛化</strong>。比之前 SVM 实验直接用测试集调参要严谨一些。</p>
+<h2 id="TextRank-有没有用"><a href="#TextRank-有没有用" class="headerlink" title="TextRank 有没有用"></a>TextRank 有没有用</h2><p>进阶部分加了 TextRank：先用 <code>jieba.analyse.textrank</code> 提取每篇文档的前 20 个关键词，只用关键词做 TF-IDF。</p>
+<p>想法是降噪，但结果并不理想。20 个关键词对一篇几百字的新闻来说太少了，很多能区分类别的信息被直接丢掉。TextRank 更适合做关键词抽取，不一定适合做分类前的特征压缩。</p>
+<p>代码里用 <code>USE_TEXTRANK</code> 开关控制两种模式，跑完两轮再合在一起对比。</p>
+<h2 id="踩过的坑"><a href="#踩过的坑" class="headerlink" title="踩过的坑"></a>踩过的坑</h2><p><strong>跑得太慢。</strong> 决策树在 8000 维特征上训练时间明显变长，内存也涨得厉害。后来才意识到，稀疏矩阵喂给决策树会被转成稠密矩阵。</p>
+<p><strong>画图函数被调用了两次。</strong> 回看代码发现 <code>plot_pr_roc_curves</code> 在同一段里写了两遍，图会重复保存。不影响结果，但很浪费。</p>
+<p><strong>预测结果文件很大。</strong> 每个组合都把测试集和验证集的“原文 + 真实标签 + 预测标签”存成 CSV，一个文件接近 3 MB，组合一多就是几十 MB。应该只存错例，或者只存索引。</p>
+<p><strong>类别不均衡没处理。</strong> cnews 十个类别相对均衡，但仍有差异，宏平均和微平均会给出不同的结论。代码统一用了宏平均。</p>
+<h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><p>这个实验没有深度模型，全是传统方法，但把文本分类的完整流程走了一遍：读数据、分词、TF-IDF、训练、评估、调参、保存结果。</p>
+<p>也让我直观地看到：<strong>模型不是越复杂越好，特征和数据的形态往往决定上限</strong>。在 TF-IDF 这种表示下，朴素贝叶斯就是比决策树合适。</p>
+<p>下一篇是课程大作业：不用现成的模型，从零写一个 Transformer 做中英翻译。</p>
+</div><nav class="series-nav" data-series="自然语言处理"><div class="series-loading">正在加载「自然语言处理」系列目录…</div></nav>]]></content>
+      <categories>
+        <category>项目复盘</category>
+      </categories>
+      <tags>
+        <tag>自然语言处理</tag>
+        <tag>文本分类</tag>
+        <tag>TF-IDF</tag>
+        <tag>朴素贝叶斯</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>数据挖掘（一）：第一次手写 PCA，和 sklearn 对了下答案</title>
+    <url>/2025/11/17/%E6%95%B0%E6%8D%AE%E6%8C%96%E6%8E%98-01-%E6%89%8B%E5%86%99PCA/</url>
+    <content><![CDATA[<div class=".article-gallery"><p>数据挖掘课的第一个实验是 PCA。老师的要求很直接：用 Iris 数据集，先自己实现一遍，再调 sklearn 对比结果。</p>
+<p>以前用 PCA 都是 <code>PCA(n_components=2).fit_transform(X)</code> 一行完事，这次要把里面拆开看看。</p>
+<h2 id="手写的五个步骤"><a href="#手写的五个步骤" class="headerlink" title="手写的五个步骤"></a>手写的五个步骤</h2><p>PCA 的流程其实就五步：去均值、算协方差、求特征值和特征向量、按特征值排序、取前 k 个做投影。</p>
+<figure class="post-figure"><a href="/img/pca-flow.svg" title="PCA 的五步流程：去均值、协方差、特征分解、排序、投影" class="gallery-item" style="box-shadow: none;"><img src="/img/pca-flow.svg" alt="PCA 的五步流程：去均值、协方差、特征分解、排序、投影"></a><figcaption>PCA 的五步流程：去均值、协方差、特征分解、排序、投影</figcaption></figure>
+<figure class="highlight python"><table><tr><td class="code"><pre><span class="line">mean = np.mean(X, axis=<span class="number">0</span>)</span><br><span class="line">X_std = X - mean</span><br><span class="line"></span><br><span class="line">cov_matrix = np.cov(X_std, rowvar=<span class="literal">False</span>)</span><br><span class="line"></span><br><span class="line">eigenvalues, eigenvectors = np.linalg.eig(cov_matrix)</span><br><span class="line"></span><br><span class="line">sorted_idx = np.argsort(eigenvalues)[::-<span class="number">1</span>]</span><br><span class="line">projection_matrix = eigenvectors[:, sorted_idx[:<span class="number">2</span>]]</span><br><span class="line"></span><br><span class="line">X_pca_manual = np.dot(X_std, projection_matrix)</span><br></pre></td></tr></table></figure>
+
+<p><code>np.cov</code> 默认把每一行当成一个变量，而我们的数据是一行一个样本、一列一个特征，所以必须写 <code>rowvar=False</code>。这一点第一次写很容易搞错，协方差矩阵会变成 150×150，后面全部报错。</p>
+<h2 id="三个坑"><a href="#三个坑" class="headerlink" title="三个坑"></a>三个坑</h2><p><strong>第一个是特征值排序。</strong> <code>np.linalg.eig</code> 返回的顺序是乱的，必须用 <code>argsort</code> 从大到小排，再按同样的顺序取特征向量。只排特征值、忘了同步排特征向量，投影出来的两个主成分就完全对不上。</p>
+<p><strong>第二个是和 sklearn 对齐。</strong> 我第一次对比时发现两组结果数值差很多，后来才注意到 sklearn 的 <code>StandardScaler</code> 默认会除以标准差。改成：</p>
+<figure class="highlight python"><table><tr><td class="code"><pre><span class="line">scaler = StandardScaler(with_std=<span class="literal">False</span>)</span><br></pre></td></tr></table></figure>
+
+<p>只做去均值之后，两边的降维结果基本一致，散点图也几乎重合。</p>
+<p><strong>第三个是特征值可能是复数。</strong> 理论上协方差矩阵是实对称的，特征值应该是实数，但 <code>eig</code> 在某些数值情况下会返回极小的虚部。打印的时候用 <code>np.round(..., 8)</code> 把噪声盖掉，看起来会干净很多。更稳妥的做法是用 <code>np.linalg.eigh</code>，专门处理对称矩阵。</p>
+<h2 id="结果和不足"><a href="#结果和不足" class="headerlink" title="结果和不足"></a>结果和不足</h2><p>把手写版和 sklearn 版画在一张图的两个子图里，三种鸢尾花的分布形状基本一样。这说明流程写对了。</p>
+<p>但这个实验本身比较浅：</p>
+<ul>
+<li>只降到二维，没有看累计方差贡献率，也就没回答“2 维到底保留了多少信息”；</li>
+<li>Iris 只有 4 个特征、150 个样本，降维前后差别不大，很难体现 PCA 真正的价值；</li>
+<li>只做了线性降维，没有碰 t-SNE、UMAP 这些非线性方法。</li>
+</ul>
+<p>不过手写一遍之后，至少再看到“主成分”三个字，脑子里不再是一个黑箱了。</p>
+</div><nav class="series-nav" data-series="数据挖掘"><div class="series-loading">正在加载「数据挖掘」系列目录…</div></nav>]]></content>
+      <categories>
+        <category>项目复盘</category>
+      </categories>
+      <tags>
+        <tag>数据挖掘</tag>
+        <tag>Python</tag>
+        <tag>PCA</tag>
+        <tag>降维</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>数据挖掘（二）：手写 Apriori，从购物篮里挖关联规则</title>
+    <url>/2025/11/18/%E6%95%B0%E6%8D%AE%E6%8C%96%E6%8E%98-02-Apriori%E5%85%B3%E8%81%94%E8%A7%84%E5%88%99/</url>
+    <content><![CDATA[<div class=".article-gallery"><p>第二个实验是关联规则。数据集是一个三百多 KB 的购物篮 CSV，每行记录一单里买了哪些商品，任务是把频繁项集和强关联规则挖出来。</p>
+<p>Apriori 的原理课上讲过：先找频繁 1 项集，再两两连接生成候选 2 项集，剪枝、扫描、筛支持度，一层一层往上。听起来不复杂，但真正写起来，细节全在“连接”和“剪枝”上。</p>
+<figure class="post-figure"><a href="/img/apriori-flow.svg" title="Apriori 的逐层扫描、连接与剪枝" class="gallery-item" style="box-shadow: none;"><img src="/img/apriori-flow.svg" alt="Apriori 的逐层扫描、连接与剪枝"></a><figcaption>Apriori 的逐层扫描、连接与剪枝</figcaption></figure>
+<h2 id="从-C1-到-L1"><a href="#从-C1-到-L1" class="headerlink" title="从 C1 到 L1"></a>从 C1 到 L1</h2><p>先把每一条交易拆成单个商品，去重之后得到候选 1 项集。这里用 <code>frozenset</code> 而不是 list，因为后面要频繁做子集判断和集合运算，list 不能哈希，放进字典会直接报错。</p>
+<figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">create_c1</span>(<span class="params">dataset</span>):</span><br><span class="line">    c1 = []</span><br><span class="line">    <span class="keyword">for</span> transaction <span class="keyword">in</span> dataset:</span><br><span class="line">        <span class="keyword">for</span> item <span class="keyword">in</span> transaction:</span><br><span class="line">            <span class="keyword">if</span> [item] <span class="keyword">not</span> <span class="keyword">in</span> c1:</span><br><span class="line">                c1.append([item])</span><br><span class="line">    c1.sort()</span><br><span class="line">    <span class="keyword">return</span> <span class="built_in">list</span>(<span class="built_in">map</span>(<span class="built_in">frozenset</span>, c1))</span><br></pre></td></tr></table></figure>
+
+<p><code>scan_d</code> 负责扫描数据集：对每个候选项集统计出现次数，除以总交易数得到支持度。支持度大于阈值的留下，同时<strong>所有候选集的支持度都要存下来</strong>。</p>
+<p>这一步是我踩得最狠的坑。一开始只把频繁项集写进 <code>support_data</code>，结果后面算置信度时，分母 <code>support_data[freq_set - conseq]</code> 里的前件可能不是频繁项集，直接 <code>KeyError</code>。置信度的分母本来就不要求前件频繁，所以必须保留全部候选的支持度。</p>
+<h2 id="连接与剪枝"><a href="#连接与剪枝" class="headerlink" title="连接与剪枝"></a>连接与剪枝</h2><p><code>apriori_gen</code> 是算法的核心。先把上一轮的频繁项集按前 <code>k-2</code> 个元素分组，只有前缀相同的才合并：</p>
+<figure class="highlight python"><table><tr><td class="code"><pre><span class="line">l1 = <span class="built_in">list</span>(lk_prev[i])[:k - <span class="number">2</span>]</span><br><span class="line">l2 = <span class="built_in">list</span>(lk_prev[j])[:k - <span class="number">2</span>]</span><br><span class="line">l1.sort()</span><br><span class="line">l2.sort()</span><br><span class="line"><span class="keyword">if</span> l1 == l2:</span><br><span class="line">    candidate = lk_prev[i] | lk_prev[j]</span><br><span class="line">    <span class="keyword">if</span> <span class="keyword">not</span> has_infrequent_subset(candidate, lk_prev, k):</span><br><span class="line">        ret_list.append(candidate)</span><br></pre></td></tr></table></figure>
+
+<p>剪枝就是检查这个 k 项候选集的所有 k-1 项子集是否都在上一轮结果里。只要有一个子集不频繁，整个候选集就不可能频繁，直接丢掉。</p>
+<p>这里有个隐患：<code>frozenset</code> 的迭代顺序是不保证的，<code>list(candidate)[i]</code> 每次取到的元素顺序可能不同。虽然“删掉每一个元素”这个操作本身和顺序无关，但可读性很差。更清楚的写法是先 <code>sorted(candidate)</code>，再按位置删。</p>
+<h2 id="从频繁项集到规则"><a href="#从频繁项集到规则" class="headerlink" title="从频繁项集到规则"></a>从频繁项集到规则</h2><p>规则生成用的是递归：先把频繁项集里的每个元素单独作为后件，算置信度和提升度；满足阈值的后件再两两合并，生成更长的后件，继续递归。</p>
+<figure class="highlight python"><table><tr><td class="code"><pre><span class="line">conf = support_data[freq_set] / support_data[freq_set - conseq]</span><br><span class="line">lift = conf / support_data[conseq]</span><br></pre></td></tr></table></figure>
+
+<p>除了置信度，我还加了 <code>lift &gt; 1</code> 这个条件。因为置信度高不代表有关联，可能后件本身就是爆款，买不买前件都会买。提升度大于 1 才说明前件真的带来了正向影响。</p>
+<p>最后一轮跑下来，最小支持度 5%、最小置信度 60%，挖出了一批规则，按置信度排序打印前五条。</p>
+<h2 id="不足"><a href="#不足" class="headerlink" title="不足"></a>不足</h2><ul>
+<li>数据集是课程给的模拟购物篮，商品种类不多，规则看起来比较“顺理成章”；</li>
+<li>没有处理同一单里重复出现的商品；</li>
+<li>Apriori 本身要反复扫描数据集，项集一多就会很慢，没有和 FP-Growth 做对比；</li>
+<li>只看了支持度、置信度、提升度三个指标，没有做规则的业务解释。</li>
+</ul>
+<p>但至少现在再听到“啤酒与尿布”，我知道它是怎么被算出来的了。</p>
+</div><nav class="series-nav" data-series="数据挖掘"><div class="series-loading">正在加载「数据挖掘」系列目录…</div></nav>]]></content>
+      <categories>
+        <category>项目复盘</category>
+      </categories>
+      <tags>
+        <tag>数据挖掘</tag>
+        <tag>Python</tag>
+        <tag>Apriori</tag>
+        <tag>关联规则</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>数据挖掘（五）：K-means、AGNES、DBSCAN 三种聚类放在一起比</title>
+    <url>/2025/12/16/%E6%95%B0%E6%8D%AE%E6%8C%96%E6%8E%98-05-%E4%B8%89%E7%A7%8D%E8%81%9A%E7%B1%BB%E5%AF%B9%E6%AF%94/</url>
+    <content><![CDATA[<div class=".article-gallery"><p>实验五是聚类。还是 Iris，但这次不用标签，只给特征，让算法自己分三堆，最后再和真实类别对照。</p>
+<p>一次写三种：K-means、层次聚类 AGNES、密度聚类 DBSCAN。</p>
+<h2 id="K-means-和-AGNES"><a href="#K-means-和-AGNES" class="headerlink" title="K-means 和 AGNES"></a>K-means 和 AGNES</h2><p>这两个都很省事：</p>
+<figure class="highlight python"><table><tr><td class="code"><pre><span class="line">kmeans = KMeans(n_clusters=<span class="number">3</span>, init=<span class="string">&#x27;k-means++&#x27;</span>, max_iter=<span class="number">300</span>, random_state=<span class="number">42</span>)</span><br><span class="line">labels_kmeans = kmeans.fit_predict(X_2d)</span><br><span class="line"></span><br><span class="line">agnes = AgglomerativeClustering(n_clusters=<span class="number">3</span>, linkage=<span class="string">&#x27;ward&#x27;</span>)</span><br><span class="line">labels_agnes = agnes.fit_predict(X_2d)</span><br></pre></td></tr></table></figure>
+
+<p>K-means 要指定 K，初始化用 <code>k-means++</code> 避免一开始就选到一堆挨着的中心点。AGNES 用 Ward 连接，每次合并让簇内方差增加最小的两个簇。</p>
+<p>K-means 的聚类中心可以直接画出来，AGNES 没有中心，只能看点的颜色分布。</p>
+<figure class="post-figure"><a href="/img/dm-kmeans.png" title="K-means 三簇结果与聚类中心" class="gallery-item" style="box-shadow: none;"><img src="/img/dm-kmeans.png" alt="K-means 三簇结果与聚类中心"></a><figcaption>K-means 三簇结果与聚类中心</figcaption></figure>
+<figure class="post-figure"><a href="/img/dm-agnes.png" title="AGNES 三簇结果" class="gallery-item" style="box-shadow: none;"><img src="/img/dm-agnes.png" alt="AGNES 三簇结果"></a><figcaption>AGNES 三簇结果</figcaption></figure>
+<h2 id="DBSCAN-的调参是体力活"><a href="#DBSCAN-的调参是体力活" class="headerlink" title="DBSCAN 的调参是体力活"></a>DBSCAN 的调参是体力活</h2><p>DBSCAN 不需要指定簇数，但要给 <code>eps</code> 和 <code>min_samples</code>。这两个参数对结果影响极大，我干脆写了个双重循环暴力搜：</p>
+<figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">for</span> eps <span class="keyword">in</span> np.arange(<span class="number">0.2</span>, <span class="number">0.8</span>, <span class="number">0.01</span>):</span><br><span class="line">    <span class="keyword">for</span> min_samples <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">3</span>, <span class="number">15</span>):</span><br><span class="line">        labels = DBSCAN(eps=eps, min_samples=min_samples).fit_predict(X_scaled)</span><br><span class="line">        n_clusters = <span class="built_in">len</span>(<span class="built_in">set</span>(labels)) - (<span class="number">1</span> <span class="keyword">if</span> -<span class="number">1</span> <span class="keyword">in</span> labels <span class="keyword">else</span> <span class="number">0</span>)</span><br><span class="line">        n_noise = np.<span class="built_in">sum</span>(labels == -<span class="number">1</span>)</span><br></pre></td></tr></table></figure>
+
+<p>目标是“刚好 3 类，噪声点尽量少”。如果找不到正好 3 类的组合，就按“离 3 最近、噪声最少”排序取一个。</p>
+<p>最终选中的参数是 <code>eps=0.48</code>、<code>min_samples=4</code>：刚好三簇，另外有 9 个噪声点。</p>
+<figure class="post-figure"><a href="/img/dm-dbscan.png" title="DBSCAN 聚类结果，噪声点已隐藏" class="gallery-item" style="box-shadow: none;"><img src="/img/dm-dbscan.png" alt="DBSCAN 聚类结果，噪声点已隐藏"></a><figcaption>DBSCAN 聚类结果，噪声点已隐藏</figcaption></figure>
+<p>这里必须对数据做标准化。DBSCAN 用距离衡量密度，花萼长度和宽度的量纲差不多，但换成别的数据，不标准化就会有一个维度完全主导距离。</p>
+<h2 id="一个不一致的地方"><a href="#一个不一致的地方" class="headerlink" title="一个不一致的地方"></a>一个不一致的地方</h2><p>后来回看代码才发现：K-means 和 AGNES 用的是未标准化的 <code>X_2d</code>，DBSCAN 用的是 <code>X_scaled</code>。三种算法不在同一套尺度上，严格来说这个对比不公平。</p>
+<p>当时只想着“DBSCAN 对尺度敏感，所以要标准化”，却没有把另外两个也统一。正确的做法是三种都用同一份标准化数据，或者三种都用原始数据，再讨论差异。</p>
+<h2 id="可视化"><a href="#可视化" class="headerlink" title="可视化"></a>可视化</h2><p>四张图：真实分类、K-means、AGNES、DBSCAN。</p>
+<p>DBSCAN 的噪声点标签是 -1，画图时我直接把它们过滤掉了，只画有效簇。图里另外用文字标注“噪声点 n 个（已隐藏）”。这样图看起来干净，但也容易让人忽略“有多少点根本没被分进去”。</p>
+<p>每张图还标了每个簇的样本数，方便和真实类别对照。</p>
+<h2 id="结论"><a href="#结论" class="headerlink" title="结论"></a>结论</h2><ul>
+<li>K-means 快、结果稳定，三簇分别有 50、47、53 个点，但对初始化和 K 敏感；</li>
+<li>AGNES 不需要迭代，能看层次结构，但数据量大时慢；</li>
+<li>DBSCAN 能发现任意形状的簇、能标出噪声，但参数太难调。</li>
+</ul>
+<p>Iris 的前两个特征本身重叠严重，三种算法都没法完美还原真实分类。这反而说明了一件事：聚类结果没有“标准答案”，评价它比训练它更难。</p>
+<p>代码里 <code>silhouette_score</code> 导入了却一直没用，也是一个遗憾。下次应该把轮廓系数加进去，至少给聚类质量一个数值参考。</p>
+</div><nav class="series-nav" data-series="数据挖掘"><div class="series-loading">正在加载「数据挖掘」系列目录…</div></nav>]]></content>
+      <categories>
+        <category>项目复盘</category>
+      </categories>
+      <tags>
+        <tag>数据挖掘</tag>
+        <tag>Python</tag>
+        <tag>聚类</tag>
+        <tag>K-means</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>自然语言处理（四）：从零实现 Transformer，训练一个中英翻译模型</title>
     <url>/2026/01/18/NLP-04-%E4%BB%8E%E9%9B%B6%E5%AE%9E%E7%8E%B0Transformer%E6%9C%BA%E5%99%A8%E7%BF%BB%E8%AF%91/</url>
     <content><![CDATA[<div class=".article-gallery"><p>课程大作业，要求不能直接调 <code>transformers</code>，得自己把 Transformer 写出来，再用 IWSLT 2017 的中英数据训练一个翻译模型。</p>
@@ -206,291 +363,6 @@
       </tags>
   </entry>
   <entry>
-    <title>数据挖掘（一）：第一次手写 PCA，和 sklearn 对了下答案</title>
-    <url>/2025/11/17/%E6%95%B0%E6%8D%AE%E6%8C%96%E6%8E%98-01-%E6%89%8B%E5%86%99PCA/</url>
-    <content><![CDATA[<div class=".article-gallery"><p>数据挖掘课的第一个实验是 PCA。老师的要求很直接：用 Iris 数据集，先自己实现一遍，再调 sklearn 对比结果。</p>
-<p>以前用 PCA 都是 <code>PCA(n_components=2).fit_transform(X)</code> 一行完事，这次要把里面拆开看看。</p>
-<h2 id="手写的五个步骤"><a href="#手写的五个步骤" class="headerlink" title="手写的五个步骤"></a>手写的五个步骤</h2><p>PCA 的流程其实就五步：去均值、算协方差、求特征值和特征向量、按特征值排序、取前 k 个做投影。</p>
-<figure class="post-figure"><a href="/img/pca-flow.svg" title="PCA 的五步流程：去均值、协方差、特征分解、排序、投影" class="gallery-item" style="box-shadow: none;"><img src="/img/pca-flow.svg" alt="PCA 的五步流程：去均值、协方差、特征分解、排序、投影"></a><figcaption>PCA 的五步流程：去均值、协方差、特征分解、排序、投影</figcaption></figure>
-<figure class="highlight python"><table><tr><td class="code"><pre><span class="line">mean = np.mean(X, axis=<span class="number">0</span>)</span><br><span class="line">X_std = X - mean</span><br><span class="line"></span><br><span class="line">cov_matrix = np.cov(X_std, rowvar=<span class="literal">False</span>)</span><br><span class="line"></span><br><span class="line">eigenvalues, eigenvectors = np.linalg.eig(cov_matrix)</span><br><span class="line"></span><br><span class="line">sorted_idx = np.argsort(eigenvalues)[::-<span class="number">1</span>]</span><br><span class="line">projection_matrix = eigenvectors[:, sorted_idx[:<span class="number">2</span>]]</span><br><span class="line"></span><br><span class="line">X_pca_manual = np.dot(X_std, projection_matrix)</span><br></pre></td></tr></table></figure>
-
-<p><code>np.cov</code> 默认把每一行当成一个变量，而我们的数据是一行一个样本、一列一个特征，所以必须写 <code>rowvar=False</code>。这一点第一次写很容易搞错，协方差矩阵会变成 150×150，后面全部报错。</p>
-<h2 id="三个坑"><a href="#三个坑" class="headerlink" title="三个坑"></a>三个坑</h2><p><strong>第一个是特征值排序。</strong> <code>np.linalg.eig</code> 返回的顺序是乱的，必须用 <code>argsort</code> 从大到小排，再按同样的顺序取特征向量。只排特征值、忘了同步排特征向量，投影出来的两个主成分就完全对不上。</p>
-<p><strong>第二个是和 sklearn 对齐。</strong> 我第一次对比时发现两组结果数值差很多，后来才注意到 sklearn 的 <code>StandardScaler</code> 默认会除以标准差。改成：</p>
-<figure class="highlight python"><table><tr><td class="code"><pre><span class="line">scaler = StandardScaler(with_std=<span class="literal">False</span>)</span><br></pre></td></tr></table></figure>
-
-<p>只做去均值之后，两边的降维结果基本一致，散点图也几乎重合。</p>
-<p><strong>第三个是特征值可能是复数。</strong> 理论上协方差矩阵是实对称的，特征值应该是实数，但 <code>eig</code> 在某些数值情况下会返回极小的虚部。打印的时候用 <code>np.round(..., 8)</code> 把噪声盖掉，看起来会干净很多。更稳妥的做法是用 <code>np.linalg.eigh</code>，专门处理对称矩阵。</p>
-<h2 id="结果和不足"><a href="#结果和不足" class="headerlink" title="结果和不足"></a>结果和不足</h2><p>把手写版和 sklearn 版画在一张图的两个子图里，三种鸢尾花的分布形状基本一样。这说明流程写对了。</p>
-<p>但这个实验本身比较浅：</p>
-<ul>
-<li>只降到二维，没有看累计方差贡献率，也就没回答“2 维到底保留了多少信息”；</li>
-<li>Iris 只有 4 个特征、150 个样本，降维前后差别不大，很难体现 PCA 真正的价值；</li>
-<li>只做了线性降维，没有碰 t-SNE、UMAP 这些非线性方法。</li>
-</ul>
-<p>不过手写一遍之后，至少再看到“主成分”三个字，脑子里不再是一个黑箱了。</p>
-</div><nav class="series-nav" data-series="数据挖掘"><div class="series-loading">正在加载「数据挖掘」系列目录…</div></nav>]]></content>
-      <categories>
-        <category>项目复盘</category>
-      </categories>
-      <tags>
-        <tag>数据挖掘</tag>
-        <tag>Python</tag>
-        <tag>PCA</tag>
-        <tag>降维</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>自然语言处理（三）：在 cnews 上跑文本分类，贝叶斯和决策树谁更强</title>
-    <url>/2025/12/14/NLP-03-cnews%E6%96%87%E6%9C%AC%E5%88%86%E7%B1%BB/</url>
-    <content><![CDATA[<div class=".article-gallery"><p>实验二是文本分类。数据集是 cnews，十个类别的中文新闻，训练集一百多 MB，测试集和验证集也各有几十万行。</p>
-<p>任务不复杂：给一篇新闻，判断它属于哪一类。要求对比朴素贝叶斯和决策树，再试试 TextRank 做特征选择。</p>
-<figure class="post-figure"><a href="/img/nlp-classification-flow.svg" title="cnews 文本分类的完整流程" class="gallery-item" style="box-shadow: none;"><img src="/img/nlp-classification-flow.svg" alt="cnews 文本分类的完整流程"></a><figcaption>cnews 文本分类的完整流程</figcaption></figure>
-<h2 id="先解决数据量的问题"><a href="#先解决数据量的问题" class="headerlink" title="先解决数据量的问题"></a>先解决数据量的问题</h2><p>cnews 的一行是“标签 + Tab + 正文”。读取的时候按 Tab 切一次，切不出来就跳过：</p>
-<figure class="highlight python"><table><tr><td class="code"><pre><span class="line">label, content = line.split(<span class="string">&#x27;\t&#x27;</span>, <span class="number">1</span>)</span><br></pre></td></tr></table></figure>
-
-<p>训练集一百多 MB，jieba 逐篇分词要跑很久。代码里每处理一千篇打一行日志，不然完全不知道跑到哪了。</p>
-<p>分词完用 TF-IDF 提取特征，再分别喂给两个模型：</p>
-<figure class="highlight python"><table><tr><td class="code"><pre><span class="line">vectorizer = TfidfVectorizer(max_features=max_feat)</span><br><span class="line">X_train = vectorizer.fit_transform(train_docs)</span><br><span class="line">X_test = vectorizer.transform(test_docs)</span><br></pre></td></tr></table></figure>
-
-<p>注意测试集只能用 <code>transform</code>，不能重新 <code>fit</code>，否则词表会变，训练和测试就不在一个空间里了。</p>
-<h2 id="两个模型的表现"><a href="#两个模型的表现" class="headerlink" title="两个模型的表现"></a>两个模型的表现</h2><p>朴素贝叶斯是文本分类的经典基线，维度高、样本多的时候特别快。决策树我限制了 <code>max_depth=50</code>，不然在几千维稀疏特征上会疯狂生长。</p>
-<p>结果没有太多悬念：<strong>朴素贝叶斯明显好于单棵决策树</strong>。</p>
-<p>原因也不难理解。TF-IDF 是几千维的稀疏向量，每个词对分类的贡献是独立的，正好符合朴素贝叶斯的条件独立假设。决策树每次只能在一个特征上切一刀，处理高维稀疏数据很吃力，而且很容易过拟合。</p>
-<h2 id="参数扫描"><a href="#参数扫描" class="headerlink" title="参数扫描"></a>参数扫描</h2><p>实验要求试不同的特征数量，我选了 500、1000、2500、5000、8000 五档。特征太少，信息不够；特征太多，噪声和计算量都上来了。</p>
-<p>脚本会保存每个组合在测试集和验证集上的精确率、召回率、F1，最后统一写进 <code>experiment_results.csv</code>，并按验证集 F1 挑最优配置。</p>
-<p>这里有个小设计：<strong>用验证集选参数，用测试集看泛化</strong>。比之前 SVM 实验直接用测试集调参要严谨一些。</p>
-<h2 id="TextRank-有没有用"><a href="#TextRank-有没有用" class="headerlink" title="TextRank 有没有用"></a>TextRank 有没有用</h2><p>进阶部分加了 TextRank：先用 <code>jieba.analyse.textrank</code> 提取每篇文档的前 20 个关键词，只用关键词做 TF-IDF。</p>
-<p>想法是降噪，但结果并不理想。20 个关键词对一篇几百字的新闻来说太少了，很多能区分类别的信息被直接丢掉。TextRank 更适合做关键词抽取，不一定适合做分类前的特征压缩。</p>
-<p>代码里用 <code>USE_TEXTRANK</code> 开关控制两种模式，跑完两轮再合在一起对比。</p>
-<h2 id="踩过的坑"><a href="#踩过的坑" class="headerlink" title="踩过的坑"></a>踩过的坑</h2><p><strong>跑得太慢。</strong> 决策树在 8000 维特征上训练时间明显变长，内存也涨得厉害。后来才意识到，稀疏矩阵喂给决策树会被转成稠密矩阵。</p>
-<p><strong>画图函数被调用了两次。</strong> 回看代码发现 <code>plot_pr_roc_curves</code> 在同一段里写了两遍，图会重复保存。不影响结果，但很浪费。</p>
-<p><strong>预测结果文件很大。</strong> 每个组合都把测试集和验证集的“原文 + 真实标签 + 预测标签”存成 CSV，一个文件接近 3 MB，组合一多就是几十 MB。应该只存错例，或者只存索引。</p>
-<p><strong>类别不均衡没处理。</strong> cnews 十个类别相对均衡，但仍有差异，宏平均和微平均会给出不同的结论。代码统一用了宏平均。</p>
-<h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><p>这个实验没有深度模型，全是传统方法，但把文本分类的完整流程走了一遍：读数据、分词、TF-IDF、训练、评估、调参、保存结果。</p>
-<p>也让我直观地看到：<strong>模型不是越复杂越好，特征和数据的形态往往决定上限</strong>。在 TF-IDF 这种表示下，朴素贝叶斯就是比决策树合适。</p>
-<p>下一篇是课程大作业：不用现成的模型，从零写一个 Transformer 做中英翻译。</p>
-</div><nav class="series-nav" data-series="自然语言处理"><div class="series-loading">正在加载「自然语言处理」系列目录…</div></nav>]]></content>
-      <categories>
-        <category>项目复盘</category>
-      </categories>
-      <tags>
-        <tag>自然语言处理</tag>
-        <tag>文本分类</tag>
-        <tag>TF-IDF</tag>
-        <tag>朴素贝叶斯</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>数据挖掘（二）：手写 Apriori，从购物篮里挖关联规则</title>
-    <url>/2025/11/18/%E6%95%B0%E6%8D%AE%E6%8C%96%E6%8E%98-02-Apriori%E5%85%B3%E8%81%94%E8%A7%84%E5%88%99/</url>
-    <content><![CDATA[<div class=".article-gallery"><p>第二个实验是关联规则。数据集是一个三百多 KB 的购物篮 CSV，每行记录一单里买了哪些商品，任务是把频繁项集和强关联规则挖出来。</p>
-<p>Apriori 的原理课上讲过：先找频繁 1 项集，再两两连接生成候选 2 项集，剪枝、扫描、筛支持度，一层一层往上。听起来不复杂，但真正写起来，细节全在“连接”和“剪枝”上。</p>
-<figure class="post-figure"><a href="/img/apriori-flow.svg" title="Apriori 的逐层扫描、连接与剪枝" class="gallery-item" style="box-shadow: none;"><img src="/img/apriori-flow.svg" alt="Apriori 的逐层扫描、连接与剪枝"></a><figcaption>Apriori 的逐层扫描、连接与剪枝</figcaption></figure>
-<h2 id="从-C1-到-L1"><a href="#从-C1-到-L1" class="headerlink" title="从 C1 到 L1"></a>从 C1 到 L1</h2><p>先把每一条交易拆成单个商品，去重之后得到候选 1 项集。这里用 <code>frozenset</code> 而不是 list，因为后面要频繁做子集判断和集合运算，list 不能哈希，放进字典会直接报错。</p>
-<figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">create_c1</span>(<span class="params">dataset</span>):</span><br><span class="line">    c1 = []</span><br><span class="line">    <span class="keyword">for</span> transaction <span class="keyword">in</span> dataset:</span><br><span class="line">        <span class="keyword">for</span> item <span class="keyword">in</span> transaction:</span><br><span class="line">            <span class="keyword">if</span> [item] <span class="keyword">not</span> <span class="keyword">in</span> c1:</span><br><span class="line">                c1.append([item])</span><br><span class="line">    c1.sort()</span><br><span class="line">    <span class="keyword">return</span> <span class="built_in">list</span>(<span class="built_in">map</span>(<span class="built_in">frozenset</span>, c1))</span><br></pre></td></tr></table></figure>
-
-<p><code>scan_d</code> 负责扫描数据集：对每个候选项集统计出现次数，除以总交易数得到支持度。支持度大于阈值的留下，同时<strong>所有候选集的支持度都要存下来</strong>。</p>
-<p>这一步是我踩得最狠的坑。一开始只把频繁项集写进 <code>support_data</code>，结果后面算置信度时，分母 <code>support_data[freq_set - conseq]</code> 里的前件可能不是频繁项集，直接 <code>KeyError</code>。置信度的分母本来就不要求前件频繁，所以必须保留全部候选的支持度。</p>
-<h2 id="连接与剪枝"><a href="#连接与剪枝" class="headerlink" title="连接与剪枝"></a>连接与剪枝</h2><p><code>apriori_gen</code> 是算法的核心。先把上一轮的频繁项集按前 <code>k-2</code> 个元素分组，只有前缀相同的才合并：</p>
-<figure class="highlight python"><table><tr><td class="code"><pre><span class="line">l1 = <span class="built_in">list</span>(lk_prev[i])[:k - <span class="number">2</span>]</span><br><span class="line">l2 = <span class="built_in">list</span>(lk_prev[j])[:k - <span class="number">2</span>]</span><br><span class="line">l1.sort()</span><br><span class="line">l2.sort()</span><br><span class="line"><span class="keyword">if</span> l1 == l2:</span><br><span class="line">    candidate = lk_prev[i] | lk_prev[j]</span><br><span class="line">    <span class="keyword">if</span> <span class="keyword">not</span> has_infrequent_subset(candidate, lk_prev, k):</span><br><span class="line">        ret_list.append(candidate)</span><br></pre></td></tr></table></figure>
-
-<p>剪枝就是检查这个 k 项候选集的所有 k-1 项子集是否都在上一轮结果里。只要有一个子集不频繁，整个候选集就不可能频繁，直接丢掉。</p>
-<p>这里有个隐患：<code>frozenset</code> 的迭代顺序是不保证的，<code>list(candidate)[i]</code> 每次取到的元素顺序可能不同。虽然“删掉每一个元素”这个操作本身和顺序无关，但可读性很差。更清楚的写法是先 <code>sorted(candidate)</code>，再按位置删。</p>
-<h2 id="从频繁项集到规则"><a href="#从频繁项集到规则" class="headerlink" title="从频繁项集到规则"></a>从频繁项集到规则</h2><p>规则生成用的是递归：先把频繁项集里的每个元素单独作为后件，算置信度和提升度；满足阈值的后件再两两合并，生成更长的后件，继续递归。</p>
-<figure class="highlight python"><table><tr><td class="code"><pre><span class="line">conf = support_data[freq_set] / support_data[freq_set - conseq]</span><br><span class="line">lift = conf / support_data[conseq]</span><br></pre></td></tr></table></figure>
-
-<p>除了置信度，我还加了 <code>lift &gt; 1</code> 这个条件。因为置信度高不代表有关联，可能后件本身就是爆款，买不买前件都会买。提升度大于 1 才说明前件真的带来了正向影响。</p>
-<p>最后一轮跑下来，最小支持度 5%、最小置信度 60%，挖出了一批规则，按置信度排序打印前五条。</p>
-<h2 id="不足"><a href="#不足" class="headerlink" title="不足"></a>不足</h2><ul>
-<li>数据集是课程给的模拟购物篮，商品种类不多，规则看起来比较“顺理成章”；</li>
-<li>没有处理同一单里重复出现的商品；</li>
-<li>Apriori 本身要反复扫描数据集，项集一多就会很慢，没有和 FP-Growth 做对比；</li>
-<li>只看了支持度、置信度、提升度三个指标，没有做规则的业务解释。</li>
-</ul>
-<p>但至少现在再听到“啤酒与尿布”，我知道它是怎么被算出来的了。</p>
-</div><nav class="series-nav" data-series="数据挖掘"><div class="series-loading">正在加载「数据挖掘」系列目录…</div></nav>]]></content>
-      <categories>
-        <category>项目复盘</category>
-      </categories>
-      <tags>
-        <tag>数据挖掘</tag>
-        <tag>Python</tag>
-        <tag>Apriori</tag>
-        <tag>关联规则</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>数据挖掘（四）：SVM 调参，把分类边界画出来</title>
-    <url>/2025/12/09/%E6%95%B0%E6%8D%AE%E6%8C%96%E6%8E%98-04-SVM%E5%88%86%E7%B1%BB%E5%99%A8/</url>
-    <content><![CDATA[<div class=".article-gallery"><p>实验四是 SVM。要求用 Iris 的前两列特征做训练和测试，跑一遍 <code>sklearn.svm.SVC</code>，再画出分类区域。</p>
-<p>前三个实验都是自己实现算法，这次终于可以调库了。但调库也有调库的麻烦：参数一多，反而不知道每个参数在干什么。</p>
-<figure class="post-figure"><a href="/img/svm-flow.svg" title="SVM 从输入特征到最大间隔超平面的流程" class="gallery-item" style="box-shadow: none;"><img src="/img/svm-flow.svg" alt="SVM 从输入特征到最大间隔超平面的流程"></a><figcaption>SVM 从输入特征到最大间隔超平面的流程</figcaption></figure>
-<h2 id="数据划分"><a href="#数据划分" class="headerlink" title="数据划分"></a>数据划分</h2><p>只取前两列，也就是花萼长度和花萼宽度：</p>
-<figure class="highlight python"><table><tr><td class="code"><pre><span class="line">iris = datasets.load_iris()</span><br><span class="line">X = iris.data[:, :<span class="number">2</span>]</span><br><span class="line">y = iris.target</span><br><span class="line"></span><br><span class="line">X_train, X_test, y_train, y_test = train_test_split(</span><br><span class="line">    X, y, test_size=<span class="number">0.3</span>, random_state=<span class="number">42</span>, stratify=y</span><br><span class="line">)</span><br></pre></td></tr></table></figure>
-
-<p><code>stratify=y</code> 是为了让训练集、测试集里三类花的比例一致，不然随机切分可能某一类特别少。</p>
-<h2 id="参数到底在调什么"><a href="#参数到底在调什么" class="headerlink" title="参数到底在调什么"></a>参数到底在调什么</h2><p>SVC 里最常改的是三个：</p>
-<ul>
-<li><code>kernel</code>：核函数，线性、RBF、多项式；</li>
-<li><code>C</code>：惩罚系数，越大越不能容忍错分，容易过拟合；</li>
-<li><code>gamma</code>：RBF 核的影响范围，越大越只关注近处的点。</li>
-</ul>
-<p>我把这些组合列成一个列表，循环训练、记录训练集和测试集准确率：</p>
-<figure class="highlight python"><table><tr><td class="code"><pre><span class="line">param_combinations = [</span><br><span class="line">    &#123;<span class="string">&#x27;kernel&#x27;</span>: <span class="string">&#x27;linear&#x27;</span>, <span class="string">&#x27;C&#x27;</span>: <span class="number">1.0</span>&#125;,</span><br><span class="line">    &#123;<span class="string">&#x27;kernel&#x27;</span>: <span class="string">&#x27;linear&#x27;</span>, <span class="string">&#x27;C&#x27;</span>: <span class="number">10.0</span>&#125;,</span><br><span class="line">    &#123;<span class="string">&#x27;kernel&#x27;</span>: <span class="string">&#x27;rbf&#x27;</span>, <span class="string">&#x27;C&#x27;</span>: <span class="number">1.0</span>, <span class="string">&#x27;gamma&#x27;</span>: <span class="number">0.1</span>&#125;,</span><br><span class="line">    &#123;<span class="string">&#x27;kernel&#x27;</span>: <span class="string">&#x27;rbf&#x27;</span>, <span class="string">&#x27;C&#x27;</span>: <span class="number">10.0</span>, <span class="string">&#x27;gamma&#x27;</span>: <span class="number">1.0</span>&#125;,</span><br><span class="line">    &#123;<span class="string">&#x27;kernel&#x27;</span>: <span class="string">&#x27;poly&#x27;</span>, <span class="string">&#x27;C&#x27;</span>: <span class="number">1.0</span>, <span class="string">&#x27;degree&#x27;</span>: <span class="number">3</span>, <span class="string">&#x27;gamma&#x27;</span>: <span class="string">&#x27;auto&#x27;</span>&#125;,</span><br><span class="line">    ...</span><br><span class="line">]</span><br></pre></td></tr></table></figure>
-
-<p>跑完十八组，按测试准确率排序，取最好的那组重新训练，再输出分类报告。</p>
-<h2 id="调用网格画出决策边界"><a href="#调用网格画出决策边界" class="headerlink" title="调用网格画出决策边界"></a>调用网格画出决策边界</h2><p>可视化的关键是把平面切成网格，让模型对每个点预测一次：</p>
-<figure class="highlight python"><table><tr><td class="code"><pre><span class="line">xx, yy = np.meshgrid(np.arange(x_min, x_max, <span class="number">0.02</span>),</span><br><span class="line">                     np.arange(y_min, y_max, <span class="number">0.02</span>))</span><br><span class="line">Z = best_svm.predict(np.c_[xx.ravel(), yy.ravel()])</span><br><span class="line">Z = Z.reshape(xx.shape)</span><br><span class="line"></span><br><span class="line">plt.contourf(xx, yy, Z, alpha=<span class="number">0.3</span>, cmap=<span class="string">&#x27;coolwarm&#x27;</span>)</span><br></pre></td></tr></table></figure>
-
-<p><code>contourf</code> 填色，<code>contour</code> 画分界线，再把训练集画成圆点、测试集画成方块。这样一眼就能看出哪些点被分错了。</p>
-<h2 id="几个问题"><a href="#几个问题" class="headerlink" title="几个问题"></a>几个问题</h2><p><strong>中文乱码。</strong> 不加 <code>plt.rcParams[&#39;font.sans-serif&#39;] = [&#39;SimHei&#39;]</code>，标题和坐标轴全是方框。</p>
-<p><strong>只取两列，准确率上不去。</strong> 花萼长度和宽度对三类花的区分度本来就一般，测试集准确率在一个不算高的区间徘徊。这不是 SVM 不行，是特征不够。</p>
-<p><strong>最严重的问题：参数是在测试集上挑的。</strong> 代码里用 <code>test_score</code> 选最优参数，再用同一批测试集报告最终准确率。严格来说这是数据泄漏，正确做法是划出验证集，或者直接用交叉验证选参。当时只想着“把最好的结果跑出来”，后来回头看才发现这个流程不严谨。</p>
-<h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><p>SVM 的代码量不大，但“核函数 + C + gamma”这三个旋钮背后的直觉，是画了几十张决策边界图之后才慢慢有的。</p>
-<p>下一篇是聚类，终于要从“有标签”走到“没标签”了。</p>
-</div><nav class="series-nav" data-series="数据挖掘"><div class="series-loading">正在加载「数据挖掘」系列目录…</div></nav>]]></content>
-      <categories>
-        <category>项目复盘</category>
-      </categories>
-      <tags>
-        <tag>数据挖掘</tag>
-        <tag>Python</tag>
-        <tag>SVM</tag>
-        <tag>分类</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>数据挖掘（三）：从 ID3 到 C4.5，把决策树画出来</title>
-    <url>/2025/11/25/%E6%95%B0%E6%8D%AE%E6%8C%96%E6%8E%98-03-%E5%86%B3%E7%AD%96%E6%A0%91ID3%E4%B8%8EC45/</url>
-    <content><![CDATA[<div class=".article-gallery"><p>第三个实验是决策树。数据集是经典的“打垒球”问题：14 条天气记录，四个属性——天气、温度、湿度、风速，最后判断活动是“进行”还是“取消”。</p>
-<p>这个数据集小到可以手算，但正好适合把 ID3 的每一步摊开。</p>
-<h2 id="熵和信息增益"><a href="#熵和信息增益" class="headerlink" title="熵和信息增益"></a>熵和信息增益</h2><p>决策树选属性的依据是信息增益。先算整个数据集的熵：</p>
-<figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">entropy</span>(<span class="params">data</span>):</span><br><span class="line">    labels = [row[-<span class="number">1</span>] <span class="keyword">for</span> row <span class="keyword">in</span> data]</span><br><span class="line">    label_counts = Counter(labels)</span><br><span class="line">    ent = <span class="number">0.0</span></span><br><span class="line">    <span class="keyword">for</span> count <span class="keyword">in</span> label_counts.values():</span><br><span class="line">        p = count / <span class="built_in">len</span>(labels)</span><br><span class="line">        ent -= p * math.log2(p)</span><br><span class="line">    <span class="keyword">return</span> ent</span><br></pre></td></tr></table></figure>
-
-<p>再对每个属性，按取值把数据切开，算加权平均熵，两者相减就是信息增益。</p>
-<figure class="highlight python"><table><tr><td class="code"><pre><span class="line">base_entropy = entropy(data)</span><br><span class="line">weighted = <span class="number">0.0</span></span><br><span class="line"><span class="keyword">for</span> value <span class="keyword">in</span> <span class="built_in">set</span>(row[attr_index] <span class="keyword">for</span> row <span class="keyword">in</span> data):</span><br><span class="line">    subset = [row <span class="keyword">for</span> row <span class="keyword">in</span> data <span class="keyword">if</span> row[attr_index] == value]</span><br><span class="line">    weighted += <span class="built_in">len</span>(subset) / <span class="built_in">len</span>(data) * entropy(subset)</span><br><span class="line"><span class="keyword">return</span> base_entropy - weighted</span><br></pre></td></tr></table></figure>
-
-<p>14 条数据里，“进行”9 条、“取消”5 条，基础熵大约是 0.940。算下来“天气”的信息增益最高，所以根节点是天气。</p>
-<h2 id="递归建树"><a href="#递归建树" class="headerlink" title="递归建树"></a>递归建树</h2><p>建树函数只有三个终止条件：所有样本同一类、没有可用属性、找不到更优属性。否则选信息增益最大的属性，按取值递归。</p>
-<figure class="highlight python"><table><tr><td class="code"><pre><span class="line">tree = &#123;best_attr_name: &#123;&#125;&#125;</span><br><span class="line">new_available = available_attributes.copy()</span><br><span class="line">new_available[best_attr_index] = <span class="literal">None</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">for</span> value <span class="keyword">in</span> <span class="built_in">set</span>(row[best_attr_index] <span class="keyword">for</span> row <span class="keyword">in</span> data):</span><br><span class="line">    subset = split_data(data, best_attr_index, value)</span><br><span class="line">    tree[best_attr_name][value] = build_decision_tree(</span><br><span class="line">        subset, new_available, attribute_names</span><br><span class="line">    )</span><br></pre></td></tr></table></figure>
-
-<p>这里我一开始用 <code>available_attributes.remove(...)</code>，结果列表长度变了，后面的属性索引全部错位，建出来的树乱七八糟。改成用 <code>None</code> 占位之后才正常。</p>
-<p>最后生成的树是：天气为根，晴天看湿度，雨天看风速，阴天直接“进行”。和手算的结果一致。</p>
-<figure class="post-figure"><a href="/img/dm-tree-id3.png" title="ID3 生成的决策树" class="gallery-item" style="box-shadow: none;"><img src="/img/dm-tree-id3.png" alt="ID3 生成的决策树"></a><figcaption>ID3 生成的决策树</figcaption></figure>
-<h2 id="从文本树到图片"><a href="#从文本树到图片" class="headerlink" title="从文本树到图片"></a>从文本树到图片</h2><p>第二版把函数封装成 <code>DecisionTreeID3</code> 类，加了 <code>predict</code> 和 <code>visualize_tree</code>。可视化没有用 Graphviz，而是用 matplotlib 的矩形和连线手工摆位置：</p>
-<figure class="highlight python"><table><tr><td class="code"><pre><span class="line">rect = patches.Rectangle((x - width / <span class="number">2</span>, y - height / <span class="number">2</span>), width, height,</span><br><span class="line">                         edgecolor=<span class="string">&#x27;black&#x27;</span>, facecolor=<span class="string">&#x27;lightblue&#x27;</span>, alpha=<span class="number">0.7</span>)</span><br><span class="line">ax.add_patch(rect)</span><br></pre></td></tr></table></figure>
-
-<p>每个节点按子节点数量均分横向宽度，纵坐标固定往下减 0.2。数据小的时候效果还行，节点一多就会重叠，这也是手动画图的通病。</p>
-<h2 id="C4-5-的改动"><a href="#C4-5-的改动" class="headerlink" title="C4.5 的改动"></a>C4.5 的改动</h2><p>第三版加了 C4.5。ID3 有个明显偏向：取值越多的属性，信息增益天然越大。C4.5 用信息增益率来修正，除以属性本身的固有值：</p>
-<figure class="highlight python"><table><tr><td class="code"><pre><span class="line">split_info = <span class="number">0.0</span></span><br><span class="line"><span class="keyword">for</span> value <span class="keyword">in</span> values:</span><br><span class="line">    p = <span class="built_in">len</span>(split_data(data, attr_index, value)) / <span class="built_in">len</span>(data)</span><br><span class="line">    split_info -= p * math.log2(p)</span><br><span class="line"></span><br><span class="line">gain_ratio = information_gain(data, attr_index) / split_info</span><br></pre></td></tr></table></figure>
-
-<p>代码里两个版本都保留着，正好可以对比选出来的根节点有没有变化。</p>
-<figure class="post-figure"><a href="/img/dm-tree-c45.png" title="C4.5 生成的决策树" class="gallery-item" style="box-shadow: none;"><img src="/img/dm-tree-c45.png" alt="C4.5 生成的决策树"></a><figcaption>C4.5 生成的决策树</figcaption></figure>
-<p>这次 C4.5 选出来的结构和 ID3 完全一样。原因是数据太小、属性又都是离散的，信息增益和信息增益率没有拉开差距。换一份属性取值差异更大的数据，两者的分歧才会显现。</p>
-<h2 id="不足"><a href="#不足" class="headerlink" title="不足"></a>不足</h2><ul>
-<li>只支持离散属性，没有处理连续值切分；</li>
-<li>没有剪枝，样本一多很容易过拟合；</li>
-<li>14 条数据太小，结论象征意义大于实际意义；</li>
-<li>可视化是手工坐标，树深了不好看。</li>
-</ul>
-<p>但把熵、信息增益、递归这三件事连起来之后，决策树对我来说就不再是“调个 <code>DecisionTreeClassifier</code>”了。</p>
-</div><nav class="series-nav" data-series="数据挖掘"><div class="series-loading">正在加载「数据挖掘」系列目录…</div></nav>]]></content>
-      <categories>
-        <category>项目复盘</category>
-      </categories>
-      <tags>
-        <tag>数据挖掘</tag>
-        <tag>Python</tag>
-        <tag>决策树</tag>
-        <tag>ID3</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>数据挖掘（六）：大作业，用五种分类器预测学生成绩</title>
-    <url>/2025/12/31/%E6%95%B0%E6%8D%AE%E6%8C%96%E6%8E%98-06-%E5%AD%A6%E7%94%9F%E6%88%90%E7%BB%A9%E5%88%86%E7%B1%BB%E5%A4%A7%E4%BD%9C%E4%B8%9A/</url>
-    <content><![CDATA[<div class=".article-gallery"><p>数据挖掘的大作业，题目是高等教育学生成绩分类。数据是一份学生信息表，30 多个特征，从性别、家庭背景到学习习惯都有，目标是把最终成绩分成“差、中等、良好、优秀”四档。</p>
-<p>和前几个实验不同，这次数据是“脏”的，流程也完整得多。</p>
-<h2 id="先把目标变成四档"><a href="#先把目标变成四档" class="headerlink" title="先把目标变成四档"></a>先把目标变成四档</h2><p>原始标签是 0 到 7 的等级，直接做七分类样本太少。我把它映射成四档：</p>
-<figure class="highlight python"><table><tr><td class="code"><pre><span class="line">grade_map = &#123;<span class="number">0</span>: <span class="string">&#x27;差&#x27;</span>, <span class="number">1</span>: <span class="string">&#x27;中等&#x27;</span>, <span class="number">2</span>: <span class="string">&#x27;中等&#x27;</span>, <span class="number">3</span>: <span class="string">&#x27;中等&#x27;</span>,</span><br><span class="line">             <span class="number">4</span>: <span class="string">&#x27;良好&#x27;</span>, <span class="number">5</span>: <span class="string">&#x27;良好&#x27;</span>, <span class="number">6</span>: <span class="string">&#x27;优秀&#x27;</span>, <span class="number">7</span>: <span class="string">&#x27;优秀&#x27;</span>&#125;</span><br><span class="line">y = df[<span class="string">&#x27;GRADE&#x27;</span>].<span class="built_in">map</span>(grade_map)</span><br></pre></td></tr></table></figure>
-
-<p>然后用 <code>LabelEncoder</code> 编码，<code>SelectKBest</code> 选前 15 个特征，<code>MinMaxScaler</code> 归一化，最后按 8:2 分层划分。</p>
-<figure class="highlight python"><table><tr><td class="code"><pre><span class="line">selector = SelectKBest(f_classif, k=<span class="number">15</span>)</span><br><span class="line">X_selected = selector.fit_transform(X, y_encoded)</span><br></pre></td></tr></table></figure>
-
-<p>选特征这一步很关键。原始 30 多列里有很多高度相关的字段，比如母亲教育、父亲教育、母亲职业、父亲职业，全塞进去只会让模型更乱。</p>
-<h2 id="五种模型一起上"><a href="#五种模型一起上" class="headerlink" title="五种模型一起上"></a>五种模型一起上</h2><p>作业要求对比多种分类器，我选了决策树、随机森林、SVM、朴素贝叶斯、神经网络，前三个用 <code>GridSearchCV</code> 调参：</p>
-<figure class="highlight python"><table><tr><td class="code"><pre><span class="line">dt_params = &#123;</span><br><span class="line">    <span class="string">&#x27;max_depth&#x27;</span>: [<span class="number">5</span>, <span class="number">10</span>, <span class="number">15</span>, <span class="literal">None</span>],</span><br><span class="line">    <span class="string">&#x27;min_samples_split&#x27;</span>: [<span class="number">2</span>, <span class="number">5</span>, <span class="number">10</span>],</span><br><span class="line">    <span class="string">&#x27;criterion&#x27;</span>: [<span class="string">&#x27;gini&#x27;</span>, <span class="string">&#x27;entropy&#x27;</span>]</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-
-<p>随机森林多了一组 <code>n_estimators</code> 和 <code>max_features</code>，神经网络调隐藏层结构、激活函数和学习率。</p>
-<p>统一用准确率、精确率、召回率、F1 和混淆矩阵评估，最后打印一张对比表。</p>
-<h2 id="两个可视化"><a href="#两个可视化" class="headerlink" title="两个可视化"></a>两个可视化</h2><p>决策树用 <code>plot_tree</code> 画出来，限制深度 5，不然图会大到看不清。随机森林则画特征重要性：</p>
-<figure class="highlight python"><table><tr><td class="code"><pre><span class="line">importances = rf_clf.feature_importances_</span><br><span class="line">indices = np.argsort(importances)[::-<span class="number">1</span>]</span><br></pre></td></tr></table></figure>
-
-<p>为了让图能看懂，我建了一个 <code>FEATURE_MAPPING</code>，把原始列名（1、2、3……）翻译成“学生年龄”“每周学习时数”“上学期累计平均绩点”这类描述。</p>
-<figure class="post-figure"><a href="/img/dm-feature-importance.png" title="随机森林特征重要性排序" class="gallery-item" style="box-shadow: none;"><img src="/img/dm-feature-importance.png" alt="随机森林特征重要性排序"></a><figcaption>随机森林特征重要性排序</figcaption></figure>
-<p>排在第一的是“课程编号”，而且遥遥领先，后面才是上学期绩点、性别、非科学类阅读频率。</p>
-<p>课程编号排第一其实值得警惕：它本身不该有预测力，更可能是不同课程给分标准不同，模型学到了“哪门课容易给高分”这种伪相关。如果真要做预测，这个特征应该被剔除。</p>
-<p>决策树那边也画了一张结构图，限制深度 5 之后还是能看出分支的划分逻辑：</p>
-<figure class="post-figure"><a href="/img/dm-student-tree.png" title="决策树分类器结构可视化" class="gallery-item" style="box-shadow: none;"><img src="/img/dm-student-tree.png" alt="决策树分类器结构可视化"></a><figcaption>决策树分类器结构可视化</figcaption></figure>
-<h2 id="踩过的坑"><a href="#踩过的坑" class="headerlink" title="踩过的坑"></a>踩过的坑</h2><p><strong>类别顺序对不上。</strong> <code>plot_tree</code> 里我手写了 <code>class_names = [&#39;中等&#39;, &#39;优秀&#39;, &#39;良好&#39;, &#39;差&#39;]</code>，但 <code>LabelEncoder</code> 实际编码的顺序不一定和它一致。图上的颜色和类别名可能错位。正确做法是从 <code>le.classes_</code> 里取，而不是手写。</p>
-<p><strong>朴素贝叶斯用了 <code>MultinomialNB</code>。</strong> 它假设特征非负，虽然 MinMax 归一化之后确实非负，但这份数据里有不少连续特征，用高斯朴素贝叶斯更合适。</p>
-<p><strong>只报了一次划分的结果。</strong> 没有做交叉验证，也没有重复多次随机划分，单次 8:2 的测试集准确率波动可能很大。</p>
-<h2 id="收获"><a href="#收获" class="headerlink" title="收获"></a>收获</h2><p>这是第一次把“读数据、清洗、选特征、调参、评估、可视化”整条链路走完。以前做实验都是老师把数据整理好，这次自己面对一堆列名，才知道数据预处理占的时间远比训练模型多。</p>
-<p>如果重做一次，我会先做缺失值和异常值检查，再统一用交叉验证选参，最后补上特征重要性和混淆矩阵的分析，而不是只盯着准确率那一个数。</p>
-</div><nav class="series-nav" data-series="数据挖掘"><div class="series-loading">正在加载「数据挖掘」系列目录…</div></nav>]]></content>
-      <categories>
-        <category>项目复盘</category>
-      </categories>
-      <tags>
-        <tag>数据挖掘</tag>
-        <tag>Python</tag>
-        <tag>分类</tag>
-        <tag>随机森林</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>数据挖掘（五）：K-means、AGNES、DBSCAN 三种聚类放在一起比</title>
-    <url>/2025/12/16/%E6%95%B0%E6%8D%AE%E6%8C%96%E6%8E%98-05-%E4%B8%89%E7%A7%8D%E8%81%9A%E7%B1%BB%E5%AF%B9%E6%AF%94/</url>
-    <content><![CDATA[<div class=".article-gallery"><p>实验五是聚类。还是 Iris，但这次不用标签，只给特征，让算法自己分三堆，最后再和真实类别对照。</p>
-<p>一次写三种：K-means、层次聚类 AGNES、密度聚类 DBSCAN。</p>
-<h2 id="K-means-和-AGNES"><a href="#K-means-和-AGNES" class="headerlink" title="K-means 和 AGNES"></a>K-means 和 AGNES</h2><p>这两个都很省事：</p>
-<figure class="highlight python"><table><tr><td class="code"><pre><span class="line">kmeans = KMeans(n_clusters=<span class="number">3</span>, init=<span class="string">&#x27;k-means++&#x27;</span>, max_iter=<span class="number">300</span>, random_state=<span class="number">42</span>)</span><br><span class="line">labels_kmeans = kmeans.fit_predict(X_2d)</span><br><span class="line"></span><br><span class="line">agnes = AgglomerativeClustering(n_clusters=<span class="number">3</span>, linkage=<span class="string">&#x27;ward&#x27;</span>)</span><br><span class="line">labels_agnes = agnes.fit_predict(X_2d)</span><br></pre></td></tr></table></figure>
-
-<p>K-means 要指定 K，初始化用 <code>k-means++</code> 避免一开始就选到一堆挨着的中心点。AGNES 用 Ward 连接，每次合并让簇内方差增加最小的两个簇。</p>
-<p>K-means 的聚类中心可以直接画出来，AGNES 没有中心，只能看点的颜色分布。</p>
-<figure class="post-figure"><a href="/img/dm-kmeans.png" title="K-means 三簇结果与聚类中心" class="gallery-item" style="box-shadow: none;"><img src="/img/dm-kmeans.png" alt="K-means 三簇结果与聚类中心"></a><figcaption>K-means 三簇结果与聚类中心</figcaption></figure>
-<figure class="post-figure"><a href="/img/dm-agnes.png" title="AGNES 三簇结果" class="gallery-item" style="box-shadow: none;"><img src="/img/dm-agnes.png" alt="AGNES 三簇结果"></a><figcaption>AGNES 三簇结果</figcaption></figure>
-<h2 id="DBSCAN-的调参是体力活"><a href="#DBSCAN-的调参是体力活" class="headerlink" title="DBSCAN 的调参是体力活"></a>DBSCAN 的调参是体力活</h2><p>DBSCAN 不需要指定簇数，但要给 <code>eps</code> 和 <code>min_samples</code>。这两个参数对结果影响极大，我干脆写了个双重循环暴力搜：</p>
-<figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">for</span> eps <span class="keyword">in</span> np.arange(<span class="number">0.2</span>, <span class="number">0.8</span>, <span class="number">0.01</span>):</span><br><span class="line">    <span class="keyword">for</span> min_samples <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">3</span>, <span class="number">15</span>):</span><br><span class="line">        labels = DBSCAN(eps=eps, min_samples=min_samples).fit_predict(X_scaled)</span><br><span class="line">        n_clusters = <span class="built_in">len</span>(<span class="built_in">set</span>(labels)) - (<span class="number">1</span> <span class="keyword">if</span> -<span class="number">1</span> <span class="keyword">in</span> labels <span class="keyword">else</span> <span class="number">0</span>)</span><br><span class="line">        n_noise = np.<span class="built_in">sum</span>(labels == -<span class="number">1</span>)</span><br></pre></td></tr></table></figure>
-
-<p>目标是“刚好 3 类，噪声点尽量少”。如果找不到正好 3 类的组合，就按“离 3 最近、噪声最少”排序取一个。</p>
-<p>最终选中的参数是 <code>eps=0.48</code>、<code>min_samples=4</code>：刚好三簇，另外有 9 个噪声点。</p>
-<figure class="post-figure"><a href="/img/dm-dbscan.png" title="DBSCAN 聚类结果，噪声点已隐藏" class="gallery-item" style="box-shadow: none;"><img src="/img/dm-dbscan.png" alt="DBSCAN 聚类结果，噪声点已隐藏"></a><figcaption>DBSCAN 聚类结果，噪声点已隐藏</figcaption></figure>
-<p>这里必须对数据做标准化。DBSCAN 用距离衡量密度，花萼长度和宽度的量纲差不多，但换成别的数据，不标准化就会有一个维度完全主导距离。</p>
-<h2 id="一个不一致的地方"><a href="#一个不一致的地方" class="headerlink" title="一个不一致的地方"></a>一个不一致的地方</h2><p>后来回看代码才发现：K-means 和 AGNES 用的是未标准化的 <code>X_2d</code>，DBSCAN 用的是 <code>X_scaled</code>。三种算法不在同一套尺度上，严格来说这个对比不公平。</p>
-<p>当时只想着“DBSCAN 对尺度敏感，所以要标准化”，却没有把另外两个也统一。正确的做法是三种都用同一份标准化数据，或者三种都用原始数据，再讨论差异。</p>
-<h2 id="可视化"><a href="#可视化" class="headerlink" title="可视化"></a>可视化</h2><p>四张图：真实分类、K-means、AGNES、DBSCAN。</p>
-<p>DBSCAN 的噪声点标签是 -1，画图时我直接把它们过滤掉了，只画有效簇。图里另外用文字标注“噪声点 n 个（已隐藏）”。这样图看起来干净，但也容易让人忽略“有多少点根本没被分进去”。</p>
-<p>每张图还标了每个簇的样本数，方便和真实类别对照。</p>
-<h2 id="结论"><a href="#结论" class="headerlink" title="结论"></a>结论</h2><ul>
-<li>K-means 快、结果稳定，三簇分别有 50、47、53 个点，但对初始化和 K 敏感；</li>
-<li>AGNES 不需要迭代，能看层次结构，但数据量大时慢；</li>
-<li>DBSCAN 能发现任意形状的簇、能标出噪声，但参数太难调。</li>
-</ul>
-<p>Iris 的前两个特征本身重叠严重，三种算法都没法完美还原真实分类。这反而说明了一件事：聚类结果没有“标准答案”，评价它比训练它更难。</p>
-<p>代码里 <code>silhouette_score</code> 导入了却一直没用，也是一个遗憾。下次应该把轮廓系数加进去，至少给聚类质量一个数值参考。</p>
-</div><nav class="series-nav" data-series="数据挖掘"><div class="series-loading">正在加载「数据挖掘」系列目录…</div></nav>]]></content>
-      <categories>
-        <category>项目复盘</category>
-      </categories>
-      <tags>
-        <tag>数据挖掘</tag>
-        <tag>Python</tag>
-        <tag>聚类</tag>
-        <tag>K-means</tag>
-      </tags>
-  </entry>
-  <entry>
     <title>智慧星学生管理系统（一）：从需求到数据模型</title>
     <url>/2025/12/18/%E6%99%BA%E6%85%A7%E6%98%9F%E5%AD%A6%E7%94%9F%E7%B3%BB%E7%BB%9F-01-%E4%BB%8E%E9%9C%80%E6%B1%82%E5%88%B0%E6%95%B0%E6%8D%AE%E6%A8%A1%E5%9E%8B/</url>
     <content><![CDATA[<div class=".article-gallery"><p>这是 Web 实验的大作业：一个学生成绩管理系统。名字叫“智慧星”，需求不复杂，但把 Django 的一套东西完整走了一遍。</p>
@@ -546,6 +418,134 @@
         <tag>Python</tag>
         <tag>Django</tag>
         <tag>Web</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>数据挖掘（三）：从 ID3 到 C4.5，把决策树画出来</title>
+    <url>/2025/11/25/%E6%95%B0%E6%8D%AE%E6%8C%96%E6%8E%98-03-%E5%86%B3%E7%AD%96%E6%A0%91ID3%E4%B8%8EC45/</url>
+    <content><![CDATA[<div class=".article-gallery"><p>第三个实验是决策树。数据集是经典的“打垒球”问题：14 条天气记录，四个属性——天气、温度、湿度、风速，最后判断活动是“进行”还是“取消”。</p>
+<p>这个数据集小到可以手算，但正好适合把 ID3 的每一步摊开。</p>
+<h2 id="熵和信息增益"><a href="#熵和信息增益" class="headerlink" title="熵和信息增益"></a>熵和信息增益</h2><p>决策树选属性的依据是信息增益。先算整个数据集的熵：</p>
+<figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">entropy</span>(<span class="params">data</span>):</span><br><span class="line">    labels = [row[-<span class="number">1</span>] <span class="keyword">for</span> row <span class="keyword">in</span> data]</span><br><span class="line">    label_counts = Counter(labels)</span><br><span class="line">    ent = <span class="number">0.0</span></span><br><span class="line">    <span class="keyword">for</span> count <span class="keyword">in</span> label_counts.values():</span><br><span class="line">        p = count / <span class="built_in">len</span>(labels)</span><br><span class="line">        ent -= p * math.log2(p)</span><br><span class="line">    <span class="keyword">return</span> ent</span><br></pre></td></tr></table></figure>
+
+<p>再对每个属性，按取值把数据切开，算加权平均熵，两者相减就是信息增益。</p>
+<figure class="highlight python"><table><tr><td class="code"><pre><span class="line">base_entropy = entropy(data)</span><br><span class="line">weighted = <span class="number">0.0</span></span><br><span class="line"><span class="keyword">for</span> value <span class="keyword">in</span> <span class="built_in">set</span>(row[attr_index] <span class="keyword">for</span> row <span class="keyword">in</span> data):</span><br><span class="line">    subset = [row <span class="keyword">for</span> row <span class="keyword">in</span> data <span class="keyword">if</span> row[attr_index] == value]</span><br><span class="line">    weighted += <span class="built_in">len</span>(subset) / <span class="built_in">len</span>(data) * entropy(subset)</span><br><span class="line"><span class="keyword">return</span> base_entropy - weighted</span><br></pre></td></tr></table></figure>
+
+<p>14 条数据里，“进行”9 条、“取消”5 条，基础熵大约是 0.940。算下来“天气”的信息增益最高，所以根节点是天气。</p>
+<h2 id="递归建树"><a href="#递归建树" class="headerlink" title="递归建树"></a>递归建树</h2><p>建树函数只有三个终止条件：所有样本同一类、没有可用属性、找不到更优属性。否则选信息增益最大的属性，按取值递归。</p>
+<figure class="highlight python"><table><tr><td class="code"><pre><span class="line">tree = &#123;best_attr_name: &#123;&#125;&#125;</span><br><span class="line">new_available = available_attributes.copy()</span><br><span class="line">new_available[best_attr_index] = <span class="literal">None</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">for</span> value <span class="keyword">in</span> <span class="built_in">set</span>(row[best_attr_index] <span class="keyword">for</span> row <span class="keyword">in</span> data):</span><br><span class="line">    subset = split_data(data, best_attr_index, value)</span><br><span class="line">    tree[best_attr_name][value] = build_decision_tree(</span><br><span class="line">        subset, new_available, attribute_names</span><br><span class="line">    )</span><br></pre></td></tr></table></figure>
+
+<p>这里我一开始用 <code>available_attributes.remove(...)</code>，结果列表长度变了，后面的属性索引全部错位，建出来的树乱七八糟。改成用 <code>None</code> 占位之后才正常。</p>
+<p>最后生成的树是：天气为根，晴天看湿度，雨天看风速，阴天直接“进行”。和手算的结果一致。</p>
+<figure class="post-figure"><a href="/img/dm-tree-id3.png" title="ID3 生成的决策树" class="gallery-item" style="box-shadow: none;"><img src="/img/dm-tree-id3.png" alt="ID3 生成的决策树"></a><figcaption>ID3 生成的决策树</figcaption></figure>
+<h2 id="从文本树到图片"><a href="#从文本树到图片" class="headerlink" title="从文本树到图片"></a>从文本树到图片</h2><p>第二版把函数封装成 <code>DecisionTreeID3</code> 类，加了 <code>predict</code> 和 <code>visualize_tree</code>。可视化没有用 Graphviz，而是用 matplotlib 的矩形和连线手工摆位置：</p>
+<figure class="highlight python"><table><tr><td class="code"><pre><span class="line">rect = patches.Rectangle((x - width / <span class="number">2</span>, y - height / <span class="number">2</span>), width, height,</span><br><span class="line">                         edgecolor=<span class="string">&#x27;black&#x27;</span>, facecolor=<span class="string">&#x27;lightblue&#x27;</span>, alpha=<span class="number">0.7</span>)</span><br><span class="line">ax.add_patch(rect)</span><br></pre></td></tr></table></figure>
+
+<p>每个节点按子节点数量均分横向宽度，纵坐标固定往下减 0.2。数据小的时候效果还行，节点一多就会重叠，这也是手动画图的通病。</p>
+<h2 id="C4-5-的改动"><a href="#C4-5-的改动" class="headerlink" title="C4.5 的改动"></a>C4.5 的改动</h2><p>第三版加了 C4.5。ID3 有个明显偏向：取值越多的属性，信息增益天然越大。C4.5 用信息增益率来修正，除以属性本身的固有值：</p>
+<figure class="highlight python"><table><tr><td class="code"><pre><span class="line">split_info = <span class="number">0.0</span></span><br><span class="line"><span class="keyword">for</span> value <span class="keyword">in</span> values:</span><br><span class="line">    p = <span class="built_in">len</span>(split_data(data, attr_index, value)) / <span class="built_in">len</span>(data)</span><br><span class="line">    split_info -= p * math.log2(p)</span><br><span class="line"></span><br><span class="line">gain_ratio = information_gain(data, attr_index) / split_info</span><br></pre></td></tr></table></figure>
+
+<p>代码里两个版本都保留着，正好可以对比选出来的根节点有没有变化。</p>
+<figure class="post-figure"><a href="/img/dm-tree-c45.png" title="C4.5 生成的决策树" class="gallery-item" style="box-shadow: none;"><img src="/img/dm-tree-c45.png" alt="C4.5 生成的决策树"></a><figcaption>C4.5 生成的决策树</figcaption></figure>
+<p>这次 C4.5 选出来的结构和 ID3 完全一样。原因是数据太小、属性又都是离散的，信息增益和信息增益率没有拉开差距。换一份属性取值差异更大的数据，两者的分歧才会显现。</p>
+<h2 id="不足"><a href="#不足" class="headerlink" title="不足"></a>不足</h2><ul>
+<li>只支持离散属性，没有处理连续值切分；</li>
+<li>没有剪枝，样本一多很容易过拟合；</li>
+<li>14 条数据太小，结论象征意义大于实际意义；</li>
+<li>可视化是手工坐标，树深了不好看。</li>
+</ul>
+<p>但把熵、信息增益、递归这三件事连起来之后，决策树对我来说就不再是“调个 <code>DecisionTreeClassifier</code>”了。</p>
+</div><nav class="series-nav" data-series="数据挖掘"><div class="series-loading">正在加载「数据挖掘」系列目录…</div></nav>]]></content>
+      <categories>
+        <category>项目复盘</category>
+      </categories>
+      <tags>
+        <tag>数据挖掘</tag>
+        <tag>Python</tag>
+        <tag>决策树</tag>
+        <tag>ID3</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>数据挖掘（四）：SVM 调参，把分类边界画出来</title>
+    <url>/2025/12/09/%E6%95%B0%E6%8D%AE%E6%8C%96%E6%8E%98-04-SVM%E5%88%86%E7%B1%BB%E5%99%A8/</url>
+    <content><![CDATA[<div class=".article-gallery"><p>实验四是 SVM。要求用 Iris 的前两列特征做训练和测试，跑一遍 <code>sklearn.svm.SVC</code>，再画出分类区域。</p>
+<p>前三个实验都是自己实现算法，这次终于可以调库了。但调库也有调库的麻烦：参数一多，反而不知道每个参数在干什么。</p>
+<figure class="post-figure"><a href="/img/svm-flow.svg" title="SVM 从输入特征到最大间隔超平面的流程" class="gallery-item" style="box-shadow: none;"><img src="/img/svm-flow.svg" alt="SVM 从输入特征到最大间隔超平面的流程"></a><figcaption>SVM 从输入特征到最大间隔超平面的流程</figcaption></figure>
+<h2 id="数据划分"><a href="#数据划分" class="headerlink" title="数据划分"></a>数据划分</h2><p>只取前两列，也就是花萼长度和花萼宽度：</p>
+<figure class="highlight python"><table><tr><td class="code"><pre><span class="line">iris = datasets.load_iris()</span><br><span class="line">X = iris.data[:, :<span class="number">2</span>]</span><br><span class="line">y = iris.target</span><br><span class="line"></span><br><span class="line">X_train, X_test, y_train, y_test = train_test_split(</span><br><span class="line">    X, y, test_size=<span class="number">0.3</span>, random_state=<span class="number">42</span>, stratify=y</span><br><span class="line">)</span><br></pre></td></tr></table></figure>
+
+<p><code>stratify=y</code> 是为了让训练集、测试集里三类花的比例一致，不然随机切分可能某一类特别少。</p>
+<h2 id="参数到底在调什么"><a href="#参数到底在调什么" class="headerlink" title="参数到底在调什么"></a>参数到底在调什么</h2><p>SVC 里最常改的是三个：</p>
+<ul>
+<li><code>kernel</code>：核函数，线性、RBF、多项式；</li>
+<li><code>C</code>：惩罚系数，越大越不能容忍错分，容易过拟合；</li>
+<li><code>gamma</code>：RBF 核的影响范围，越大越只关注近处的点。</li>
+</ul>
+<p>我把这些组合列成一个列表，循环训练、记录训练集和测试集准确率：</p>
+<figure class="highlight python"><table><tr><td class="code"><pre><span class="line">param_combinations = [</span><br><span class="line">    &#123;<span class="string">&#x27;kernel&#x27;</span>: <span class="string">&#x27;linear&#x27;</span>, <span class="string">&#x27;C&#x27;</span>: <span class="number">1.0</span>&#125;,</span><br><span class="line">    &#123;<span class="string">&#x27;kernel&#x27;</span>: <span class="string">&#x27;linear&#x27;</span>, <span class="string">&#x27;C&#x27;</span>: <span class="number">10.0</span>&#125;,</span><br><span class="line">    &#123;<span class="string">&#x27;kernel&#x27;</span>: <span class="string">&#x27;rbf&#x27;</span>, <span class="string">&#x27;C&#x27;</span>: <span class="number">1.0</span>, <span class="string">&#x27;gamma&#x27;</span>: <span class="number">0.1</span>&#125;,</span><br><span class="line">    &#123;<span class="string">&#x27;kernel&#x27;</span>: <span class="string">&#x27;rbf&#x27;</span>, <span class="string">&#x27;C&#x27;</span>: <span class="number">10.0</span>, <span class="string">&#x27;gamma&#x27;</span>: <span class="number">1.0</span>&#125;,</span><br><span class="line">    &#123;<span class="string">&#x27;kernel&#x27;</span>: <span class="string">&#x27;poly&#x27;</span>, <span class="string">&#x27;C&#x27;</span>: <span class="number">1.0</span>, <span class="string">&#x27;degree&#x27;</span>: <span class="number">3</span>, <span class="string">&#x27;gamma&#x27;</span>: <span class="string">&#x27;auto&#x27;</span>&#125;,</span><br><span class="line">    ...</span><br><span class="line">]</span><br></pre></td></tr></table></figure>
+
+<p>跑完十八组，按测试准确率排序，取最好的那组重新训练，再输出分类报告。</p>
+<h2 id="调用网格画出决策边界"><a href="#调用网格画出决策边界" class="headerlink" title="调用网格画出决策边界"></a>调用网格画出决策边界</h2><p>可视化的关键是把平面切成网格，让模型对每个点预测一次：</p>
+<figure class="highlight python"><table><tr><td class="code"><pre><span class="line">xx, yy = np.meshgrid(np.arange(x_min, x_max, <span class="number">0.02</span>),</span><br><span class="line">                     np.arange(y_min, y_max, <span class="number">0.02</span>))</span><br><span class="line">Z = best_svm.predict(np.c_[xx.ravel(), yy.ravel()])</span><br><span class="line">Z = Z.reshape(xx.shape)</span><br><span class="line"></span><br><span class="line">plt.contourf(xx, yy, Z, alpha=<span class="number">0.3</span>, cmap=<span class="string">&#x27;coolwarm&#x27;</span>)</span><br></pre></td></tr></table></figure>
+
+<p><code>contourf</code> 填色，<code>contour</code> 画分界线，再把训练集画成圆点、测试集画成方块。这样一眼就能看出哪些点被分错了。</p>
+<h2 id="几个问题"><a href="#几个问题" class="headerlink" title="几个问题"></a>几个问题</h2><p><strong>中文乱码。</strong> 不加 <code>plt.rcParams[&#39;font.sans-serif&#39;] = [&#39;SimHei&#39;]</code>，标题和坐标轴全是方框。</p>
+<p><strong>只取两列，准确率上不去。</strong> 花萼长度和宽度对三类花的区分度本来就一般，测试集准确率在一个不算高的区间徘徊。这不是 SVM 不行，是特征不够。</p>
+<p><strong>最严重的问题：参数是在测试集上挑的。</strong> 代码里用 <code>test_score</code> 选最优参数，再用同一批测试集报告最终准确率。严格来说这是数据泄漏，正确做法是划出验证集，或者直接用交叉验证选参。当时只想着“把最好的结果跑出来”，后来回头看才发现这个流程不严谨。</p>
+<h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><p>SVM 的代码量不大，但“核函数 + C + gamma”这三个旋钮背后的直觉，是画了几十张决策边界图之后才慢慢有的。</p>
+<p>下一篇是聚类，终于要从“有标签”走到“没标签”了。</p>
+</div><nav class="series-nav" data-series="数据挖掘"><div class="series-loading">正在加载「数据挖掘」系列目录…</div></nav>]]></content>
+      <categories>
+        <category>项目复盘</category>
+      </categories>
+      <tags>
+        <tag>数据挖掘</tag>
+        <tag>Python</tag>
+        <tag>SVM</tag>
+        <tag>分类</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>数据挖掘（六）：大作业，用五种分类器预测学生成绩</title>
+    <url>/2025/12/31/%E6%95%B0%E6%8D%AE%E6%8C%96%E6%8E%98-06-%E5%AD%A6%E7%94%9F%E6%88%90%E7%BB%A9%E5%88%86%E7%B1%BB%E5%A4%A7%E4%BD%9C%E4%B8%9A/</url>
+    <content><![CDATA[<div class=".article-gallery"><p>数据挖掘的大作业，题目是高等教育学生成绩分类。数据是一份学生信息表，30 多个特征，从性别、家庭背景到学习习惯都有，目标是把最终成绩分成“差、中等、良好、优秀”四档。</p>
+<p>和前几个实验不同，这次数据是“脏”的，流程也完整得多。</p>
+<h2 id="先把目标变成四档"><a href="#先把目标变成四档" class="headerlink" title="先把目标变成四档"></a>先把目标变成四档</h2><p>原始标签是 0 到 7 的等级，直接做七分类样本太少。我把它映射成四档：</p>
+<figure class="highlight python"><table><tr><td class="code"><pre><span class="line">grade_map = &#123;<span class="number">0</span>: <span class="string">&#x27;差&#x27;</span>, <span class="number">1</span>: <span class="string">&#x27;中等&#x27;</span>, <span class="number">2</span>: <span class="string">&#x27;中等&#x27;</span>, <span class="number">3</span>: <span class="string">&#x27;中等&#x27;</span>,</span><br><span class="line">             <span class="number">4</span>: <span class="string">&#x27;良好&#x27;</span>, <span class="number">5</span>: <span class="string">&#x27;良好&#x27;</span>, <span class="number">6</span>: <span class="string">&#x27;优秀&#x27;</span>, <span class="number">7</span>: <span class="string">&#x27;优秀&#x27;</span>&#125;</span><br><span class="line">y = df[<span class="string">&#x27;GRADE&#x27;</span>].<span class="built_in">map</span>(grade_map)</span><br></pre></td></tr></table></figure>
+
+<p>然后用 <code>LabelEncoder</code> 编码，<code>SelectKBest</code> 选前 15 个特征，<code>MinMaxScaler</code> 归一化，最后按 8:2 分层划分。</p>
+<figure class="highlight python"><table><tr><td class="code"><pre><span class="line">selector = SelectKBest(f_classif, k=<span class="number">15</span>)</span><br><span class="line">X_selected = selector.fit_transform(X, y_encoded)</span><br></pre></td></tr></table></figure>
+
+<p>选特征这一步很关键。原始 30 多列里有很多高度相关的字段，比如母亲教育、父亲教育、母亲职业、父亲职业，全塞进去只会让模型更乱。</p>
+<h2 id="五种模型一起上"><a href="#五种模型一起上" class="headerlink" title="五种模型一起上"></a>五种模型一起上</h2><p>作业要求对比多种分类器，我选了决策树、随机森林、SVM、朴素贝叶斯、神经网络，前三个用 <code>GridSearchCV</code> 调参：</p>
+<figure class="highlight python"><table><tr><td class="code"><pre><span class="line">dt_params = &#123;</span><br><span class="line">    <span class="string">&#x27;max_depth&#x27;</span>: [<span class="number">5</span>, <span class="number">10</span>, <span class="number">15</span>, <span class="literal">None</span>],</span><br><span class="line">    <span class="string">&#x27;min_samples_split&#x27;</span>: [<span class="number">2</span>, <span class="number">5</span>, <span class="number">10</span>],</span><br><span class="line">    <span class="string">&#x27;criterion&#x27;</span>: [<span class="string">&#x27;gini&#x27;</span>, <span class="string">&#x27;entropy&#x27;</span>]</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>随机森林多了一组 <code>n_estimators</code> 和 <code>max_features</code>，神经网络调隐藏层结构、激活函数和学习率。</p>
+<p>统一用准确率、精确率、召回率、F1 和混淆矩阵评估，最后打印一张对比表。</p>
+<h2 id="两个可视化"><a href="#两个可视化" class="headerlink" title="两个可视化"></a>两个可视化</h2><p>决策树用 <code>plot_tree</code> 画出来，限制深度 5，不然图会大到看不清。随机森林则画特征重要性：</p>
+<figure class="highlight python"><table><tr><td class="code"><pre><span class="line">importances = rf_clf.feature_importances_</span><br><span class="line">indices = np.argsort(importances)[::-<span class="number">1</span>]</span><br></pre></td></tr></table></figure>
+
+<p>为了让图能看懂，我建了一个 <code>FEATURE_MAPPING</code>，把原始列名（1、2、3……）翻译成“学生年龄”“每周学习时数”“上学期累计平均绩点”这类描述。</p>
+<figure class="post-figure"><a href="/img/dm-feature-importance.png" title="随机森林特征重要性排序" class="gallery-item" style="box-shadow: none;"><img src="/img/dm-feature-importance.png" alt="随机森林特征重要性排序"></a><figcaption>随机森林特征重要性排序</figcaption></figure>
+<p>排在第一的是“课程编号”，而且遥遥领先，后面才是上学期绩点、性别、非科学类阅读频率。</p>
+<p>课程编号排第一其实值得警惕：它本身不该有预测力，更可能是不同课程给分标准不同，模型学到了“哪门课容易给高分”这种伪相关。如果真要做预测，这个特征应该被剔除。</p>
+<p>决策树那边也画了一张结构图，限制深度 5 之后还是能看出分支的划分逻辑：</p>
+<figure class="post-figure"><a href="/img/dm-student-tree.png" title="决策树分类器结构可视化" class="gallery-item" style="box-shadow: none;"><img src="/img/dm-student-tree.png" alt="决策树分类器结构可视化"></a><figcaption>决策树分类器结构可视化</figcaption></figure>
+<h2 id="踩过的坑"><a href="#踩过的坑" class="headerlink" title="踩过的坑"></a>踩过的坑</h2><p><strong>类别顺序对不上。</strong> <code>plot_tree</code> 里我手写了 <code>class_names = [&#39;中等&#39;, &#39;优秀&#39;, &#39;良好&#39;, &#39;差&#39;]</code>，但 <code>LabelEncoder</code> 实际编码的顺序不一定和它一致。图上的颜色和类别名可能错位。正确做法是从 <code>le.classes_</code> 里取，而不是手写。</p>
+<p><strong>朴素贝叶斯用了 <code>MultinomialNB</code>。</strong> 它假设特征非负，虽然 MinMax 归一化之后确实非负，但这份数据里有不少连续特征，用高斯朴素贝叶斯更合适。</p>
+<p><strong>只报了一次划分的结果。</strong> 没有做交叉验证，也没有重复多次随机划分，单次 8:2 的测试集准确率波动可能很大。</p>
+<h2 id="收获"><a href="#收获" class="headerlink" title="收获"></a>收获</h2><p>这是第一次把“读数据、清洗、选特征、调参、评估、可视化”整条链路走完。以前做实验都是老师把数据整理好，这次自己面对一堆列名，才知道数据预处理占的时间远比训练模型多。</p>
+<p>如果重做一次，我会先做缺失值和异常值检查，再统一用交叉验证选参，最后补上特征重要性和混淆矩阵的分析，而不是只盯着准确率那一个数。</p>
+</div><nav class="series-nav" data-series="数据挖掘"><div class="series-loading">正在加载「数据挖掘」系列目录…</div></nav>]]></content>
+      <categories>
+        <category>项目复盘</category>
+      </categories>
+      <tags>
+        <tag>数据挖掘</tag>
+        <tag>Python</tag>
+        <tag>分类</tag>
+        <tag>随机森林</tag>
       </tags>
   </entry>
   <entry>
@@ -613,6 +613,57 @@
       </tags>
   </entry>
   <entry>
+    <title>智驭棋局（一）：先让国王和大臣在棋盘上动起来</title>
+    <url>/2026/01/03/%E6%99%BA%E9%A9%AD%E6%A3%8B%E5%B1%80-01-%E8%AE%A9%E6%A3%8B%E7%9B%98%E5%8A%A8%E8%B5%B7%E6%9D%A5/</url>
+    <content><![CDATA[<div class=".article-gallery"><p>软件工程课设选题的时候，老师让我们做一个传统棋种——国王与大臣棋（King &amp; Minister Chess）。</p>
+<p>这个项目是一个用 Pygame 做的桌面游戏，背后接了 MCTS 和一个 AlphaZero 风格的神经网络。但在这篇里，我想先讲最基础、也最容易被低估的一步：把棋盘和规则写对。</p>
+<h2 id="这盘棋怎么下"><a href="#这盘棋怎么下" class="headerlink" title="这盘棋怎么下"></a>这盘棋怎么下</h2><p>先把规则说清楚：</p>
+<ul>
+<li>棋盘是 5×9 的交叉点棋盘，上下各有一个三角形区域；</li>
+<li>黑方是两个国王，白方是大臣，开局先摆 8 个，最多可以摆到 24 个；</li>
+<li>国王可以沿连线走一步，也可以跳过相邻的大臣吃掉它；</li>
+<li>国王吃掉 11 个大臣，黑方获胜；</li>
+<li>大臣把两个国王都困住，让国王无路可走，白方获胜。</li>
+</ul>
+<p>规则听起来不复杂，但真正写代码的时候，最容易出错的不是“怎么走”，而是“哪些点之间有线”。</p>
+<h2 id="棋盘不是普通的八方向"><a href="#棋盘不是普通的八方向" class="headerlink" title="棋盘不是普通的八方向"></a>棋盘不是普通的八方向</h2><p>一般棋类游戏，判断能不能走，只要看上下左右和斜方向就行了。但这个棋盘不是规则网格，有些点之间没有连线，有些看起来相邻的点其实是禁止通行的。</p>
+<p>所以我在 <code>core/king_ministers_game.py</code> 里单独维护了一份连线关系，还列了一组“禁止连接”的点对：</p>
+<figure class="highlight python"><table><tr><td class="code"><pre><span class="line">self.invalid_points = [</span><br><span class="line">    (<span class="number">1</span>, <span class="number">0</span>), (<span class="number">3</span>, <span class="number">0</span>), (<span class="number">0</span>, <span class="number">1</span>), (<span class="number">4</span>, <span class="number">1</span>),</span><br><span class="line">    (<span class="number">0</span>, <span class="number">7</span>), (<span class="number">4</span>, <span class="number">7</span>), (<span class="number">1</span>, <span class="number">8</span>), (<span class="number">3</span>, <span class="number">8</span>)</span><br><span class="line">]</span><br></pre></td></tr></table></figure>
+
+<p>判断一步棋是否合法时，要先看目标点是不是空的，再看两个点之间有没有线：</p>
+<figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">is_valid_move</span>(<span class="params">self, from_i, from_j, to_i, to_j</span>):</span><br><span class="line">    <span class="keyword">for</span> forbidden_pair <span class="keyword">in</span> self.forbidden_pairs:</span><br><span class="line">        <span class="keyword">if</span> ((from_i, from_j), (to_i, to_j)) == forbidden_pair:</span><br><span class="line">            <span class="keyword">return</span> <span class="literal">False</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">if</span> self.board[to_i][to_j] != PieceType.EMPTY.value:</span><br><span class="line">        <span class="keyword">return</span> <span class="literal">False</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">if</span> <span class="keyword">not</span> self.is_connected_by_line(from_i, from_j, to_i, to_j):</span><br><span class="line">        <span class="keyword">return</span> <span class="literal">False</span></span><br><span class="line">    ...</span><br></pre></td></tr></table></figure>
+
+<p><code>is_connected_by_line</code> 里除了查连线表，还要处理相邻、对角线和跳吃路径。刚开始我图省事，直接按八方向写，结果国王能“穿过”没有线的区域，整盘棋的规则就崩了。后来老老实实把每条连线列出来，才和真实棋盘对上。</p>
+<h2 id="国王的跳吃"><a href="#国王的跳吃" class="headerlink" title="国王的跳吃"></a>国王的跳吃</h2><p>大臣只能走一步，国王多一个跳吃：如果中间隔着一个大臣，国王可以跳过去把它吃掉。</p>
+<figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">if</span> <span class="built_in">abs</span>(di) == <span class="number">2</span> <span class="keyword">or</span> <span class="built_in">abs</span>(dj) == <span class="number">2</span>:</span><br><span class="line">    mid_i = from_i + di // <span class="number">2</span></span><br><span class="line">    mid_j = from_j + dj // <span class="number">2</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">if</span> self.board[mid_i][mid_j] == PieceType.WHITE_MINISTER.value:</span><br><span class="line">        self.board[mid_i][mid_j] = PieceType.EMPTY.value</span><br><span class="line">        self.white_pieces_eaten += <span class="number">1</span></span><br></pre></td></tr></table></figure>
+
+<p>这里要特别注意坐标的计算方式：<code>di</code> 和 <code>dj</code> 是终点减起点，中间点就是起点加上一半。坐标方向搞反，吃子就会吃到莫名其妙的位置。</p>
+<h2 id="用-Pygame-把棋摆上屏幕"><a href="#用-Pygame-把棋摆上屏幕" class="headerlink" title="用 Pygame 把棋摆上屏幕"></a>用 Pygame 把棋摆上屏幕</h2><p>规则跑通之后，才开始做界面。<code>Main.py</code> 最后长到了 3200 多行，里面既有 Pygame 的绘制逻辑，也有游戏状态管理：</p>
+<ul>
+<li><code>draw_board</code>、<code>draw_triangles</code>、<code>draw_pieces</code> 负责画棋盘、三角形区域和棋子；</li>
+<li><code>draw_menu</code>、<code>draw_role_selection</code>、<code>draw_ui</code> 负责菜单、角色选择和右侧按钮；</li>
+<li><code>Game</code> 类保存棋盘、当前玩家、吃子数、悔棋历史，还维护了一个 Zobrist 哈希用来做局面去重；</li>
+<li><code>toggle_ai_mode</code> 可以在 MCTS 和深度学习 AI 之间切换。</li>
+</ul>
+<p>界面这部分没有太多算法含量，但很考验耐心。一个按钮的位置、一个棋子的半径，都可能要调很多遍。</p>
+<h2 id="踩过的坑"><a href="#踩过的坑" class="headerlink" title="踩过的坑"></a>踩过的坑</h2><ul>
+<li><strong>坐标方向</strong>：逻辑层用 <code>(i, j)</code>，界面层用 <code>(x, y)</code>，中间转换很容易写反；</li>
+<li><strong>连线不是八方向</strong>：必须按真实棋盘的连线表判断，不能偷懒；</li>
+<li><strong>绝对路径</strong>：训练脚本和游戏入口不在同一层目录，早期用相对路径经常找不到模型，后来统一改成基于项目根目录的绝对路径；</li>
+<li><strong>规则和界面的状态要同步</strong>：界面上的棋子、吃子数、当前玩家，必须和逻辑层保持一致，否则 AI 会基于错误局面思考。</li>
+</ul>
+<h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><p>这一步做完，棋盘终于能正常下了：点击、落子、吃子、悔棋、切换 AI，都跑得起来。</p>
+<p>但它还只是一个“能下棋的程序”，离“智能”还有距离。下一篇讲 AI 的部分：MCTS 是怎么搜索的，神经网络又是怎么参与决策的。</p>
+</div><nav class="series-nav" data-series="智驭棋局"><div class="series-loading">正在加载「智驭棋局」系列目录…</div></nav>]]></content>
+      <categories>
+        <category>项目复盘</category>
+      </categories>
+      <tags>
+        <tag>Python</tag>
+        <tag>软件工程</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>智驭棋局（二）：MCTS 与神经网络的“双大脑”</title>
     <url>/2026/01/07/%E6%99%BA%E9%A9%AD%E6%A3%8B%E5%B1%80-02-MCTS%E4%B8%8E%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C/</url>
     <content><![CDATA[<div class=".article-gallery"><p>上一篇把棋盘和规则搭好了。这一篇讲 AI：轮到它走的时候，它是怎么在几十个合法动作里挑出一个“看起来不坏”的。</p>
@@ -669,111 +720,6 @@
         <tag>PyTorch</tag>
         <tag>AlphaZero</tag>
         <tag>MCTS</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>智驭棋局（一）：先让国王和大臣在棋盘上动起来</title>
-    <url>/2026/01/03/%E6%99%BA%E9%A9%AD%E6%A3%8B%E5%B1%80-01-%E8%AE%A9%E6%A3%8B%E7%9B%98%E5%8A%A8%E8%B5%B7%E6%9D%A5/</url>
-    <content><![CDATA[<div class=".article-gallery"><p>软件工程课设选题的时候，老师让我们做一个传统棋种——国王与大臣棋（King &amp; Minister Chess）。</p>
-<p>这个项目是一个用 Pygame 做的桌面游戏，背后接了 MCTS 和一个 AlphaZero 风格的神经网络。但在这篇里，我想先讲最基础、也最容易被低估的一步：把棋盘和规则写对。</p>
-<h2 id="这盘棋怎么下"><a href="#这盘棋怎么下" class="headerlink" title="这盘棋怎么下"></a>这盘棋怎么下</h2><p>先把规则说清楚：</p>
-<ul>
-<li>棋盘是 5×9 的交叉点棋盘，上下各有一个三角形区域；</li>
-<li>黑方是两个国王，白方是大臣，开局先摆 8 个，最多可以摆到 24 个；</li>
-<li>国王可以沿连线走一步，也可以跳过相邻的大臣吃掉它；</li>
-<li>国王吃掉 11 个大臣，黑方获胜；</li>
-<li>大臣把两个国王都困住，让国王无路可走，白方获胜。</li>
-</ul>
-<p>规则听起来不复杂，但真正写代码的时候，最容易出错的不是“怎么走”，而是“哪些点之间有线”。</p>
-<h2 id="棋盘不是普通的八方向"><a href="#棋盘不是普通的八方向" class="headerlink" title="棋盘不是普通的八方向"></a>棋盘不是普通的八方向</h2><p>一般棋类游戏，判断能不能走，只要看上下左右和斜方向就行了。但这个棋盘不是规则网格，有些点之间没有连线，有些看起来相邻的点其实是禁止通行的。</p>
-<p>所以我在 <code>core/king_ministers_game.py</code> 里单独维护了一份连线关系，还列了一组“禁止连接”的点对：</p>
-<figure class="highlight python"><table><tr><td class="code"><pre><span class="line">self.invalid_points = [</span><br><span class="line">    (<span class="number">1</span>, <span class="number">0</span>), (<span class="number">3</span>, <span class="number">0</span>), (<span class="number">0</span>, <span class="number">1</span>), (<span class="number">4</span>, <span class="number">1</span>),</span><br><span class="line">    (<span class="number">0</span>, <span class="number">7</span>), (<span class="number">4</span>, <span class="number">7</span>), (<span class="number">1</span>, <span class="number">8</span>), (<span class="number">3</span>, <span class="number">8</span>)</span><br><span class="line">]</span><br></pre></td></tr></table></figure>
-
-<p>判断一步棋是否合法时，要先看目标点是不是空的，再看两个点之间有没有线：</p>
-<figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">is_valid_move</span>(<span class="params">self, from_i, from_j, to_i, to_j</span>):</span><br><span class="line">    <span class="keyword">for</span> forbidden_pair <span class="keyword">in</span> self.forbidden_pairs:</span><br><span class="line">        <span class="keyword">if</span> ((from_i, from_j), (to_i, to_j)) == forbidden_pair:</span><br><span class="line">            <span class="keyword">return</span> <span class="literal">False</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">if</span> self.board[to_i][to_j] != PieceType.EMPTY.value:</span><br><span class="line">        <span class="keyword">return</span> <span class="literal">False</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">if</span> <span class="keyword">not</span> self.is_connected_by_line(from_i, from_j, to_i, to_j):</span><br><span class="line">        <span class="keyword">return</span> <span class="literal">False</span></span><br><span class="line">    ...</span><br></pre></td></tr></table></figure>
-
-<p><code>is_connected_by_line</code> 里除了查连线表，还要处理相邻、对角线和跳吃路径。刚开始我图省事，直接按八方向写，结果国王能“穿过”没有线的区域，整盘棋的规则就崩了。后来老老实实把每条连线列出来，才和真实棋盘对上。</p>
-<h2 id="国王的跳吃"><a href="#国王的跳吃" class="headerlink" title="国王的跳吃"></a>国王的跳吃</h2><p>大臣只能走一步，国王多一个跳吃：如果中间隔着一个大臣，国王可以跳过去把它吃掉。</p>
-<figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">if</span> <span class="built_in">abs</span>(di) == <span class="number">2</span> <span class="keyword">or</span> <span class="built_in">abs</span>(dj) == <span class="number">2</span>:</span><br><span class="line">    mid_i = from_i + di // <span class="number">2</span></span><br><span class="line">    mid_j = from_j + dj // <span class="number">2</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">if</span> self.board[mid_i][mid_j] == PieceType.WHITE_MINISTER.value:</span><br><span class="line">        self.board[mid_i][mid_j] = PieceType.EMPTY.value</span><br><span class="line">        self.white_pieces_eaten += <span class="number">1</span></span><br></pre></td></tr></table></figure>
-
-<p>这里要特别注意坐标的计算方式：<code>di</code> 和 <code>dj</code> 是终点减起点，中间点就是起点加上一半。坐标方向搞反，吃子就会吃到莫名其妙的位置。</p>
-<h2 id="用-Pygame-把棋摆上屏幕"><a href="#用-Pygame-把棋摆上屏幕" class="headerlink" title="用 Pygame 把棋摆上屏幕"></a>用 Pygame 把棋摆上屏幕</h2><p>规则跑通之后，才开始做界面。<code>Main.py</code> 最后长到了 3200 多行，里面既有 Pygame 的绘制逻辑，也有游戏状态管理：</p>
-<ul>
-<li><code>draw_board</code>、<code>draw_triangles</code>、<code>draw_pieces</code> 负责画棋盘、三角形区域和棋子；</li>
-<li><code>draw_menu</code>、<code>draw_role_selection</code>、<code>draw_ui</code> 负责菜单、角色选择和右侧按钮；</li>
-<li><code>Game</code> 类保存棋盘、当前玩家、吃子数、悔棋历史，还维护了一个 Zobrist 哈希用来做局面去重；</li>
-<li><code>toggle_ai_mode</code> 可以在 MCTS 和深度学习 AI 之间切换。</li>
-</ul>
-<p>界面这部分没有太多算法含量，但很考验耐心。一个按钮的位置、一个棋子的半径，都可能要调很多遍。</p>
-<h2 id="踩过的坑"><a href="#踩过的坑" class="headerlink" title="踩过的坑"></a>踩过的坑</h2><ul>
-<li><strong>坐标方向</strong>：逻辑层用 <code>(i, j)</code>，界面层用 <code>(x, y)</code>，中间转换很容易写反；</li>
-<li><strong>连线不是八方向</strong>：必须按真实棋盘的连线表判断，不能偷懒；</li>
-<li><strong>绝对路径</strong>：训练脚本和游戏入口不在同一层目录，早期用相对路径经常找不到模型，后来统一改成基于项目根目录的绝对路径；</li>
-<li><strong>规则和界面的状态要同步</strong>：界面上的棋子、吃子数、当前玩家，必须和逻辑层保持一致，否则 AI 会基于错误局面思考。</li>
-</ul>
-<h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><p>这一步做完，棋盘终于能正常下了：点击、落子、吃子、悔棋、切换 AI，都跑得起来。</p>
-<p>但它还只是一个“能下棋的程序”，离“智能”还有距离。下一篇讲 AI 的部分：MCTS 是怎么搜索的，神经网络又是怎么参与决策的。</p>
-</div><nav class="series-nav" data-series="智驭棋局"><div class="series-loading">正在加载「智驭棋局」系列目录…</div></nav>]]></content>
-      <categories>
-        <category>项目复盘</category>
-      </categories>
-      <tags>
-        <tag>Python</tag>
-        <tag>软件工程</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>深开鸿实习（二）：写个脚本，替我做重复的描红</title>
-    <url>/2026/08/15/%E6%B7%B1%E5%BC%80%E9%B8%BF%E5%AE%9E%E4%B9%A0-02-%E8%87%AA%E5%8A%A8%E6%8F%8F%E7%BA%A2%E8%84%9A%E6%9C%AC/</url>
-    <content><![CDATA[<div class=".article-gallery"><p>实习第一阶段有一项任务，是在微信小程序里描红：屏幕上给一个灰色的满文单词，用户照着描一遍，系统打分。一次四十五个作业，每个都要描。</p>
-<p>描了十几页之后，我开始琢磨：这件事能不能让脚本干。</p>
-<h2 id="把问题拆成三件事"><a href="#把问题拆成三件事" class="headerlink" title="把问题拆成三件事"></a>把问题拆成三件事</h2><p>自动化一个图形界面任务，本质上就三件事：</p>
-<ol>
-<li>找到要操作的区域；</li>
-<li>看懂区域里有什么；</li>
-<li>用鼠标键盘把操作做出来。</li>
-</ol>
-<p>对应到描红，就是：截取画布、识别灰色笔画、生成鼠标轨迹并提交。</p>
-<h2 id="识别灰色笔画"><a href="#识别灰色笔画" class="headerlink" title="识别灰色笔画"></a>识别灰色笔画</h2><p>用 <code>pyautogui</code> 截取画布区域，转成 numpy 数组。灰色笔画的特点是三个通道值接近，而且亮度落在一个区间里：</p>
-<figure class="highlight python"><table><tr><td class="code"><pre><span class="line">channel_delta = arr.<span class="built_in">max</span>(axis=<span class="number">2</span>) - arr.<span class="built_in">min</span>(axis=<span class="number">2</span>)</span><br><span class="line">mask = (</span><br><span class="line">    (arr[:, :, <span class="number">0</span>] &gt;= min_rgb) &amp; (arr[:, :, <span class="number">0</span>] &lt;= max_rgb)</span><br><span class="line">    &amp; (arr[:, :, <span class="number">1</span>] &gt;= min_rgb) &amp; (arr[:, :, <span class="number">1</span>] &lt;= max_rgb)</span><br><span class="line">    &amp; (arr[:, :, <span class="number">2</span>] &gt;= min_rgb) &amp; (arr[:, :, <span class="number">2</span>] &lt;= max_rgb)</span><br><span class="line">    &amp; (channel_delta &lt;= max_delta)</span><br><span class="line">)</span><br></pre></td></tr></table></figure>
-
-<p>白色背景三个通道都接近 255，会被排除；灰色笔画三个通道接近且小于阈值，被保留。</p>
-<p>然后用 <code>connectedComponentsWithStats</code> 去掉面积太小的噪点，再做一次腐蚀，让涂写区域往笔画内部收一点，避免画到字形外面。</p>
-<h2 id="从掩膜到笔画"><a href="#从掩膜到笔画" class="headerlink" title="从掩膜到笔画"></a>从掩膜到笔画</h2><p>最开始想的是竖着扫，一行一行画。实际跑出来问题很大：竖线会跨过字形的空隙，把本来断开的两笔连成一条长线。</p>
-<p>后来改成只做横向扫描：</p>
-<figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">for</span> y <span class="keyword">in</span> <span class="built_in">range</span>(y_min, y_max + <span class="number">1</span>, spacing):</span><br><span class="line">    band = mask[y - spacing // <span class="number">2</span> : y + spacing // <span class="number">2</span> + <span class="number">1</span>, :]</span><br><span class="line">    row_hits = band.<span class="built_in">any</span>(axis=<span class="number">0</span>)</span><br><span class="line">    <span class="keyword">for</span> x_a, x_b <span class="keyword">in</span> contiguous_runs(row_hits, min_segment):</span><br><span class="line">        <span class="keyword">if</span> x_b - x_a + <span class="number">1</span> &gt; max_horizontal_segment:</span><br><span class="line">            <span class="keyword">continue</span></span><br><span class="line">        strokes.append([(x_a, y), (x_b, y)])</span><br></pre></td></tr></table></figure>
-
-<p>只画连续的一段，遇到空白就断开。再限制单条横线的最大长度，避免一条线横穿整个画布。</p>
-<p>真正涂写就是 <code>mouseDown</code>、<code>moveTo</code>、<code>mouseUp</code> 的循环，每笔之间留一点间隔，让小程序有时间响应。</p>
-<h2 id="提交、判分、下一题"><a href="#提交、判分、下一题" class="headerlink" title="提交、判分、下一题"></a>提交、判分、下一题</h2><p>涂完要提交。提交后小程序会显示分数，脚本用 <code>pytesseract</code> 做一次 OCR，把“xx 分”抠出来：</p>
-<figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">match</span> = re.search(<span class="string">r&quot;(\d&#123;1,3&#125;)\s*分&quot;</span>, text)</span><br></pre></td></tr></table></figure>
-
-<p>分数达到阈值就点“知道了”，进入下一题；没达到就点“继续练习”，清空重画，最多重试三次。</p>
-<p>列表页的“去提交”按钮是棕色的，可以用颜色范围找出来，再用连通域过滤掉太小的色块。找不到就滚动列表继续找。</p>
-<h2 id="安全措施"><a href="#安全措施" class="headerlink" title="安全措施"></a>安全措施</h2><p>让程序接管鼠标是有风险的，所以加了几层保护：</p>
-<ul>
-<li><code>pyautogui.FAILSAFE = True</code>，鼠标移到屏幕左上角立刻停止；</li>
-<li><code>--dry-run</code> 只打印坐标，不动鼠标；</li>
-<li><code>--capture-debug</code> 保存画布截图和掩膜图，先确认识别区域对不对；</li>
-<li><code>--print-pos</code> 持续打印鼠标坐标，用来校准配置里的区域和按钮位置。</li>
-</ul>
-<p>配置全部放在 JSON 里，换分辨率只需要重新校准，不用改代码。</p>
-<h2 id="踩过的坑"><a href="#踩过的坑" class="headerlink" title="踩过的坑"></a>踩过的坑</h2><p><strong>区域没对准。</strong> 第一次跑，画布区域把标题栏也框进去了，脚本直接在界面上乱画。后来先用 <code>--capture-debug</code> 看截图，确认 <code>canvas.png</code> 里只有白色画布和灰色笔画，才敢真跑。</p>
-<p><strong>分辨率一变就废。</strong> 所有坐标都是绝对像素，窗口大小、缩放比例一变，全部要重新校准。</p>
-<p><strong>OCR 不一定可用。</strong> 只装 <code>pytesseract</code> 不够，还要系统安装 Tesseract 并加入 PATH。没装时脚本读不到分数，只能按“成功”处理。</p>
-<p><strong>它很脆。</strong> 页面改版、按钮换颜色、网络卡顿，都会让脚本停在半路。这不是一个能长期维护的方案。</p>
-<h2 id="一点反思"><a href="#一点反思" class="headerlink" title="一点反思"></a>一点反思</h2><p>从技术上看，这个脚本把“截图 → 颜色分割 → 路径生成 → 鼠标控制”跑通了，是挺完整的一次自动化练习。</p>
-<p>但描红本来是为了练字形。脚本能骗过评分，练不到手。后面我还是老老实实手写了一大半，脚本只用来处理那些重复、机械的部分。</p>
-<p>这大概也是自动化最合适的位置：<strong>替人做重复的事，而不是替人做需要练的事</strong>。</p>
-</div><nav class="series-nav" data-series="深开鸿实习"><div class="series-loading">正在加载「深开鸿实习」系列目录…</div></nav>]]></content>
-      <categories>
-        <category>项目复盘</category>
-      </categories>
-      <tags>
-        <tag>Python</tag>
-        <tag>实习</tag>
-        <tag>自动化</tag>
-        <tag>PyAutoGUI</tag>
       </tags>
   </entry>
   <entry>
@@ -838,51 +784,6 @@
         <tag>PyTorch</tag>
         <tag>AlphaZero</tag>
         <tag>强化学习</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>生信（一）：用 Selenium 从 Phytozome 一条一条抓 CDS</title>
-    <url>/2025/07/27/%E7%94%9F%E4%BF%A1-01-Selenium%E6%8A%93%E5%8F%96Phytozome%E5%BA%8F%E5%88%97/</url>
-    <content><![CDATA[<div class=".article-gallery"><p>这个项目从 2025 年暑假开始，前后拖了大半年，所以我会分成几篇来写。</p>
-<p>第一篇先讲最开始、也最笨的一步：去 Phytozome 上把基因的 CDS 序列一条一条抓下来。</p>
-<h2 id="为什么要爬"><a href="#为什么要爬" class="headerlink" title="为什么要爬"></a>为什么要爬</h2><p>研究对象是 TIFY 基因家族，需要拿一批基因的 CDS 序列做后续的序列分析和进化树。</p>
-<p>问题在于，Phytozome 对单个基因只提供页面查看，没有“按基因列表批量导出”的入口。物种全基因组序列可以批量下，但我只要其中几十个基因，下载整个基因组再自己解析，反而不划算。</p>
-<p>于是只能走浏览器自动化：模拟人打开网页、搜索基因、点开 CDS、把序列复制下来。</p>
-<h2 id="脚本长什么样"><a href="#脚本长什么样" class="headerlink" title="脚本长什么样"></a>脚本长什么样</h2><p>用的是 Selenium + Chrome。流程固定为六步：</p>
-<ol>
-<li>打开 Phytozome 首页；</li>
-<li>在搜索框输入物种名；</li>
-<li>切换到基因搜索，输入基因名；</li>
-<li>在结果里点第一个基因，进入 Genome Browser；</li>
-<li>选择正确的基因版本；</li>
-<li>点开 CDS 区域，把文本里 <code>CDS</code> 后面的部分截出来。</li>
-</ol>
-<p>核心的提取代码只有几行：</p>
-<figure class="highlight python"><table><tr><td class="code"><pre><span class="line">cds_button = WebDriverWait(driver, <span class="number">20</span>).until(</span><br><span class="line">    EC.visibility_of_element_located(</span><br><span class="line">        (By.XPATH, <span class="string">&quot;//*[@id=&#x27;content&#x27;]/div/div[4]/div[4]/label/div/h4&quot;</span>)</span><br><span class="line">    )</span><br><span class="line">)</span><br><span class="line">cds_button.click()</span><br><span class="line"></span><br><span class="line">cds_sequence = WebDriverWait(driver, <span class="number">20</span>).until(</span><br><span class="line">    EC.visibility_of_element_located(</span><br><span class="line">        (By.XPATH, <span class="string">&quot;//*[@id=&#x27;content&#x27;]/div/div[4]/div[4]/div/p&quot;</span>)</span><br><span class="line">    )</span><br><span class="line">)</span><br><span class="line">result = cds_sequence.text.split(<span class="string">&quot;CDS&quot;</span>, <span class="number">1</span>)[<span class="number">1</span>].strip()</span><br></pre></td></tr></table></figure>
-
-<p>输入是一张 Excel：第一列物种，第二列基因名。输出也是一张 Excel：物种、基因名、序列长度、CDS 序列。</p>
-<h2 id="最麻烦的不是点击，是清洗基因名"><a href="#最麻烦的不是点击，是清洗基因名" class="headerlink" title="最麻烦的不是点击，是清洗基因名"></a>最麻烦的不是点击，是清洗基因名</h2><p>Excel 里的基因名带着各种后缀：<code>.1</code>、<code>.p</code>、<code>.cds</code> 之类。不同来源的命名规则还不一样。</p>
-<p>代码里只能按结尾字符判断：</p>
-<figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">if</span> (row.iloc[<span class="number">1</span>])[-<span class="number">1</span>] == <span class="string">&quot;p&quot;</span>:</span><br><span class="line">    gene_name = (row.iloc[<span class="number">1</span>])[<span class="number">1</span>:-<span class="number">2</span>]</span><br><span class="line"><span class="keyword">else</span>:</span><br><span class="line">    gene_name = (row.iloc[<span class="number">1</span>])[<span class="number">1</span>:-<span class="number">6</span>]</span><br></pre></td></tr></table></figure>
-
-<p>这种写法很脆弱。换一批数据，后缀规则变了，切出来的名字就是错的，搜索自然搜不到。</p>
-<h2 id="踩过的坑"><a href="#踩过的坑" class="headerlink" title="踩过的坑"></a>踩过的坑</h2><p><strong>版本选错。</strong> 一个基因可能有多个版本，脚本会遍历版本列表，找文本完全等于基因名的那个。如果没找到，就可能停在默认版本上，抓下来的是另一条序列。这种错误最危险，因为格式看起来完全正常。</p>
-<p><strong>页面结构会变。</strong> 大量使用绝对 XPath，页面一改版就全废。有一次连“CDS”按钮的位置都变了，脚本直接超时。</p>
-<p><strong>没有重试。</strong> 某一条失败就记成 <code>NOT FOUND</code>，继续下一条。网络抖动、页面加载慢都会造成假失败。后来只能人工回看哪些是真空、哪些是超时。</p>
-<p><strong>驱动路径写死。</strong> <code>chromedriver.exe</code> 的路径直接写在代码里，换一台电脑就得改。</p>
-<p><strong>速度慢。</strong> 每条之间 <code>sleep(2)</code>，几十条也要跑十几分钟。这是为了避免请求太密，但确实很低效。</p>
-<h2 id="结果"><a href="#结果" class="headerlink" title="结果"></a>结果</h2><p>最后拿到了 <code>Pytozome_cds_results.xlsx</code>，包含成功抓到的序列和失败记录。中间还留了 <code>results.xlsx</code>、<code>results_final1.xlsx</code>、<code>log.txt</code> 几个版本，都是调试过程中产生的。</p>
-<p>这一步技术含量不高，但它是整个项目的起点。没有序列，后面的比对、建树、表达量分析都无从谈起。</p>
-<p>下一篇讲怎么从 Ensembl 批量下载，以及为什么最后要把数据按来源分类整理。</p>
-</div><nav class="series-nav" data-series="生信"><div class="series-loading">正在加载「生信」系列目录…</div></nav>]]></content>
-      <categories>
-        <category>项目复盘</category>
-      </categories>
-      <tags>
-        <tag>Python</tag>
-        <tag>生信</tag>
-        <tag>Selenium</tag>
-        <tag>爬虫</tag>
       </tags>
   </entry>
   <entry>
@@ -1030,48 +931,39 @@
       </tags>
   </entry>
   <entry>
-    <title>生信（三）：亚家族基因数量和表达量，到底有没有关系</title>
-    <url>/2026/02/09/%E7%94%9F%E4%BF%A1-03-%E4%BA%9A%E5%AE%B6%E6%97%8F%E5%9F%BA%E5%9B%A0%E6%95%B0%E9%87%8F%E4%B8%8E%E8%A1%A8%E8%BE%BE%E9%87%8F/</url>
-    <content><![CDATA[<div class=".article-gallery"><p>时间来到 2026 年 2 月。序列和数据都齐了，开始做分析。</p>
-<p>这一阶段的问题是：TIFY 家族的四个亚家族（tify、jaz、ppd、zml），基因数量越多的物种，表达量是不是也越高？</p>
-<h2 id="两份数据要拼起来"><a href="#两份数据要拼起来" class="headerlink" title="两份数据要拼起来"></a>两份数据要拼起来</h2><p>手上有两张表：</p>
-<ul>
-<li><code>cdsID映射_with_TPM5.csv</code>：每个物种、每个亚家族、对应基因的 TPM 表达量；</li>
-<li><code>亚家族计数.xlsx</code>：每个物种、每个亚家族的基因数量，还带分类信息。</li>
-</ul>
-<p>第一张表是“长表”，一行一个基因；第二张表是“宽表”，一行一个物种，四个亚家族各占一列。要合并，先把宽表转长：</p>
-<figure class="highlight python"><table><tr><td class="code"><pre><span class="line">df_count_long = df_count.melt(</span><br><span class="line">    id_vars=[<span class="string">&quot;species&quot;</span>, <span class="string">&quot;taxonomy&quot;</span>],</span><br><span class="line">    value_vars=[<span class="string">&quot;tify&quot;</span>, <span class="string">&quot;jaz&quot;</span>, <span class="string">&quot;ppd&quot;</span>, <span class="string">&quot;zml&quot;</span>],</span><br><span class="line">    var_name=<span class="string">&quot;subfamily&quot;</span>,</span><br><span class="line">    value_name=<span class="string">&quot;gene_num&quot;</span></span><br><span class="line">)</span><br><span class="line"></span><br><span class="line">df_merged = pd.merge(</span><br><span class="line">    df_tpm[[<span class="string">&quot;species&quot;</span>, <span class="string">&quot;subfamily&quot;</span>, <span class="string">&quot;tpm&quot;</span>]],</span><br><span class="line">    df_count_long[[<span class="string">&quot;species&quot;</span>, <span class="string">&quot;subfamily&quot;</span>, <span class="string">&quot;gene_num&quot;</span>]],</span><br><span class="line">    on=[<span class="string">&quot;species&quot;</span>, <span class="string">&quot;subfamily&quot;</span>],</span><br><span class="line">    how=<span class="string">&quot;inner&quot;</span></span><br><span class="line">)</span><br></pre></td></tr></table></figure>
+    <title>生信（一）：用 Selenium 从 Phytozome 一条一条抓 CDS</title>
+    <url>/2025/07/27/%E7%94%9F%E4%BF%A1-01-Selenium%E6%8A%93%E5%8F%96Phytozome%E5%BA%8F%E5%88%97/</url>
+    <content><![CDATA[<div class=".article-gallery"><p>这个项目从 2025 年暑假开始，前后拖了大半年，所以我会分成几篇来写。</p>
+<p>第一篇先讲最开始、也最笨的一步：去 Phytozome 上把基因的 CDS 序列一条一条抓下来。</p>
+<h2 id="为什么要爬"><a href="#为什么要爬" class="headerlink" title="为什么要爬"></a>为什么要爬</h2><p>研究对象是 TIFY 基因家族，需要拿一批基因的 CDS 序列做后续的序列分析和进化树。</p>
+<p>问题在于，Phytozome 对单个基因只提供页面查看，没有“按基因列表批量导出”的入口。物种全基因组序列可以批量下，但我只要其中几十个基因，下载整个基因组再自己解析，反而不划算。</p>
+<p>于是只能走浏览器自动化：模拟人打开网页、搜索基因、点开 CDS、把序列复制下来。</p>
+<h2 id="脚本长什么样"><a href="#脚本长什么样" class="headerlink" title="脚本长什么样"></a>脚本长什么样</h2><p>用的是 Selenium + Chrome。流程固定为六步：</p>
+<ol>
+<li>打开 Phytozome 首页；</li>
+<li>在搜索框输入物种名；</li>
+<li>切换到基因搜索，输入基因名；</li>
+<li>在结果里点第一个基因，进入 Genome Browser；</li>
+<li>选择正确的基因版本；</li>
+<li>点开 CDS 区域，把文本里 <code>CDS</code> 后面的部分截出来。</li>
+</ol>
+<p>核心的提取代码只有几行：</p>
+<figure class="highlight python"><table><tr><td class="code"><pre><span class="line">cds_button = WebDriverWait(driver, <span class="number">20</span>).until(</span><br><span class="line">    EC.visibility_of_element_located(</span><br><span class="line">        (By.XPATH, <span class="string">&quot;//*[@id=&#x27;content&#x27;]/div/div[4]/div[4]/label/div/h4&quot;</span>)</span><br><span class="line">    )</span><br><span class="line">)</span><br><span class="line">cds_button.click()</span><br><span class="line"></span><br><span class="line">cds_sequence = WebDriverWait(driver, <span class="number">20</span>).until(</span><br><span class="line">    EC.visibility_of_element_located(</span><br><span class="line">        (By.XPATH, <span class="string">&quot;//*[@id=&#x27;content&#x27;]/div/div[4]/div[4]/div/p&quot;</span>)</span><br><span class="line">    )</span><br><span class="line">)</span><br><span class="line">result = cds_sequence.text.split(<span class="string">&quot;CDS&quot;</span>, <span class="number">1</span>)[<span class="number">1</span>].strip()</span><br></pre></td></tr></table></figure>
 
-<h2 id="物种名对不上"><a href="#物种名对不上" class="headerlink" title="物种名对不上"></a>物种名对不上</h2><p>合并之后行数少得可怜。查了半天才发现，两个表的物种名写法不一样：一个带版本号后缀，一个不带。</p>
-<figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">normalize_species</span>(<span class="params">species_name</span>):</span><br><span class="line">    <span class="keyword">match</span> = re.<span class="keyword">match</span>(<span class="string">r&#x27;^[^.]+&#x27;</span>, <span class="built_in">str</span>(species_name))</span><br><span class="line">    <span class="keyword">return</span> <span class="keyword">match</span>.group(<span class="number">0</span>).strip() <span class="keyword">if</span> <span class="keyword">match</span> <span class="keyword">else</span> <span class="built_in">str</span>(species_name).strip()</span><br></pre></td></tr></table></figure>
+<p>输入是一张 Excel：第一列物种，第二列基因名。输出也是一张 Excel：物种、基因名、序列长度、CDS 序列。</p>
+<h2 id="最麻烦的不是点击，是清洗基因名"><a href="#最麻烦的不是点击，是清洗基因名" class="headerlink" title="最麻烦的不是点击，是清洗基因名"></a>最麻烦的不是点击，是清洗基因名</h2><p>Excel 里的基因名带着各种后缀：<code>.1</code>、<code>.p</code>、<code>.cds</code> 之类。不同来源的命名规则还不一样。</p>
+<p>代码里只能按结尾字符判断：</p>
+<figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">if</span> (row.iloc[<span class="number">1</span>])[-<span class="number">1</span>] == <span class="string">&quot;p&quot;</span>:</span><br><span class="line">    gene_name = (row.iloc[<span class="number">1</span>])[<span class="number">1</span>:-<span class="number">2</span>]</span><br><span class="line"><span class="keyword">else</span>:</span><br><span class="line">    gene_name = (row.iloc[<span class="number">1</span>])[<span class="number">1</span>:-<span class="number">6</span>]</span><br></pre></td></tr></table></figure>
 
-<p>用“第一个点之前的部分”作为物种名，勉强把大部分对上了。但这种做法有风险：有些物种名本身就带点，或者缩写不一致，还是会漏。</p>
-<h2 id="先做一张“假图”理解目标"><a href="#先做一张“假图”理解目标" class="headerlink" title="先做一张“假图”理解目标"></a>先做一张“假图”理解目标</h2><p>正式开始前，我先用模拟数据画了一张箱线图。</p>
-<p>原因是文献里有一张 CaM&#x2F;CML 的图：横轴是基因数量分组，纵轴是 log2(TPM)，每个箱子上还标了拟合公式、r 和 p。我想先复现它的样式，再去套真实数据。</p>
-<p>模拟数据那版跑通之后，图的布局、字体、标注位置都确定了，再把 <code>np.random.normal</code> 换成 <code>pd.read_csv</code>。这个顺序比“直接拿真实数据硬调图”要快很多。</p>
-<h2 id="真实数据清洗"><a href="#真实数据清洗" class="headerlink" title="真实数据清洗"></a>真实数据清洗</h2><p>真实数据里有 0 和空值，log2 会出问题。所以先转数值、删缺失，再只保留基因数量和 TPM 都大于 0 的行：</p>
-<figure class="highlight python"><table><tr><td class="code"><pre><span class="line">df_merged[<span class="string">&quot;gene_num&quot;</span>] = pd.to_numeric(df_merged[<span class="string">&quot;gene_num&quot;</span>], errors=<span class="string">&#x27;coerce&#x27;</span>)</span><br><span class="line">df_merged[<span class="string">&quot;tpm&quot;</span>] = pd.to_numeric(df_merged[<span class="string">&quot;tpm&quot;</span>], errors=<span class="string">&#x27;coerce&#x27;</span>)</span><br><span class="line">df_merged = df_merged.dropna(subset=[<span class="string">&quot;gene_num&quot;</span>, <span class="string">&quot;tpm&quot;</span>])</span><br><span class="line">df_merged = df_merged[(df_merged[<span class="string">&quot;gene_num&quot;</span>] &gt; <span class="number">0</span>) &amp; (df_merged[<span class="string">&quot;tpm&quot;</span>] &gt; <span class="number">0</span>)]</span><br><span class="line">df_merged[<span class="string">&quot;log2_tpm&quot;</span>] = np.log2(df_merged[<span class="string">&quot;tpm&quot;</span>] + <span class="number">1</span>)</span><br></pre></td></tr></table></figure>
-
-<h2 id="分组是个麻烦事"><a href="#分组是个麻烦事" class="headerlink" title="分组是个麻烦事"></a>分组是个麻烦事</h2><p>四个亚家族的基因数量范围差别很大：ppd 最多到十几个，jaz 能到一百多。如果用统一的分组，小家族全挤在第一档。</p>
-<p>所以给每个亚家族单独定义区间：</p>
-<figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">if</span> subfamily == <span class="string">&#x27;ppd&#x27;</span>:</span><br><span class="line">    <span class="keyword">if</span> gene_num &lt;= <span class="number">5</span>: <span class="keyword">return</span> <span class="string">&#x27;0-5&#x27;</span></span><br><span class="line">    <span class="keyword">elif</span> gene_num &lt;= <span class="number">10</span>: <span class="keyword">return</span> <span class="string">&#x27;5-10&#x27;</span></span><br><span class="line">    ...</span><br><span class="line"><span class="keyword">elif</span> subfamily == <span class="string">&#x27;jaz&#x27;</span>:</span><br><span class="line">    <span class="keyword">if</span> gene_num &lt;= <span class="number">20</span>: <span class="keyword">return</span> <span class="string">&#x27;0-20&#x27;</span></span><br><span class="line">    ...</span><br></pre></td></tr></table></figure>
-
-<p>一开始想用 <code>pd.cut</code> 一行搞定，但它对每个亚家族分别切的时候维度对不上，报了一串错。最后改成逐行判断，虽然代码长，但至少可控。</p>
-<h2 id="拟合和出图"><a href="#拟合和出图" class="headerlink" title="拟合和出图"></a>拟合和出图</h2><p>每个亚家族单独做线性回归，拿斜率、r、p：</p>
-<figure class="highlight python"><table><tr><td class="code"><pre><span class="line">slope, intercept, r, p, se = stats.linregress(</span><br><span class="line">    df_sub[<span class="string">&quot;gene_num&quot;</span>], df_sub[<span class="string">&quot;log2_tpm&quot;</span>]</span><br><span class="line">)</span><br></pre></td></tr></table></figure>
-
-<p>箱线图用 seaborn，2×2 排布，每个子图标题下面标 <code>r</code> 和 <code>p</code>。</p>
-<figure class="post-figure"><a href="/img/bio-boxplot.png" title="四个亚家族的基因数量分组与表达量箱线图" class="gallery-item" style="box-shadow: none;"><img src="/img/bio-boxplot.png" alt="四个亚家族的基因数量分组与表达量箱线图"></a><figcaption>四个亚家族的基因数量分组与表达量箱线图</figcaption></figure>
-<p>从图上看，四个亚家族的 r 都是负的：基因数量分组越大，log2(TPM) 的中位数整体越低。zml 和 ppd 最明显，jaz 的下降最平缓。</p>
-<p>后来还出了第三版 <code>final3.0.py</code>，把纵轴从 log2(TPM) 换回原始 TPM，做了一张散点拟合图。因为审稿意见里经常有人问“为什么要取 log”，把原始值也放出来会更直观。</p>
-<figure class="post-figure"><a href="/img/bio-tpm-scatter.png" title="各亚家族基因数量与原始 TPM 的散点拟合图" class="gallery-item" style="box-shadow: none;"><img src="/img/bio-tpm-scatter.png" alt="各亚家族基因数量与原始 TPM 的散点拟合图"></a><figcaption>各亚家族基因数量与原始 TPM 的散点拟合图</figcaption></figure>
-<h2 id="不足"><a href="#不足" class="headerlink" title="不足"></a>不足</h2><ul>
-<li>物种名靠正则截断，匹配不上的数据直接丢了，样本量会受影响；</li>
-<li>分组区间是人工定的，换一套数据就不适用；</li>
-<li>只做了线性回归，没有考虑系统发育关系，物种之间并不独立；</li>
-<li>没有做多重检验校正，四个亚家族各算一次 p 值。</li>
-</ul>
-<p>这一阶段最大的收获不是某个统计方法，而是学会了<strong>先对齐数据，再谈分析</strong>。物种名、基因 ID、单位，任何一个对不上，后面的图都是错的。</p>
+<p>这种写法很脆弱。换一批数据，后缀规则变了，切出来的名字就是错的，搜索自然搜不到。</p>
+<h2 id="踩过的坑"><a href="#踩过的坑" class="headerlink" title="踩过的坑"></a>踩过的坑</h2><p><strong>版本选错。</strong> 一个基因可能有多个版本，脚本会遍历版本列表，找文本完全等于基因名的那个。如果没找到，就可能停在默认版本上，抓下来的是另一条序列。这种错误最危险，因为格式看起来完全正常。</p>
+<p><strong>页面结构会变。</strong> 大量使用绝对 XPath，页面一改版就全废。有一次连“CDS”按钮的位置都变了，脚本直接超时。</p>
+<p><strong>没有重试。</strong> 某一条失败就记成 <code>NOT FOUND</code>，继续下一条。网络抖动、页面加载慢都会造成假失败。后来只能人工回看哪些是真空、哪些是超时。</p>
+<p><strong>驱动路径写死。</strong> <code>chromedriver.exe</code> 的路径直接写在代码里，换一台电脑就得改。</p>
+<p><strong>速度慢。</strong> 每条之间 <code>sleep(2)</code>，几十条也要跑十几分钟。这是为了避免请求太密，但确实很低效。</p>
+<h2 id="结果"><a href="#结果" class="headerlink" title="结果"></a>结果</h2><p>最后拿到了 <code>Pytozome_cds_results.xlsx</code>，包含成功抓到的序列和失败记录。中间还留了 <code>results.xlsx</code>、<code>results_final1.xlsx</code>、<code>log.txt</code> 几个版本，都是调试过程中产生的。</p>
+<p>这一步技术含量不高，但它是整个项目的起点。没有序列，后面的比对、建树、表达量分析都无从谈起。</p>
+<p>下一篇讲怎么从 Ensembl 批量下载，以及为什么最后要把数据按来源分类整理。</p>
 </div><nav class="series-nav" data-series="生信"><div class="series-loading">正在加载「生信」系列目录…</div></nav>]]></content>
       <categories>
         <category>项目复盘</category>
@@ -1079,8 +971,8 @@
       <tags>
         <tag>Python</tag>
         <tag>生信</tag>
-        <tag>统计分析</tag>
-        <tag>数据可视化</tag>
+        <tag>Selenium</tag>
+        <tag>爬虫</tag>
       </tags>
   </entry>
   <entry>
@@ -1141,6 +1033,114 @@
         <tag>生信</tag>
         <tag>Ensembl</tag>
         <tag>数据整理</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>深开鸿实习（二）：写个脚本，替我做重复的描红</title>
+    <url>/2026/08/15/%E6%B7%B1%E5%BC%80%E9%B8%BF%E5%AE%9E%E4%B9%A0-02-%E8%87%AA%E5%8A%A8%E6%8F%8F%E7%BA%A2%E8%84%9A%E6%9C%AC/</url>
+    <content><![CDATA[<div class=".article-gallery"><p>实习第一阶段有一项任务，是在微信小程序里描红：屏幕上给一个灰色的满文单词，用户照着描一遍，系统打分。一次四十五个作业，每个都要描。</p>
+<p>描了十几页之后，我开始琢磨：这件事能不能让脚本干。</p>
+<h2 id="把问题拆成三件事"><a href="#把问题拆成三件事" class="headerlink" title="把问题拆成三件事"></a>把问题拆成三件事</h2><p>自动化一个图形界面任务，本质上就三件事：</p>
+<ol>
+<li>找到要操作的区域；</li>
+<li>看懂区域里有什么；</li>
+<li>用鼠标键盘把操作做出来。</li>
+</ol>
+<p>对应到描红，就是：截取画布、识别灰色笔画、生成鼠标轨迹并提交。</p>
+<h2 id="识别灰色笔画"><a href="#识别灰色笔画" class="headerlink" title="识别灰色笔画"></a>识别灰色笔画</h2><p>用 <code>pyautogui</code> 截取画布区域，转成 numpy 数组。灰色笔画的特点是三个通道值接近，而且亮度落在一个区间里：</p>
+<figure class="highlight python"><table><tr><td class="code"><pre><span class="line">channel_delta = arr.<span class="built_in">max</span>(axis=<span class="number">2</span>) - arr.<span class="built_in">min</span>(axis=<span class="number">2</span>)</span><br><span class="line">mask = (</span><br><span class="line">    (arr[:, :, <span class="number">0</span>] &gt;= min_rgb) &amp; (arr[:, :, <span class="number">0</span>] &lt;= max_rgb)</span><br><span class="line">    &amp; (arr[:, :, <span class="number">1</span>] &gt;= min_rgb) &amp; (arr[:, :, <span class="number">1</span>] &lt;= max_rgb)</span><br><span class="line">    &amp; (arr[:, :, <span class="number">2</span>] &gt;= min_rgb) &amp; (arr[:, :, <span class="number">2</span>] &lt;= max_rgb)</span><br><span class="line">    &amp; (channel_delta &lt;= max_delta)</span><br><span class="line">)</span><br></pre></td></tr></table></figure>
+
+<p>白色背景三个通道都接近 255，会被排除；灰色笔画三个通道接近且小于阈值，被保留。</p>
+<p>然后用 <code>connectedComponentsWithStats</code> 去掉面积太小的噪点，再做一次腐蚀，让涂写区域往笔画内部收一点，避免画到字形外面。</p>
+<h2 id="从掩膜到笔画"><a href="#从掩膜到笔画" class="headerlink" title="从掩膜到笔画"></a>从掩膜到笔画</h2><p>最开始想的是竖着扫，一行一行画。实际跑出来问题很大：竖线会跨过字形的空隙，把本来断开的两笔连成一条长线。</p>
+<p>后来改成只做横向扫描：</p>
+<figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">for</span> y <span class="keyword">in</span> <span class="built_in">range</span>(y_min, y_max + <span class="number">1</span>, spacing):</span><br><span class="line">    band = mask[y - spacing // <span class="number">2</span> : y + spacing // <span class="number">2</span> + <span class="number">1</span>, :]</span><br><span class="line">    row_hits = band.<span class="built_in">any</span>(axis=<span class="number">0</span>)</span><br><span class="line">    <span class="keyword">for</span> x_a, x_b <span class="keyword">in</span> contiguous_runs(row_hits, min_segment):</span><br><span class="line">        <span class="keyword">if</span> x_b - x_a + <span class="number">1</span> &gt; max_horizontal_segment:</span><br><span class="line">            <span class="keyword">continue</span></span><br><span class="line">        strokes.append([(x_a, y), (x_b, y)])</span><br></pre></td></tr></table></figure>
+
+<p>只画连续的一段，遇到空白就断开。再限制单条横线的最大长度，避免一条线横穿整个画布。</p>
+<p>真正涂写就是 <code>mouseDown</code>、<code>moveTo</code>、<code>mouseUp</code> 的循环，每笔之间留一点间隔，让小程序有时间响应。</p>
+<h2 id="提交、判分、下一题"><a href="#提交、判分、下一题" class="headerlink" title="提交、判分、下一题"></a>提交、判分、下一题</h2><p>涂完要提交。提交后小程序会显示分数，脚本用 <code>pytesseract</code> 做一次 OCR，把“xx 分”抠出来：</p>
+<figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">match</span> = re.search(<span class="string">r&quot;(\d&#123;1,3&#125;)\s*分&quot;</span>, text)</span><br></pre></td></tr></table></figure>
+
+<p>分数达到阈值就点“知道了”，进入下一题；没达到就点“继续练习”，清空重画，最多重试三次。</p>
+<p>列表页的“去提交”按钮是棕色的，可以用颜色范围找出来，再用连通域过滤掉太小的色块。找不到就滚动列表继续找。</p>
+<h2 id="安全措施"><a href="#安全措施" class="headerlink" title="安全措施"></a>安全措施</h2><p>让程序接管鼠标是有风险的，所以加了几层保护：</p>
+<ul>
+<li><code>pyautogui.FAILSAFE = True</code>，鼠标移到屏幕左上角立刻停止；</li>
+<li><code>--dry-run</code> 只打印坐标，不动鼠标；</li>
+<li><code>--capture-debug</code> 保存画布截图和掩膜图，先确认识别区域对不对；</li>
+<li><code>--print-pos</code> 持续打印鼠标坐标，用来校准配置里的区域和按钮位置。</li>
+</ul>
+<p>配置全部放在 JSON 里，换分辨率只需要重新校准，不用改代码。</p>
+<h2 id="踩过的坑"><a href="#踩过的坑" class="headerlink" title="踩过的坑"></a>踩过的坑</h2><p><strong>区域没对准。</strong> 第一次跑，画布区域把标题栏也框进去了，脚本直接在界面上乱画。后来先用 <code>--capture-debug</code> 看截图，确认 <code>canvas.png</code> 里只有白色画布和灰色笔画，才敢真跑。</p>
+<p><strong>分辨率一变就废。</strong> 所有坐标都是绝对像素，窗口大小、缩放比例一变，全部要重新校准。</p>
+<p><strong>OCR 不一定可用。</strong> 只装 <code>pytesseract</code> 不够，还要系统安装 Tesseract 并加入 PATH。没装时脚本读不到分数，只能按“成功”处理。</p>
+<p><strong>它很脆。</strong> 页面改版、按钮换颜色、网络卡顿，都会让脚本停在半路。这不是一个能长期维护的方案。</p>
+<h2 id="一点反思"><a href="#一点反思" class="headerlink" title="一点反思"></a>一点反思</h2><p>从技术上看，这个脚本把“截图 → 颜色分割 → 路径生成 → 鼠标控制”跑通了，是挺完整的一次自动化练习。</p>
+<p>但描红本来是为了练字形。脚本能骗过评分，练不到手。后面我还是老老实实手写了一大半，脚本只用来处理那些重复、机械的部分。</p>
+<p>这大概也是自动化最合适的位置：<strong>替人做重复的事，而不是替人做需要练的事</strong>。</p>
+</div><nav class="series-nav" data-series="深开鸿实习"><div class="series-loading">正在加载「深开鸿实习」系列目录…</div></nav>]]></content>
+      <categories>
+        <category>项目复盘</category>
+      </categories>
+      <tags>
+        <tag>Python</tag>
+        <tag>实习</tag>
+        <tag>自动化</tag>
+        <tag>PyAutoGUI</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>生信（三）：亚家族基因数量和表达量，到底有没有关系</title>
+    <url>/2026/02/09/%E7%94%9F%E4%BF%A1-03-%E4%BA%9A%E5%AE%B6%E6%97%8F%E5%9F%BA%E5%9B%A0%E6%95%B0%E9%87%8F%E4%B8%8E%E8%A1%A8%E8%BE%BE%E9%87%8F/</url>
+    <content><![CDATA[<div class=".article-gallery"><p>时间来到 2026 年 2 月。序列和数据都齐了，开始做分析。</p>
+<p>这一阶段的问题是：TIFY 家族的四个亚家族（tify、jaz、ppd、zml），基因数量越多的物种，表达量是不是也越高？</p>
+<h2 id="两份数据要拼起来"><a href="#两份数据要拼起来" class="headerlink" title="两份数据要拼起来"></a>两份数据要拼起来</h2><p>手上有两张表：</p>
+<ul>
+<li><code>cdsID映射_with_TPM5.csv</code>：每个物种、每个亚家族、对应基因的 TPM 表达量；</li>
+<li><code>亚家族计数.xlsx</code>：每个物种、每个亚家族的基因数量，还带分类信息。</li>
+</ul>
+<p>第一张表是“长表”，一行一个基因；第二张表是“宽表”，一行一个物种，四个亚家族各占一列。要合并，先把宽表转长：</p>
+<figure class="highlight python"><table><tr><td class="code"><pre><span class="line">df_count_long = df_count.melt(</span><br><span class="line">    id_vars=[<span class="string">&quot;species&quot;</span>, <span class="string">&quot;taxonomy&quot;</span>],</span><br><span class="line">    value_vars=[<span class="string">&quot;tify&quot;</span>, <span class="string">&quot;jaz&quot;</span>, <span class="string">&quot;ppd&quot;</span>, <span class="string">&quot;zml&quot;</span>],</span><br><span class="line">    var_name=<span class="string">&quot;subfamily&quot;</span>,</span><br><span class="line">    value_name=<span class="string">&quot;gene_num&quot;</span></span><br><span class="line">)</span><br><span class="line"></span><br><span class="line">df_merged = pd.merge(</span><br><span class="line">    df_tpm[[<span class="string">&quot;species&quot;</span>, <span class="string">&quot;subfamily&quot;</span>, <span class="string">&quot;tpm&quot;</span>]],</span><br><span class="line">    df_count_long[[<span class="string">&quot;species&quot;</span>, <span class="string">&quot;subfamily&quot;</span>, <span class="string">&quot;gene_num&quot;</span>]],</span><br><span class="line">    on=[<span class="string">&quot;species&quot;</span>, <span class="string">&quot;subfamily&quot;</span>],</span><br><span class="line">    how=<span class="string">&quot;inner&quot;</span></span><br><span class="line">)</span><br></pre></td></tr></table></figure>
+
+<h2 id="物种名对不上"><a href="#物种名对不上" class="headerlink" title="物种名对不上"></a>物种名对不上</h2><p>合并之后行数少得可怜。查了半天才发现，两个表的物种名写法不一样：一个带版本号后缀，一个不带。</p>
+<figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">normalize_species</span>(<span class="params">species_name</span>):</span><br><span class="line">    <span class="keyword">match</span> = re.<span class="keyword">match</span>(<span class="string">r&#x27;^[^.]+&#x27;</span>, <span class="built_in">str</span>(species_name))</span><br><span class="line">    <span class="keyword">return</span> <span class="keyword">match</span>.group(<span class="number">0</span>).strip() <span class="keyword">if</span> <span class="keyword">match</span> <span class="keyword">else</span> <span class="built_in">str</span>(species_name).strip()</span><br></pre></td></tr></table></figure>
+
+<p>用“第一个点之前的部分”作为物种名，勉强把大部分对上了。但这种做法有风险：有些物种名本身就带点，或者缩写不一致，还是会漏。</p>
+<h2 id="先做一张“假图”理解目标"><a href="#先做一张“假图”理解目标" class="headerlink" title="先做一张“假图”理解目标"></a>先做一张“假图”理解目标</h2><p>正式开始前，我先用模拟数据画了一张箱线图。</p>
+<p>原因是文献里有一张 CaM&#x2F;CML 的图：横轴是基因数量分组，纵轴是 log2(TPM)，每个箱子上还标了拟合公式、r 和 p。我想先复现它的样式，再去套真实数据。</p>
+<p>模拟数据那版跑通之后，图的布局、字体、标注位置都确定了，再把 <code>np.random.normal</code> 换成 <code>pd.read_csv</code>。这个顺序比“直接拿真实数据硬调图”要快很多。</p>
+<h2 id="真实数据清洗"><a href="#真实数据清洗" class="headerlink" title="真实数据清洗"></a>真实数据清洗</h2><p>真实数据里有 0 和空值，log2 会出问题。所以先转数值、删缺失，再只保留基因数量和 TPM 都大于 0 的行：</p>
+<figure class="highlight python"><table><tr><td class="code"><pre><span class="line">df_merged[<span class="string">&quot;gene_num&quot;</span>] = pd.to_numeric(df_merged[<span class="string">&quot;gene_num&quot;</span>], errors=<span class="string">&#x27;coerce&#x27;</span>)</span><br><span class="line">df_merged[<span class="string">&quot;tpm&quot;</span>] = pd.to_numeric(df_merged[<span class="string">&quot;tpm&quot;</span>], errors=<span class="string">&#x27;coerce&#x27;</span>)</span><br><span class="line">df_merged = df_merged.dropna(subset=[<span class="string">&quot;gene_num&quot;</span>, <span class="string">&quot;tpm&quot;</span>])</span><br><span class="line">df_merged = df_merged[(df_merged[<span class="string">&quot;gene_num&quot;</span>] &gt; <span class="number">0</span>) &amp; (df_merged[<span class="string">&quot;tpm&quot;</span>] &gt; <span class="number">0</span>)]</span><br><span class="line">df_merged[<span class="string">&quot;log2_tpm&quot;</span>] = np.log2(df_merged[<span class="string">&quot;tpm&quot;</span>] + <span class="number">1</span>)</span><br></pre></td></tr></table></figure>
+
+<h2 id="分组是个麻烦事"><a href="#分组是个麻烦事" class="headerlink" title="分组是个麻烦事"></a>分组是个麻烦事</h2><p>四个亚家族的基因数量范围差别很大：ppd 最多到十几个，jaz 能到一百多。如果用统一的分组，小家族全挤在第一档。</p>
+<p>所以给每个亚家族单独定义区间：</p>
+<figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">if</span> subfamily == <span class="string">&#x27;ppd&#x27;</span>:</span><br><span class="line">    <span class="keyword">if</span> gene_num &lt;= <span class="number">5</span>: <span class="keyword">return</span> <span class="string">&#x27;0-5&#x27;</span></span><br><span class="line">    <span class="keyword">elif</span> gene_num &lt;= <span class="number">10</span>: <span class="keyword">return</span> <span class="string">&#x27;5-10&#x27;</span></span><br><span class="line">    ...</span><br><span class="line"><span class="keyword">elif</span> subfamily == <span class="string">&#x27;jaz&#x27;</span>:</span><br><span class="line">    <span class="keyword">if</span> gene_num &lt;= <span class="number">20</span>: <span class="keyword">return</span> <span class="string">&#x27;0-20&#x27;</span></span><br><span class="line">    ...</span><br></pre></td></tr></table></figure>
+
+<p>一开始想用 <code>pd.cut</code> 一行搞定，但它对每个亚家族分别切的时候维度对不上，报了一串错。最后改成逐行判断，虽然代码长，但至少可控。</p>
+<h2 id="拟合和出图"><a href="#拟合和出图" class="headerlink" title="拟合和出图"></a>拟合和出图</h2><p>每个亚家族单独做线性回归，拿斜率、r、p：</p>
+<figure class="highlight python"><table><tr><td class="code"><pre><span class="line">slope, intercept, r, p, se = stats.linregress(</span><br><span class="line">    df_sub[<span class="string">&quot;gene_num&quot;</span>], df_sub[<span class="string">&quot;log2_tpm&quot;</span>]</span><br><span class="line">)</span><br></pre></td></tr></table></figure>
+
+<p>箱线图用 seaborn，2×2 排布，每个子图标题下面标 <code>r</code> 和 <code>p</code>。</p>
+<figure class="post-figure"><a href="/img/bio-boxplot.png" title="四个亚家族的基因数量分组与表达量箱线图" class="gallery-item" style="box-shadow: none;"><img src="/img/bio-boxplot.png" alt="四个亚家族的基因数量分组与表达量箱线图"></a><figcaption>四个亚家族的基因数量分组与表达量箱线图</figcaption></figure>
+<p>从图上看，四个亚家族的 r 都是负的：基因数量分组越大，log2(TPM) 的中位数整体越低。zml 和 ppd 最明显，jaz 的下降最平缓。</p>
+<p>后来还出了第三版 <code>final3.0.py</code>，把纵轴从 log2(TPM) 换回原始 TPM，做了一张散点拟合图。因为审稿意见里经常有人问“为什么要取 log”，把原始值也放出来会更直观。</p>
+<figure class="post-figure"><a href="/img/bio-tpm-scatter.png" title="各亚家族基因数量与原始 TPM 的散点拟合图" class="gallery-item" style="box-shadow: none;"><img src="/img/bio-tpm-scatter.png" alt="各亚家族基因数量与原始 TPM 的散点拟合图"></a><figcaption>各亚家族基因数量与原始 TPM 的散点拟合图</figcaption></figure>
+<h2 id="不足"><a href="#不足" class="headerlink" title="不足"></a>不足</h2><ul>
+<li>物种名靠正则截断，匹配不上的数据直接丢了，样本量会受影响；</li>
+<li>分组区间是人工定的，换一套数据就不适用；</li>
+<li>只做了线性回归，没有考虑系统发育关系，物种之间并不独立；</li>
+<li>没有做多重检验校正，四个亚家族各算一次 p 值。</li>
+</ul>
+<p>这一阶段最大的收获不是某个统计方法，而是学会了<strong>先对齐数据，再谈分析</strong>。物种名、基因 ID、单位，任何一个对不上，后面的图都是错的。</p>
+</div><nav class="series-nav" data-series="生信"><div class="series-loading">正在加载「生信」系列目录…</div></nav>]]></content>
+      <categories>
+        <category>项目复盘</category>
+      </categories>
+      <tags>
+        <tag>Python</tag>
+        <tag>生信</tag>
+        <tag>统计分析</tag>
+        <tag>数据可视化</tag>
       </tags>
   </entry>
   <entry>
