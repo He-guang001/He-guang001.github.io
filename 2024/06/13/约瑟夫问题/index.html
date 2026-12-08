@@ -78,6 +78,12 @@
 
 
 
+    <style>
+        .archive-main a:hover {
+            text-decoration: none; 
+        }
+    </style>
+
     
     <style>
         :root {
@@ -245,23 +251,6 @@
     </style>
 
     
-    <style>
-        body {
-            background-image: url(/img/background.jpg);
-            background-attachment: fixed;  /* 背景固定，不随页面滚动 */
-            background-repeat: no-repeat;  /* 防止背景图片重复 */
-            background-size: cover;       /* 背景自适应大小，覆盖整个背景 */
-            background-position: center;   /* 背景居中显示 */
-        }
-        .paper {
-            background-image: url(/img/background.jpg);
-            background-attachment: fixed;  /* 背景固定，不随页面滚动 */
-            background-repeat: no-repeat;  /* 防止背景图片重复 */
-            background-size: cover;       /* 背景自适应大小，覆盖整个背景 */
-            background-position: center;   /* 背景居中显示 */
-        }  
-    </style>
-
 
 
     <body>
@@ -356,6 +345,10 @@
                 <li><a href="/categories/">分类</a></li>
             
         
+            
+                <li><a href="/about/">关于</a></li>
+            
+        
     </ul>
 </div>
 
@@ -387,19 +380,19 @@
             <div class="post-head-meta-center">
         
                 
-                    <span>最近更新：2026-12-08</span> 
+                    <span>最近更新：2024-06-13</span> 
                 
                 
                     
                         &nbsp; | &nbsp;
                     
-                     <span>字数总计：262</span>
+                     <span>字数总计：974</span>
                 
                 
                     
                         &nbsp; | &nbsp;
                     
-                    <span>阅读估时：1分钟</span>
+                    <span>阅读估时：3分钟</span>
                 
                 
                     
@@ -415,12 +408,44 @@
     <div class="post-md">
         
             
-                
+                <ol class="post-toc"><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E9%97%AE%E9%A2%98%E6%98%AF%E4%BB%80%E4%B9%88"><span class="post-toc-text">问题是什么</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%88%E4%B8%BE%E4%B8%AA%E4%BE%8B%E5%AD%90"><span class="post-toc-text">先举个例子</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E6%9C%80%E7%9B%B4%E8%A7%82%E7%9A%84%E5%81%9A%E6%B3%95%EF%BC%9A%E6%A8%A1%E6%8B%9F"><span class="post-toc-text">最直观的做法：模拟</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%86%8D%E5%BF%AB%E4%B8%80%E7%82%B9%EF%BC%9A%E6%95%B0%E5%AD%A6%E9%80%92%E6%8E%A8"><span class="post-toc-text">再快一点：数学递推</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%86%99%E5%9C%A8%E6%9C%80%E5%90%8E"><span class="post-toc-text">写在最后</span></a></li></ol>
             
         
         <div class=".article-gallery"><p>​    距离上一次写已经过去两周了，但是这两周我也没闲着，天天上课如同坐牢，然后再赶一堆ddl，而且马上四六级考试了，我还没开始复习……</p>
 <p>​    虽然在这么紧张的时刻，我依然选择了写文章，可以看出我是多么不想搞六级，不过我是想过的，毕竟没准自己的英语老底可能要见底了。除此之外，在这两周我也学到了许多编程知识，比如说C++的STD库，学习了许多新函数，虽然记不住，但至少功能还是略知一二。我感觉STD库肯定非常重要，但期末考试不考。说实话，我的学习理念是考什么学什么，这还是我第一次逾越我的理念，但对英语我还是坚守我的理念，哈哈。</p>
-<p>  本来是打算写随笔，但突然想到好像有一个约瑟夫问题，不如就写一下约瑟夫问题吧。(未完待续)</p>
+<p>  本来是打算写随笔，但突然想到好像有一个约瑟夫问题，不如就写一下约瑟夫问题吧。</p>
+<h2 id="问题是什么"><a href="#问题是什么" class="headerlink" title="问题是什么"></a>问题是什么</h2><p>先把它说清楚：有 n 个人围成一圈，从 1 号开始报数，报到 m 的人出圈，然后从下一个人重新从 1 开始报数，如此反复，直到所有人都出圈。</p>
+<p>一般会问两个东西：</p>
+<ul>
+<li>出圈的顺序是什么；</li>
+<li>最后留下来的那个人是几号。</li>
+</ul>
+<h2 id="先举个例子"><a href="#先举个例子" class="headerlink" title="先举个例子"></a>先举个例子</h2><p>假设 n &#x3D; 5，m &#x3D; 3，五个人的编号是 1 到 5。</p>
+<ul>
+<li>第一次报数：1、2、3，3 号出圈；</li>
+<li>从 4 号重新报：4、5、1，1 号出圈；</li>
+<li>从 2 号重新报：2、4、5，5 号出圈；</li>
+<li>剩下 2 和 4，从 2 号开始：2、4、2，2 号出圈；</li>
+<li>最后剩下 4 号。</li>
+</ul>
+<p>所以出圈顺序是 <code>3 1 5 2 4</code>，最后留下的是 4 号。</p>
+<h2 id="最直观的做法：模拟"><a href="#最直观的做法：模拟" class="headerlink" title="最直观的做法：模拟"></a>最直观的做法：模拟</h2><p>最容易想到的办法就是真的模拟一遍：用一个数组记录每个人有没有出圈，再用一个变量表示当前报数到了谁。</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;iostream&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;vector&gt;</span></span></span><br><span class="line"><span class="keyword">using</span> <span class="keyword">namespace</span> std;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">int</span> <span class="title">main</span><span class="params">()</span> </span>&#123;</span><br><span class="line">    <span class="type">int</span> n = <span class="number">5</span>, m = <span class="number">3</span>;</span><br><span class="line">    <span class="function">vector&lt;<span class="type">bool</span>&gt; <span class="title">out</span><span class="params">(n + <span class="number">1</span>, <span class="literal">false</span>)</span></span>; <span class="comment">// out[i] 表示 i 号是否已经出圈</span></span><br><span class="line">    <span class="type">int</span> left = n;                    <span class="comment">// 还没出圈的人数</span></span><br><span class="line">    <span class="type">int</span> pos = <span class="number">0</span>;                     <span class="comment">// 当前报数的人</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">while</span> (left &gt; <span class="number">0</span>) &#123;</span><br><span class="line">        <span class="type">int</span> count = <span class="number">0</span>;</span><br><span class="line">        <span class="keyword">while</span> (count &lt; m) &#123;</span><br><span class="line">            pos = pos % n + <span class="number">1</span>;       <span class="comment">// 在 1..n 之间循环</span></span><br><span class="line">            <span class="keyword">if</span> (!out[pos]) count++;  <span class="comment">// 出圈的人不参与报数</span></span><br><span class="line">        &#125;</span><br><span class="line">        out[pos] = <span class="literal">true</span>;             <span class="comment">// 报到 m 的人出圈</span></span><br><span class="line">        left--;</span><br><span class="line">        cout &lt;&lt; pos &lt;&lt; <span class="string">&quot; &quot;</span>;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>这种写法很好理解，但每次都要一个一个数过去，时间复杂度是 O(nm)。人数一多，就会有点慢。</p>
+<h2 id="再快一点：数学递推"><a href="#再快一点：数学递推" class="headerlink" title="再快一点：数学递推"></a>再快一点：数学递推</h2><p>如果只关心最后活下来的人，其实不需要真的模拟整个过程。</p>
+<p>先把编号换成从 0 开始，也就是 0 到 n-1。当只有 1 个人的时候，答案显然是 0：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">f(1) = 0</span><br></pre></td></tr></table></figure>
+
+<p>当有 n 个人时，第 m 个人出圈之后，剩下 n-1 个人又围成了一个同样的问题，只不过起点往后移动了 m 位。于是可以得到递推式：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">f(n) = (f(n-1) + m) % n</span><br></pre></td></tr></table></figure>
+
+<p>写成代码只有几行：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="type">int</span> <span class="title">josephus</span><span class="params">(<span class="type">int</span> n, <span class="type">int</span> m)</span> </span>&#123;</span><br><span class="line">    <span class="type">int</span> ans = <span class="number">0</span>;                     <span class="comment">// 只有 1 个人时，编号为 0</span></span><br><span class="line">    <span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">2</span>; i &lt;= n; i++) &#123;</span><br><span class="line">        ans = (ans + m) % i;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> ans + <span class="number">1</span>;                  <span class="comment">// 换回从 1 开始的编号</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>这样时间复杂度就降到了 O(n)，额外空间也是 O(1)。</p>
+<h2 id="写在最后"><a href="#写在最后" class="headerlink" title="写在最后"></a>写在最后</h2><p>据说约瑟夫问题来自公元 1 世纪的一个真实故事，不过版本很多，这里就不展开了。我比较喜欢它的地方在于：一个看起来只能硬模拟的问题，换一种编号方式之后，居然能变成一个这么短的递推式。</p>
+<p>这道题到这里就算填完了。至于下次什么时候更新……看缘分吧。</p>
 </div>
     </div>
 
@@ -491,6 +516,11 @@
             © 2024-2025 China 
 
             
+                
+
+            
+                
+                    / <a href="/about/"> 关于 </a>
                 
 
             

@@ -1,10 +1,12 @@
-.circle-pink {
-    padding: 40px 25px 50px;
-    border: solid 1px rgb(233, 137, 212);
-    margin-bottom: 15px;
-    display: flex;
-    flex-direction: column;
-    flex-wrap: nowrap;
-    justify-content: flex-start;
-    align-content: center;
+/* 页面背景：淡淡的暖色渐变，配合 A4 的纸张质感 */
+body {
+    background-color: #e3d8bf !important;
+    background-image: radial-gradient(circle at 15% 10%, #f6f1e4 0%, #e8e0c9 45%, #d9cdb2 100%) !important;
+    background-attachment: fixed !important;
+    background-repeat: no-repeat !important;
+    background-size: cover !important;
+}
+
+.paper {
+    background: transparent !important;
 }

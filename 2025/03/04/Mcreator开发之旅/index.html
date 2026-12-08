@@ -78,6 +78,12 @@
 
 
 
+    <style>
+        .archive-main a:hover {
+            text-decoration: none; 
+        }
+    </style>
+
     
     <style>
         :root {
@@ -245,23 +251,6 @@
     </style>
 
     
-    <style>
-        body {
-            background-image: url(/img/background.jpg);
-            background-attachment: fixed;  /* 背景固定，不随页面滚动 */
-            background-repeat: no-repeat;  /* 防止背景图片重复 */
-            background-size: cover;       /* 背景自适应大小，覆盖整个背景 */
-            background-position: center;   /* 背景居中显示 */
-        }
-        .paper {
-            background-image: url(/img/background.jpg);
-            background-attachment: fixed;  /* 背景固定，不随页面滚动 */
-            background-repeat: no-repeat;  /* 防止背景图片重复 */
-            background-size: cover;       /* 背景自适应大小，覆盖整个背景 */
-            background-position: center;   /* 背景居中显示 */
-        }  
-    </style>
-
 
 
     <body>
@@ -356,6 +345,10 @@
                 <li><a href="/categories/">分类</a></li>
             
         
+            
+                <li><a href="/about/">关于</a></li>
+            
+        
     </ul>
 </div>
 
@@ -387,19 +380,19 @@
             <div class="post-head-meta-center">
         
                 
-                    <span>最近更新：2026-12-08</span> 
+                    <span>最近更新：2025-03-04</span> 
                 
                 
                     
                         &nbsp; | &nbsp;
                     
-                     <span>字数总计：253</span>
+                     <span>字数总计：742</span>
                 
                 
                     
                         &nbsp; | &nbsp;
                     
-                    <span>阅读估时：1分钟</span>
+                    <span>阅读估时：2分钟</span>
                 
                 
                     
@@ -415,11 +408,30 @@
     <div class="post-md">
         
             
-                
+                <ol class="post-toc"><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E7%AC%AC%E4%B8%80%E4%B8%AA%E7%89%A9%E5%93%81"><span class="post-toc-text">第一个物品</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%AF%BC%E5%87%BA%E4%B8%8E%E5%AE%89%E8%A3%85"><span class="post-toc-text">导出与安装</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E8%B8%A9%E8%BF%87%E7%9A%84%E5%9D%91"><span class="post-toc-text">踩过的坑</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%8B%E4%B8%80%E6%AD%A5"><span class="post-toc-text">下一步</span></a></li></ol>
             
         
         <div class=".article-gallery"><p>​	最近开始学习Java了，想起来去年玩Mc时想着自己做一个mod，但由于各种原因，一直没有实现，今天刚好有时间了，便开始我的Mcreator开发之旅了，首先是下载Mcreator，我了解了一下它和IDEA开发工具的不同，主要体现在简单的制作，比如说增加一些物品，就可以用Mcreator，如果是修改底层的代码，那就得靠java代码深入底层了。等这学期结束时可能就可以试试IDEA，先挖个坑吧。</p>
 <p>​	下载完成后，遇到的第一个问题便是构建gradle，一直报错构建失败，这也是去年我搞的时候出现的问题，由于搞不展，后来这个便搁置了。不过今天我试试能不能行，依然是老方法，通过访问官网下载，结果真的成功了，虽然不知道为啥，同样的方法去年构建失败，今年就成功了。😅</p>
+<p>  环境搭好之后，才是真正的开始：新建一个工作区。MCreator 会让你选择 Minecraft 版本和模组加载器（Forge、Fabric 或 NeoForge），我选了和自己平时玩的一样的版本，免得进游戏测试时对不上。</p>
+<h2 id="第一个物品"><a href="#第一个物品" class="headerlink" title="第一个物品"></a>第一个物品</h2><p>新建工作区之后，左侧会看到一个 Mod elements 面板，这里面就是各种可以往游戏里加的东西：物品、方块、生物、配方……我决定先从最简单的物品开始。</p>
+<p>大致步骤是：</p>
+<ol>
+<li>新建一个 Item；</li>
+<li>填好名字和 ID（ID 建议用英文小写，别用中文，不然后面容易出问题）；</li>
+<li>准备一张 16×16 的贴图放进去；</li>
+<li>选好它出现在哪个创造模式物品栏。</li>
+</ol>
+<p>做完之后点 Run client，MCreator 会重新构建并启动游戏。进入创造模式背包，翻到自己做的那个物品时，还是挺有成就感的——虽然它本质上只是一块换了个皮的小东西。</p>
+<h2 id="导出与安装"><a href="#导出与安装" class="headerlink" title="导出与安装"></a>导出与安装</h2><p>物品做好之后，点 Export mod，会得到一个 <code>.jar</code> 文件。把它放进 <code>.minecraft/mods</code> 文件夹，再用对应的模组加载器启动游戏，就能在正常的存档里看到它了。</p>
+<h2 id="踩过的坑"><a href="#踩过的坑" class="headerlink" title="踩过的坑"></a>踩过的坑</h2><ul>
+<li>Java 版本要和 Minecraft、模组加载器对得上，不然构建会失败；</li>
+<li>第一次构建需要联网下载依赖，网络不好的时候会卡很久；</li>
+<li>项目路径尽量不要有中文和空格，能省掉很多莫名其妙的错误；</li>
+<li>改完东西记得重新构建，直接开游戏是看不到新内容的。</li>
+</ul>
+<h2 id="下一步"><a href="#下一步" class="headerlink" title="下一步"></a>下一步</h2><p>现在只做了物品，接下来想试试方块和合成表，再往后也许能加点简单的生物。至于去年说的 IDEA，坑还留着，等哪天真的需要改底层代码了再去填。</p>
+<p>总的来说，这次总算把去年的坑填上了一半。</p>
 <p>​	</p>
 </div>
     </div>
@@ -480,6 +492,11 @@
             © 2024-2025 China 
 
             
+                
+
+            
+                
+                    / <a href="/about/"> 关于 </a>
                 
 
             
