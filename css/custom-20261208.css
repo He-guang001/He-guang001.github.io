@@ -521,4 +521,63 @@ body.darkmode--activated .post-figure figcaption {
     }
 }
 
+/* ===== 文章底部信息 ===== */
+.post-meta i > span:nth-child(n + 2) {
+    display: none;
+}
+
+.post-meta i > span:first-child {
+    letter-spacing: 0.02em;
+}
+
+.post-footer-pre-next {
+    display: flex;
+    align-items: stretch;
+    gap: 14px;
+    margin: 22px 0 12px;
+    padding-top: 18px;
+    border-top: 1px solid #e3d8bf;
+}
+
+.post-footer-pre-next > span {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 12px 14px;
+    font-size: 0.86em;
+    line-height: 1.7;
+    background: rgba(255, 255, 255, 0.3);
+    border: 1px solid #ded2ba;
+    border-radius: 8px;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.post-footer-pre-next > span:hover {
+    background: rgba(255, 255, 255, 0.5);
+    border-color: #c9b89c;
+}
+
+.post-footer-pre-next > span a {
+    color: #5c5144;
+    text-decoration: none;
+}
+
+.post-footer-pre-next > span a:hover {
+    color: #9e5345;
+}
+
+.post-footer-pre-next .post-footer-pre-next-last-span-right {
+    text-align: right;
+}
+
+@media (max-width: 640px) {
+    .post-footer-pre-next {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .post-footer-pre-next .post-footer-pre-next-last-span-right {
+        text-align: left;
+    }
+}
+
 

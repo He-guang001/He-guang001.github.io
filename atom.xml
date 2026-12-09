@@ -186,9 +186,9 @@
     </author>
     <category term="项目复盘" scheme="https://www.dfxiao.top/categories/%E9%A1%B9%E7%9B%AE%E5%A4%8D%E7%9B%98/"/>
     <category term="自然语言处理" scheme="https://www.dfxiao.top/tags/%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E5%A4%84%E7%90%86/"/>
+    <category term="PyTorch" scheme="https://www.dfxiao.top/tags/PyTorch/"/>
     <category term="Transformer" scheme="https://www.dfxiao.top/tags/Transformer/"/>
     <category term="机器翻译" scheme="https://www.dfxiao.top/tags/%E6%9C%BA%E5%99%A8%E7%BF%BB%E8%AF%91/"/>
-    <category term="PyTorch" scheme="https://www.dfxiao.top/tags/PyTorch/"/>
     <id>https://www.dfxiao.top/2026/01/18/NLP-04-%E4%BB%8E%E9%9B%B6%E5%AE%9E%E7%8E%B0Transformer%E6%9C%BA%E5%99%A8%E7%BF%BB%E8%AF%91/</id>
     <link href="https://www.dfxiao.top/2026/01/18/NLP-04-%E4%BB%8E%E9%9B%B6%E5%AE%9E%E7%8E%B0Transformer%E6%9C%BA%E5%99%A8%E7%BF%BB%E8%AF%91/"/>
     <published>2026-01-18T14:00:00.000Z</published>
@@ -204,8 +204,8 @@
       <name>东方晓</name>
     </author>
     <category term="项目复盘" scheme="https://www.dfxiao.top/categories/%E9%A1%B9%E7%9B%AE%E5%A4%8D%E7%9B%98/"/>
-    <category term="PyTorch" scheme="https://www.dfxiao.top/tags/PyTorch/"/>
     <category term="AlphaZero" scheme="https://www.dfxiao.top/tags/AlphaZero/"/>
+    <category term="PyTorch" scheme="https://www.dfxiao.top/tags/PyTorch/"/>
     <category term="强化学习" scheme="https://www.dfxiao.top/tags/%E5%BC%BA%E5%8C%96%E5%AD%A6%E4%B9%A0/"/>
     <id>https://www.dfxiao.top/2026/01/10/%E6%99%BA%E9%A9%AD%E6%A3%8B%E5%B1%80-03-%E8%87%AA%E6%88%91%E5%AF%B9%E5%BC%88%E4%B8%8E%E8%AE%AD%E7%BB%83/</id>
     <link href="https://www.dfxiao.top/2026/01/10/%E6%99%BA%E9%A9%AD%E6%A3%8B%E5%B1%80-03-%E8%87%AA%E6%88%91%E5%AF%B9%E5%BC%88%E4%B8%8E%E8%AE%AD%E7%BB%83/"/>
@@ -223,9 +223,9 @@
       <name>东方晓</name>
     </author>
     <category term="项目复盘" scheme="https://www.dfxiao.top/categories/%E9%A1%B9%E7%9B%AE%E5%A4%8D%E7%9B%98/"/>
-    <category term="PyTorch" scheme="https://www.dfxiao.top/tags/PyTorch/"/>
     <category term="AlphaZero" scheme="https://www.dfxiao.top/tags/AlphaZero/"/>
     <category term="MCTS" scheme="https://www.dfxiao.top/tags/MCTS/"/>
+    <category term="PyTorch" scheme="https://www.dfxiao.top/tags/PyTorch/"/>
     <id>https://www.dfxiao.top/2026/01/07/%E6%99%BA%E9%A9%AD%E6%A3%8B%E5%B1%80-02-MCTS%E4%B8%8E%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C/</id>
     <link href="https://www.dfxiao.top/2026/01/07/%E6%99%BA%E9%A9%AD%E6%A3%8B%E5%B1%80-02-MCTS%E4%B8%8E%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C/"/>
     <published>2026-01-07T13:00:00.000Z</published>

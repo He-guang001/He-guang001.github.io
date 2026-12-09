@@ -458,8 +458,7 @@
 <figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">slope, intercept, r, p, se = stats.linregress(</span><br><span class="line">    df_sub[<span class="string">&quot;gene_num&quot;</span>], df_sub[<span class="string">&quot;log2_tpm&quot;</span>]</span><br><span class="line">)</span><br></pre></td></tr></table></figure>
 
 <p>箱线图用 seaborn，2×2 排布，每个子图标题下面标 <code>r</code> 和 <code>p</code>。</p>
-<center>![四个亚家族的基因数量分组与表达量箱线图](/img/bio-boxplot.png)</center>
-
+<figure class="post-figure"><a href="/img/bio-boxplot.png" title="四个亚家族的基因数量分组与表达量箱线图" class="gallery-item" style="box-shadow: none;"><img src="/img/bio-boxplot.png" alt="四个亚家族的基因数量分组与表达量箱线图"></a><figcaption>四个亚家族的基因数量分组与表达量箱线图</figcaption></figure>
 <p>从图上看，四个亚家族的 r 都是负的：基因数量分组越大，log2(TPM) 的中位数整体越低。zml 和 ppd 最明显，jaz 的下降最平缓。</p>
 <p>后来还出了第三版 <code>final3.0.py</code>，把纵轴从 log2(TPM) 换回原始 TPM，做了一张散点拟合图。因为审稿意见里经常有人问“为什么要取 log”，把原始值也放出来会更直观。</p>
 <figure class="post-figure"><a href="/img/bio-tpm-scatter.png" title="各亚家族基因数量与原始 TPM 的散点拟合图" class="gallery-item" style="box-shadow: none;"><img src="/img/bio-tpm-scatter.png" alt="各亚家族基因数量与原始 TPM 的散点拟合图"></a><figcaption>各亚家族基因数量与原始 TPM 的散点拟合图</figcaption></figure>
